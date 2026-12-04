@@ -167,7 +167,7 @@ Ikke laget ennå. Planen er:
 
 ## Endre modellen
 
-Alt er parametrisk i [`cad/skjold.scad`](cad/skjold.scad) (OpenSCAD 2021 eller nyere). Vanlige justeringer:
+Alt er parametrisk i [`cad/skjold.scad`](cad/skjold.scad) (OpenSCAD 2021 eller nyere). Fonten Inter ExtraBold ligger i `cad/fonts/` (SIL Open Font License) og lastes automatisk. Vanlige justeringer:
 
 | Parameter | Hva |
 |---|---|

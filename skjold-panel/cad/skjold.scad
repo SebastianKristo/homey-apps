@@ -20,6 +20,10 @@
 
 part = "assembly";
 
+// Font: Inter ExtraBold (SIL Open Font License, se fonts/OFL.txt). Filen ligger i prosjektet.
+use <fonts/Inter-ExtraBold.otf>
+FONT = "Inter:style=ExtraBold";
+
 // Skjerm: "tft18"  = 1.8" ST7735S farge-TFT 128 × 160 (SPI, bakgrunnslys, panelet blir 170 mm bredt)
 //         "epd154" = Waveshare 1.54" e-papir 200 × 200 (viser bildet uten strøm, 160 mm bredt)
 screen = "tft18";
@@ -126,13 +130,15 @@ function board_pads() = [for (x = [-43, 0, 43]) for (y = [-33.5, 33.5]) board_c 
 
 function bez(p0, p1, p2, p3, t) = pow(1-t,3)*p0 + 3*pow(1-t,2)*t*p1 + 3*(1-t)*pow(t,2)*p2 + pow(t,3)*p3;
 
-// Skjoldform, w × h, sentrert
+// Skjoldform, w × h, sentrert: myk bue på toppen, avrundede hjørner og spiss nederst
 module shield(w, h) {
-  pts = [for (t = [0:0.1:1.0001]) bez([w/2, h*0.18], [w/2, -h*0.18], [w*0.28, -h*0.38], [0, -h/2], t)];
-  polygon(concat(
-    [[-w/2, h/2 - h*0.08], [-w*0.25, h/2], [0, h/2 - h*0.06], [w*0.25, h/2], [w/2, h/2 - h*0.08]],
-    pts,
-    [for (i = [len(pts) - 2:-1:0]) [-pts[i][0], pts[i][1]]]
+  top  = [for (t = [0:0.05:1.0001]) [-w/2 + w*t, h/2 - h*0.055*sin(180*t)]];
+  side = [for (t = [0:0.1:1.0001]) bez([w/2, h*0.16], [w/2, -h*0.18], [w*0.3, -h*0.38], [0, -h/2], t)];
+  r = min(w, h) * 0.04;
+  offset(r=r) offset(delta=-r) polygon(concat(
+    top,
+    side,
+    [for (i = [len(side) - 2:-1:0]) [-side[i][0], side[i][1]]]
   ));
 }
 module shield_ring(w, h, t) { difference() { shield(w, h); offset(-t) shield(w, h); } }
@@ -175,13 +181,18 @@ module mode_icon(i) {
 
 /* ---------- Fargede detaljer (2D) ---------- */
 module logo2d() {
-  translate([-71, buzz_c[1]]) text("SKJOLD", size=6, font="DejaVu Sans:style=Bold", halign="left", valign="center", spacing=1.3);
+  translate([-71, buzz_c[1]]) text("SKJOLD", size=6.5, font=FONT, halign="left", valign="center", spacing=1.18);
 }
 // Emblemet i innsatsens koordinater (origo = midt i innsatsen)
 module emblem2d() {
   translate(rfid_c - ins_c) {
-    shield_ring(30, 35, 1.2);
-    translate([-1.5, 2]) nfc_waves(0.8);
+    // Dobbel kontur
+    shield_ring(31, 36, 1.4);
+    difference() { offset(-2.6) shield(31, 36); offset(-3.5) shield(31, 36); }
+    // NFC-symbol: prikk og tre buer
+    translate([-3.2, 2.5]) nfc_waves(1.12);
+    // Tekst under skjoldet
+    translate([0, -21.6]) text("HOLD BRIKKEN HER", size=2.5, font=FONT, halign="center", valign="center", spacing=1.08);
   }
 }
 module front_logo()  { translate([0, 0, D - INLAY]) linear_extrude(INLAY) logo2d(); }
@@ -311,7 +322,7 @@ module lid() {
     translate([tamper_c[0], tamper_c[1], -1]) cylinder(d=4.2, h=LID_T + 2);
     // Navn på baksiden
     translate([X_OFF, -20, -0.01]) mirror([1, 0, 0]) linear_extrude(0.4)
-      text("SKJOLD", size=8, font="DejaVu Sans:style=Bold", halign="center", valign="center");
+      text("SKJOLD", size=8, font=FONT, halign="center", valign="center");
   }
 }
 
@@ -326,11 +337,11 @@ module keycap(sz, r=2) {
 }
 
 module num_label2d(i) {
-  text(num_txt[i], size=num_txt[i] == "✓" ? 7 : 6.2, font="DejaVu Sans", halign="center", valign="center");
+  text(num_txt[i], size=num_txt[i] == "✓" ? 8 : 7.4, font=FONT, halign="center", valign="center");
 }
 module mode_label2d(i) {
   translate([0, 2.8]) mode_icon(i);
-  translate([0, -5]) text(mode_txt[i], size=len(mode_txt[i]) > 4 ? 2.7 : 3, font="DejaVu Sans:style=Bold", halign="center", valign="center");
+  translate([0, -5]) text(mode_txt[i], size=len(mode_txt[i]) > 4 ? 2.9 : 3.2, font=FONT, halign="center", valign="center");
 }
 // text=false: selve tasten med spor. text=true: fargeinnlegget som fyller sporet.
 module label_cap(sz, r, text) {
@@ -409,12 +420,12 @@ module template() {
         stroke(0.25) square(6, center=true);
         for (sx = [-1, 1]) for (sy = [-1, 1]) translate([sx*3.81, sy*2.54]) stroke(0.2) circle(d=1.4);
         square([3, 0.15], center=true); square([0.15, 3], center=true);
-        translate([0, -5.2]) text(i < 12 ? num_txt[i] : mode_txt[i - 12], size=2, font="DejaVu Sans", halign="center", valign="center");
+        translate([0, -5.2]) text(i < 12 ? num_txt[i] : mode_txt[i - 12], size=2, font=FONT, halign="center", valign="center");
       }
     }
     for (p = board_pads()) translate(p) stroke(0.2) square(3.2, center=true);
-    translate(board_c + [0, -board[1]/2 - 4]) text("SKJOLD hullkort 90 x 70, sett fra fronten. Firkanter i kanten: klemmeputer (hold fri).", size=2, font="DejaVu Sans", halign="center");
-    translate(board_c + [0, -board[1]/2 - 8]) text("Kontroll: streken under skal være 50 mm", size=2, font="DejaVu Sans", halign="center");
+    translate(board_c + [0, -board[1]/2 - 4]) text("SKJOLD hullkort 90 x 70, sett fra fronten. Firkanter i kanten: klemmeputer (hold fri).", size=2, font=FONT, halign="center");
+    translate(board_c + [0, -board[1]/2 - 8]) text("Kontroll: streken under skal være 50 mm", size=2, font=FONT, halign="center");
     translate(board_c + [-25, -board[1]/2 - 11]) square([50, 0.4]);
   }
 }
