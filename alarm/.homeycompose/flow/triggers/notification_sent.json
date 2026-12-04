@@ -1,0 +1,39 @@
+{
+  "title": {
+    "en": "A notification was sent",
+    "no": "Varsel sendt"
+  },
+  "hint": {
+    "en": "Use this to send push notifications: When 'A notification was sent' → Send push notification with the Text tag. Every alarm, arming and warning message from the app goes through here.",
+    "no": "Bruk denne til push: Når «Varsel sendt» → Send push-varsel med Tekst-taggen. Alle meldinger om alarm, aktivering og advarsler fra appen går hit."
+  },
+  "tokens": [
+    {
+      "name": "text",
+      "type": "string",
+      "title": {
+        "en": "Text",
+        "no": "Tekst"
+      },
+      "example": "🚨 ALARM: Front door (Hallway) – Away"
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "title": {
+        "en": "Category",
+        "no": "Kategori"
+      },
+      "example": "alarm"
+    },
+    {
+      "name": "alarm",
+      "type": "boolean",
+      "title": {
+        "en": "Is alarm",
+        "no": "Er alarm"
+      },
+      "example": true
+    }
+  ]
+}

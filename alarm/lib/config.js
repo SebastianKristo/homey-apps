@@ -19,8 +19,7 @@ const DEFAULTS = {
   cameras: [], // deviceId-er det tas stillbilde fra ved alarm
   sirens: [], // onoff-enheter som slås på ved alarm
   notify: {
-    users: [], // tom = alle brukere
-    push: true,
+    push: true, // utløs Flow-kortet «Varsel sendt»
     timeline: true,
     arming: true,
     alarm: true,

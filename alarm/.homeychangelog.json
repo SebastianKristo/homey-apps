@@ -6,5 +6,9 @@
   "1.0.1": {
     "en": "Support for Ring Keypad 1st gen. Notification errors are now shown in the log and when sending a test notification.",
     "no": "Støtte for Ring Keypad 1. gen. Feil ved varsling vises nå i loggen og ved testvarsel."
+  },
+  "1.0.3": {
+    "en": "Fixed: keypads could not be paired. Push notifications now via the 'A notification was sent' Flow card. New icons.",
+    "no": "Rettet: tastatur kunne ikke legges til. Push går nå via Flow-kortet «Varsel sendt». Nye ikoner."
   }
 }

@@ -18,7 +18,7 @@ Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og U
    - Velg kamera for stillbilde og eventuelle sirener/lys som skal slås på.
    - Trykk *Send testvarsel*. Resultatet vises under knappen (tidslinje OK / push sendt til … / feilmelding).
 
-**Får du ikke push?** Se resultatet fra testvarselet og loggen nederst på innstillingssiden. Alternativ som alltid virker: i Homey-appen → Innstillinger → Varsler → slå på push for *Hjemmealarm*. Da blir alle tidslinjevarsler fra appen også sendt som push. Skru da av «Push-varsel» i appens innstillinger, så du ikke får dobbelt.
+**Push til mobilen:** Homey lar ikke apper sende push selv. Lag derfor én Flow: *Når* Hjemmealarm «Varsel sendt» → *Så* «Send push-varsel» med taggen **Tekst**. Bruk taggen «Er alarm» i et Og-kort hvis noen bare skal ha alarmer. Alternativ: Homey-appen → Innstillinger → Varsler → slå på push for Hjemmealarm.
 
 ## Hvordan utfallsbeskyttelsen virker
 
@@ -51,6 +51,8 @@ Volum for tale, tastelyd og sirene stilles under enhetens innstillinger.
 **Når**: Alarmen ble aktivert / deaktivert, Alarmmodus endret, Utgangs-/Inngangsforsinkelse startet, Alarmen gikk, Kamerabilde fra alarmen er klart (bilde-token), Alarmen stoppet, Ubekreftet aktivitet, Armering ble stoppet av åpne sensorer, Feil kode tastet, Nødknapp trykket, Sensor offline / tilbake.
 
 **Og**: Alarmmodus er …, Alarmen går, Inn-/utgangsforsinkelse pågår.
+
+**Når** (push): Varsel sendt (Tekst, Kategori, Er alarm).
 
 **Så**: Sett alarmmodus, Behandle kode fra tastatur, Utløs alarmen, Stopp sirenen, Spill ringelyd / Start sirene / Vis alarmstatus på tastatur.
 

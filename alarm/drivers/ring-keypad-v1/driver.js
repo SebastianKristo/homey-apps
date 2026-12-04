@@ -1,7 +1,8 @@
 'use strict';
 
-const { ZwaveDriver } = require('homey-zwavedriver');
+const Homey = require('homey');
 
-class RingKeypadV1Driver extends ZwaveDriver {}
+// Z-Wave-drivere bruker vanlig Homey.Driver – sammenkobling styres av "zwave" i driver.compose.json
+class RingKeypadDriver extends Homey.Driver {}
 
-module.exports = RingKeypadV1Driver;
+module.exports = RingKeypadDriver;

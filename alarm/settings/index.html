@@ -151,8 +151,10 @@
   <div class="card">
     <div class="hd"><div class="ttl">Varsler</div></div>
     <div id="notifyRows"></div>
-    <div class="lbl">Push til</div>
-    <div class="chips" id="users"></div>
+    <div class="banner" style="background:var(--priSoft)"><b>Push til mobilen:</b> Lag én Flow:
+      <i>Når</i> Hjemmealarm «Varsel sendt» → <i>Så</i> Mobil «Send push-varsel» til de du vil, med taggen <b>Tekst</b>.
+      Bruk <i>Og</i> «Er alarm» hvis noen bare skal ha alarmer.<br>
+      Alternativ: Homey-appen → Innstillinger → Varsler → slå på push for Hjemmealarm (sender alt fra tidslinjen).</div>
     <div class="btn" id="testBtn">Send testvarsel</div>
     <div class="hint hidden" id="testResult" style="margin:10px 0 0"></div>
   </div>
@@ -188,16 +190,16 @@
     ['offline', 'Sensor offline', 'Når en sensor har vært borte en stund'],
     ['battery', 'Lavt batteri', ''],
     ['timeline', 'Homey-tidslinjen', 'Skriv varsler i tidslinjen'],
-    ['push', 'Push-varsel', 'Send direkte til mobilen'],
+    ['push', 'Flow-kortet «Varsel sendt»', 'Brukes til push – se under'],
   ];
   const DEFAULT = {
     sensors: {}, exitDelay: { armed: 60, partially_armed: 0 }, entryDelay: { armed: 30, partially_armed: 30 },
     alarmDuration: 180, openAtArming: 'bypass', dropout: { graceSeconds: 120, offlineNotifyMinutes: 10 }, confirm: { windowSeconds: 90 },
     codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [],
-    notify: { users: [], push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
+    notify: { push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
   };
 
-  let H, cfg, devices = { sensors: [], cameras: [], switches: [], users: [] }, status = null, saveTimer;
+  let H, cfg, devices = { sensors: [], cameras: [], switches: [] }, status = null, saveTimer;
 
   function merge(c) {
     c = c || {};
@@ -392,7 +394,6 @@
   function renderNotify() {
     $('notifyRows').innerHTML = NOTIFY.map(([k, t, d], i) => `<div class="row ${i ? '' : 'first'}"><div class="l"><div class="t">${t}</div>${d ? `<div class="d">${d}</div>` : ''}</div><div class="tg" data-k="${k}"></div></div>`).join('');
     $('notifyRows').querySelectorAll('.tg').forEach(el => toggle(el, cfg.notify[el.dataset.k], v => { cfg.notify[el.dataset.k] = v; save(); }));
-    chips($('users'), devices.users, cfg.notify.users, 'Alle brukere');
   }
 
   function chips(el, items, selected, allLabel) {
@@ -443,12 +444,8 @@
         const r = await api('POST', '/test-notify');
         const parts = [];
         if (r.timeline) parts.push(r.timeline === 'ok' ? 'Tidslinje: OK' : `Tidslinje feilet: ${r.timeline}`);
-        if (r.push) {
-          if (r.push.sent && r.push.sent.length) parts.push(`Push sendt til ${r.push.sent.join(', ')}`);
-          if (r.push.failed && r.push.failed.length) parts.push(`Push feilet: ${r.push.failed.join('; ')}`);
-          if (r.push.error) parts.push(`Push feilet: ${r.push.error}`);
-        }
-        if (!r.timeline && !r.push) parts.push('Både tidslinje og push er slått av');
+        if (r.flow) parts.push(r.flow === 'ok' ? 'Flow-kortet «Varsel sendt» utløst' : `Flow feilet: ${r.flow}`);
+        if (!r.timeline && !r.flow) parts.push('Både tidslinje og push er slått av');
         $('testResult').textContent = parts.join(' · ');
         $('testResult').classList.remove('hidden');
         refreshStatus();

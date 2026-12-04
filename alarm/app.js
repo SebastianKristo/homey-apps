@@ -24,6 +24,7 @@ class AlarmApp extends Homey.App {
       entryDelay: trig('entry_delay_started'),
       alarm: trig('alarm_triggered'),
       snapshot: trig('snapshot_taken'),
+      notification: trig('notification_sent'),
       alarmStopped: trig('alarm_stopped'),
       unconfirmed: trig('unconfirmed_activity'),
       armingBlocked: trig('arming_blocked'),
@@ -198,9 +199,7 @@ class AlarmApp extends Homey.App {
   }
 
   async listDevices() {
-    const [devices, zones, users] = await Promise.all([
-      this.api.devices.getDevices(), this.api.zones.getZones(), this.api.users.getUsers().catch(() => ({})),
-    ]);
+    const [devices, zones] = await Promise.all([this.api.devices.getDevices(), this.api.zones.getZones()]);
     const own = `homey:app:${this.homey.manifest.id}`;
     const list = Object.values(devices)
       .filter(d => !String(d.driverId || '').startsWith(own) && !String(d.driverUri || '').startsWith(own))
@@ -226,7 +225,6 @@ class AlarmApp extends Homey.App {
       sensors: list.filter(d => d.triggers.length),
       cameras: list.filter(d => d.camera),
       switches: list.filter(d => d.onoff && ['siren', 'socket', 'light', 'other', 'homealarm'].includes(d.class)),
-      users: Object.values(users).filter(u => u.athomId).map(u => ({ id: u.id, name: u.name })),
     };
   }
 
