@@ -28,7 +28,8 @@
   "error": {
     "wrong_code": "Feil kode",
     "locked": "Tastaturet er midlertidig låst etter for mange feil koder",
-    "open_sensors": "Kan ikke aktivere – sensorer er åpne"
+    "open_sensors": "Kan ikke aktivere – sensorer er åpne",
+    "no_privacy_cameras": "Ingen kameraer er valgt for personvern"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -47,7 +48,10 @@
     "pending_expired": "{sensor}: ingen bekreftelse – ignorert",
     "panic": "{kind} fra {source}",
     "online": "{sensor} er tilbake etter {minutes} min",
-    "keypad": "Tastatur {source}: {button}"
+    "keypad": "Tastatur {source}: {button}",
+    "privacy_on": "Personvern på: {camera}",
+    "privacy_off": "Personvern av: {camera}",
+    "privacy_failed": "Kunne ikke endre personvern på {camera}: {error}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarmen ble ikke aktivert ({mode}): {sensors} er åpen.",
@@ -67,6 +71,7 @@
     "online": "✅ {sensor} er tilbake etter {minutes} min.",
     "tamper": "⚠️ Sabotasje: {sensor} ({zone})",
     "battery": "🔋 Lavt batteri: {sensor} {level}",
-    "test": "✅ Test fra Hjemmealarm"
+    "test": "✅ Test fra Hjemmealarm",
+    "privacy_failed": "⚠️ Klarte ikke å slå av personvern på {camera}. Kameraet kan være svart mens alarmen er på."
   }
 }

@@ -18,6 +18,9 @@ const DEFAULTS = {
   panic: true,
   cameras: [], // deviceId-er det tas stillbilde fra ved alarm
   sirens: [], // onoff-enheter som slås på ved alarm
+  // UniFi Protect-kameraer med personvernmodus (svart bilde) når alarmen er av.
+  // deviceId -> { home, away }: true = personvern slås av (kameraet filmer) i den modusen
+  privacy: { cameras: {} },
   notify: {
     push: true, // utløs Flow-kortet «Varsel sendt»
     timeline: true,
@@ -46,6 +49,7 @@ function merge(saved) {
     codes: Array.isArray(c.codes) ? c.codes : [],
     cameras: Array.isArray(c.cameras) ? c.cameras : [],
     sirens: Array.isArray(c.sirens) ? c.sirens : [],
+    privacy: { cameras: { ...((c.privacy && c.privacy.cameras) || {}) } },
   };
 }
 

@@ -28,7 +28,8 @@
   "error": {
     "wrong_code": "Wrong code",
     "locked": "Keypad is temporarily locked after too many wrong codes",
-    "open_sensors": "Cannot arm – sensors are open"
+    "open_sensors": "Cannot arm – sensors are open",
+    "no_privacy_cameras": "No cameras are selected for privacy"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -47,7 +48,10 @@
     "pending_expired": "{sensor}: not confirmed – ignored",
     "panic": "{kind} from {source}",
     "online": "{sensor} is back after {minutes} min",
-    "keypad": "Keypad {source}: {button}"
+    "keypad": "Keypad {source}: {button}",
+    "privacy_on": "Privacy on: {camera}",
+    "privacy_off": "Privacy off: {camera}",
+    "privacy_failed": "Could not change privacy on {camera}: {error}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarm not armed ({mode}): {sensors} is open.",
@@ -67,6 +71,7 @@
     "online": "✅ {sensor} is back after {minutes} min.",
     "tamper": "⚠️ Tamper: {sensor} ({zone})",
     "battery": "🔋 Low battery: {sensor} {level}",
-    "test": "✅ Test from Home Alarm"
+    "test": "✅ Test from Home Alarm",
+    "privacy_failed": "⚠️ Could not turn off privacy on {camera}. The camera may be black while the alarm is armed."
   }
 }

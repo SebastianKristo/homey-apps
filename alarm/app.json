@@ -71,6 +71,10 @@
     "testNotify": {
       "method": "POST",
       "path": "/test-notify"
+    },
+    "testPrivacy": {
+      "method": "POST",
+      "path": "/privacy"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",

@@ -16,6 +16,7 @@ Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og U
    - **Bekreft** er slått på som standard for Aqara. Da kan ikke sensoren alene utløse sirenen.
    - Legg inn koder (navn + PIN).
    - Velg kamera for stillbilde og eventuelle sirener/lys som skal slås på.
+   - Under **Personvern (UniFi Protect)**: velg i hvilke moduser hvert kamera skal filme. Resten av tiden står de med svart bilde.
    - Trykk *Send testvarsel*. Resultatet vises under knappen (tidslinje OK / push sendt til … / feilmelding).
 
 **Push til mobilen:** Homey lar ikke apper sende push selv. Lag derfor én Flow: *Når* Hjemmealarm «Varsel sendt» → *Så* «Send push-varsel» med taggen **Tekst**. Bruk taggen «Er alarm» i et Og-kort hvis noen bare skal ha alarmer. Alternativ: Homey-appen → Innstillinger → Varsler → slå på push for Hjemmealarm.
@@ -32,6 +33,22 @@ Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og U
 | Samme verdi meldes på nytt (typisk ved ny tilkobling) | Ignoreres |
 
 Avveiningen: et ekte innbrudd gjennom *bare* et Aqara-vindu med **Bekreft** gir varsel på mobilen, ikke sirene, med mindre for eksempel en bevegelsessensor eller et kamera også reagerer. Ha minst én bevegelsessensor eller ett kamera (UniFi, med bevegelse/person) med i Borte-modus.
+
+## Personvern på UniFi-kamera
+
+Alarmen kjører UniFi Protect-kortet «Sett kameravisning til svart» for kameraene du velger:
+
+| Alarm | Kamera med «Filmer i Hjemme» | Kamera med «Filmer i Borte» |
+|---|---|---|
+| Av | svart | svart |
+| Hjemme | filmer | svart |
+| Borte | svart | filmer |
+| Alarm (alle moduser) | filmer | filmer |
+
+Personvernet slås av allerede når aktiveringen starter, så kameraene filmer også under utgangsforsinkelsen. Etter omstart av Homey venter appen 30 sekunder så UniFi-appen rekker å starte. Feiler et kamera, prøver appen igjen hvert minutt (opptil fem ganger), og du får et varsel under **Advarsler** hvis et kamera kan stå svart mens alarmen er på.
+
+Kortet kjøres via Homey Web API. Hvis Homey ikke gir appen lov (feilmelding ved «Test: vanlig bilde»), lag to Flows i stedet:
+*Når* «Alarmen ble aktivert» → *Så* UniFi «Sett kameravisning til svart» **av**, og *Når* «Alarmen ble deaktivert» → samme kort **på**.
 
 ## Ring Keypad
 

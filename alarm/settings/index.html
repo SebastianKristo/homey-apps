@@ -170,6 +170,19 @@
   </div>
 
   <div class="card">
+    <div class="hd"><div class="ttl">Personvern (UniFi Protect)</div></div>
+    <p class="hint">Kameraene står med svart bilde når alarmen er av. Velg i hvilke moduser hvert kamera skal filme. Ved alarm filmer alle valgte kameraer uansett.</p>
+    <div id="privacy"></div>
+    <div style="display:flex;gap:8px">
+      <div class="btn" id="privOn" style="flex:1">Test: svart bilde</div>
+      <div class="btn" id="privOff" style="flex:1">Test: vanlig bilde</div>
+    </div>
+    <div class="hint hidden" id="privResult" style="margin:10px 0 0"></div>
+    <div class="hint" style="margin-top:10px">Bruker kortet «Sett kameravisning til svart» fra UniFi Protect-appen. Etter en test går kameraene tilbake til det alarmen tilsier etter ett minutt.
+      Virker det ikke, kan du lage Flows selv: <i>Når</i> Hjemmealarm «Alarmen ble aktivert» → <i>Så</i> UniFi «Sett kameravisning til svart» av, og motsatt for «deaktivert».</div>
+  </div>
+
+  <div class="card">
     <div class="hd"><div class="ttl">Logg</div></div>
     <div class="log" id="log"></div>
   </div>
@@ -195,11 +208,11 @@
   const DEFAULT = {
     sensors: {}, exitDelay: { armed: 60, partially_armed: 0 }, entryDelay: { armed: 30, partially_armed: 30 },
     alarmDuration: 180, openAtArming: 'bypass', dropout: { graceSeconds: 120, offlineNotifyMinutes: 10 }, confirm: { windowSeconds: 90 },
-    codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [],
+    codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [], privacy: { cameras: {} },
     notify: { push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
   };
 
-  let H, cfg, devices = { sensors: [], cameras: [], switches: [] }, status = null, saveTimer;
+  let H, cfg, devices = { sensors: [], cameras: [], switches: [], privacy: [] }, status = null, saveTimer;
 
   function merge(c) {
     c = c || {};
@@ -208,6 +221,7 @@
       exitDelay: { ...DEFAULT.exitDelay, ...(c.exitDelay || {}) }, entryDelay: { ...DEFAULT.entryDelay, ...(c.entryDelay || {}) },
       dropout: { ...DEFAULT.dropout, ...(c.dropout || {}) }, confirm: { ...DEFAULT.confirm, ...(c.confirm || {}) },
       notify: { ...DEFAULT.notify, ...(c.notify || {}) }, codes: c.codes || [], cameras: c.cameras || [], sirens: c.sirens || [],
+      privacy: { cameras: { ...((c.privacy && c.privacy.cameras) || {}) } },
     };
   }
 
@@ -240,6 +254,7 @@
   // ---------- Status ----------
   function renderStatus() {
     if (!status) return;
+    renderPrivacyStates();
     const s = status;
     const sh = $('shield');
     sh.className = 'shield' + (s.phase === 'alarm' ? ' alarm' : s.phase.endsWith('delay') ? ' delay' : s.mode !== 'disarmed' ? ' armed' : '');
@@ -416,8 +431,44 @@
     chips($('sirens'), sw, cfg.sirens);
   }
 
+  // Kamera: Hjemme/Borte = kameraet filmer i den modusen. Ingen valgt = styres ikke av alarmen.
+  function renderPrivacy() {
+    const pc = cfg.privacy.cameras;
+    const list = [...(devices.privacy || [])];
+    for (const id of Object.keys(pc)) if (!list.some(d => d.id === id)) list.push({ id, name: '(slettet enhet)', zone: '' });
+    $('privacy').innerHTML = list.length ? list.map(d => {
+      const c = pc[d.id] || {};
+      return `<div class="sensor" data-id="${d.id}">
+        <div class="top"><div class="l"><div class="t">${esc(d.name)}</div>
+          <div class="d">${esc(d.zone)}${pc[d.id] ? ` · <span data-priv="${d.id}"></span>` : ' · styres ikke'}</div></div></div>
+        <div class="opts">
+          <div class="chip sm ${c.home ? 'on' : ''}" data-act="home">Filmer i Hjemme</div>
+          <div class="chip sm ${c.away ? 'on' : ''}" data-act="away">Filmer i Borte</div>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty">Fant ingen UniFi Protect-kameraer. Installer UniFi Protect-appen og legg til kameraene først.</div>';
+    $('privacy').querySelectorAll('.sensor').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelectorAll('[data-act]').forEach(el => el.onclick = () => {
+        const c = { home: false, away: false, ...(pc[id] || {}) };
+        c[el.dataset.act] = !c[el.dataset.act];
+        if (c.home || c.away) pc[id] = c; else delete pc[id];
+        save(); renderPrivacy();
+      });
+    });
+    renderPrivacyStates();
+  }
+
+  function renderPrivacyStates() {
+    const st = Object.fromEntries(((status && status.privacy) || []).map(p => [p.id, p.privacy]));
+    document.querySelectorAll('[data-priv]').forEach(el => {
+      const v = st[el.dataset.priv];
+      el.textContent = v === true ? 'svart bilde nå' : v === false ? 'filmer nå' : 'ukjent';
+    });
+  }
+
   function renderAll() {
-    renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices();
+    renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices(); renderPrivacy();
     toggle($('reqArm'), cfg.requireCodeToArm, v => { cfg.requireCodeToArm = v; save(); });
     toggle($('blockOpen'), cfg.openAtArming === 'block', v => { cfg.openAtArming = v ? 'block' : 'bypass'; save(); });
     toggle($('panic'), cfg.panic, v => { cfg.panic = v; save(); });
@@ -451,6 +502,17 @@
         refreshStatus();
       } catch (e) { toast(`Feil: ${e.message || e}`); }
     };
+
+    const testPrivacy = async enabled => {
+      try {
+        const r = await api('POST', '/privacy', { enabled });
+        $('privResult').textContent = r.map(x => `${x.name}: ${x.ok ? 'OK' : `feilet – ${x.error}`}`).join(' · ');
+        $('privResult').classList.remove('hidden');
+        refreshStatus();
+      } catch (e) { toast(`Feil: ${e.message || e}`); }
+    };
+    $('privOn').onclick = () => testPrivacy(true);
+    $('privOff').onclick = () => testPrivacy(false);
 
     Homey.get('config', async (err, saved) => {
       cfg = merge(saved);

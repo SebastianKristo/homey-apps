@@ -14,5 +14,9 @@
   "1.0.4": {
     "en": "Ring Keypad 1st gen: language is set on the keypad after pairing, new icon.",
     "no": "Ring Keypad 1. gen: språket settes på tastaturet etter sammenkobling, nytt ikon."
+  },
+  "1.0.5": {
+    "en": "UniFi Protect cameras: privacy mode (black image) is turned off when the alarm is armed and back on when it is disarmed.",
+    "no": "UniFi Protect-kamera: personvernmodus (svart bilde) slås av når alarmen aktiveres og på igjen når den deaktiveres."
   }
 }

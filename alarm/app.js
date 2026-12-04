@@ -6,6 +6,7 @@ const { merge } = require('./lib/config');
 const { SensorWatcher, triggerCaps } = require('./lib/SensorWatcher');
 const AlarmEngine = require('./lib/AlarmEngine');
 const Notifier = require('./lib/Notifier');
+const { Privacy, isUnifiCamera } = require('./lib/Privacy');
 
 const LOG_SIZE = 60;
 
@@ -38,6 +39,7 @@ class AlarmApp extends Homey.App {
     this.notifier = new Notifier(this);
     await this.notifier.init();
     this.engine = new AlarmEngine(this);
+    this.privacy = new Privacy(this);
     this.watcher = new SensorWatcher(this);
     this.registerFlowCards();
     this.registerWatcherEvents();
@@ -46,10 +48,12 @@ class AlarmApp extends Homey.App {
       if (key !== 'config') return;
       this.config = merge(this.homey.settings.get('config'));
       this.watcher.sync().catch(this.error);
+      this.privacy.sync(this.engine.state).catch(this.error);
     });
 
     await this.startWatcher();
     await this.engine.restore();
+    this.privacy.sync(this.engine.state).catch(this.error); // venter til UniFi-appen har startet
     this.log('Hjemmealarm startet');
   }
 
@@ -177,6 +181,22 @@ class AlarmApp extends Homey.App {
   onStateChanged() {
     const s = this.engine.status();
     for (const d of this.driverDevices('panel')) d.update(s).catch(this.error);
+    if (this.privacy) this.privacy.sync(this.engine.state).catch(this.error);
+  }
+
+  // Fra innstillingssiden: sett personvern på/av for alle valgte kameraer nå
+  async testPrivacy(enabled) {
+    const ids = Object.keys(this.config.privacy.cameras || {});
+    if (!ids.length) throw new Error(this.t('error.no_privacy_cameras'));
+    const results = [];
+    for (const id of ids) results.push(await this.privacy.set(id, enabled));
+    // Sett tilbake til det alarmen tilsier etter et minutt
+    if (this.privacyTestTimer) this.homey.clearTimeout(this.privacyTestTimer);
+    this.privacyTestTimer = this.homey.setTimeout(() => {
+      this.privacyTestTimer = null;
+      this.privacy.sync(this.engine.state, { force: true }).catch(this.error);
+    }, 60 * 1000);
+    return results;
   }
 
   async setSirens(on) {
@@ -193,6 +213,7 @@ class AlarmApp extends Homey.App {
       ...this.engine.status(),
       sensors: this.watcher.snapshot(),
       log: this.logLines,
+      privacy: this.privacy.status(),
       keypads: this.keypads().map(k => ({ name: k.getName(), available: k.getAvailable() })),
       now: Date.now(),
     };
@@ -218,12 +239,14 @@ class AlarmApp extends Homey.App {
           onoff: caps.includes('onoff'),
           // Aqara/Xiaomi-sensorer er kjent for å falle ut av Zigbee-nettet
           flaky: /xiaomi|aqara|lumi/i.test(driver),
+          unifi: isUnifiCamera(d),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'no'));
     return {
       sensors: list.filter(d => d.triggers.length),
       cameras: list.filter(d => d.camera),
+      privacy: list.filter(d => d.unifi),
       switches: list.filter(d => d.onoff && ['siren', 'socket', 'light', 'other', 'homealarm'].includes(d.class)),
     };
   }

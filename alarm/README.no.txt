@@ -14,4 +14,6 @@ Varsler: aktivering og deaktivering (hvem og hvordan), alarm, inngangsforsinkels
 
 Kamera: det tas stillbilde fra valgte kameraer når alarmen går. Bruk det med Flow-kortet «Kamerabilde fra alarmen er klart».
 
+Personvern på kamera (UniFi Protect): valgte kameraer viser svart bilde når alarmen er av. Personvernet slås av når alarmen aktiveres (per kamera for Hjemme og/eller Borte) og alltid når alarmen går, og på igjen når den deaktiveres. Krever UniFi Protect-appen.
+
 Flow-kort for aktivering, deaktivering, alarm, forsinkelser, nødknapper og sensorstatus, så du kan tenne lys, spille av lyd eller sende meldinger.

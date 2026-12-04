@@ -39,7 +39,8 @@
     "getDevices": { "method": "GET", "path": "/devices" },
     "setMode": { "method": "POST", "path": "/mode" },
     "stopAlarm": { "method": "POST", "path": "/stop" },
-    "testNotify": { "method": "POST", "path": "/test-notify" }
+    "testNotify": { "method": "POST", "path": "/test-notify" },
+    "testPrivacy": { "method": "POST", "path": "/privacy" }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",
   "bugs": {
