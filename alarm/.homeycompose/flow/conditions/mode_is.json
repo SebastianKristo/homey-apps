@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "Alarm mode is !{{|not}}",
+    "no": "Alarmmodus er !{{|ikke}}"
+  },
+  "titleFormatted": {
+    "en": "Alarm mode !{{is|is not}} [[mode]]",
+    "no": "Alarmmodus !{{er|er ikke}} [[mode]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Mode",
+        "no": "Modus"
+      },
+      "values": [
+        {
+          "id": "disarmed",
+          "label": {
+            "en": "Disarmed",
+            "no": "Av"
+          }
+        },
+        {
+          "id": "partially_armed",
+          "label": {
+            "en": "Home (partially armed)",
+            "no": "Hjemme (delvis armert)"
+          }
+        },
+        {
+          "id": "armed",
+          "label": {
+            "en": "Away (fully armed)",
+            "no": "Borte (fullt armert)"
+          }
+        }
+      ]
+    }
+  ]
+}

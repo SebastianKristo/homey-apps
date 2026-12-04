@@ -1,0 +1,47 @@
+{
+  "title": {
+    "en": "Set alarm mode",
+    "no": "Sett alarmmodus"
+  },
+  "titleFormatted": {
+    "en": "Set alarm mode to [[mode]]",
+    "no": "Sett alarmmodus til [[mode]]"
+  },
+  "hint": {
+    "en": "Arms or disarms without a code",
+    "no": "Aktiverer eller deaktiverer uten kode"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Mode",
+        "no": "Modus"
+      },
+      "values": [
+        {
+          "id": "disarmed",
+          "label": {
+            "en": "Disarmed",
+            "no": "Av"
+          }
+        },
+        {
+          "id": "partially_armed",
+          "label": {
+            "en": "Home (partially armed)",
+            "no": "Hjemme (delvis armert)"
+          }
+        },
+        {
+          "id": "armed",
+          "label": {
+            "en": "Away (fully armed)",
+            "no": "Borte (fullt armert)"
+          }
+        }
+      ]
+    }
+  ]
+}

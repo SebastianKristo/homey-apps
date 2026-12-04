@@ -1,0 +1,71 @@
+{
+  "mode": {
+    "disarmed": "Off",
+    "partially_armed": "Home",
+    "armed": "Away"
+  },
+  "panel": {
+    "name": "Home Alarm",
+    "user": "Homey app"
+  },
+  "misc": {
+    "unknown": "unknown"
+  },
+  "reason": {
+    "offline": "the sensor is offline",
+    "reconnected": "the sensor just reconnected",
+    "unknown_state": "the sensor state was unknown",
+    "confirm": "the sensor requires confirmation"
+  },
+  "panic": {
+    "police": "Emergency button: police",
+    "fire": "Emergency button: fire",
+    "medical": "Emergency button: medical",
+    "burglar": "Burglary",
+    "smoke": "Smoke",
+    "co": "CO"
+  },
+  "error": {
+    "wrong_code": "Wrong code",
+    "locked": "Keypad is temporarily locked after too many wrong codes",
+    "open_sensors": "Cannot arm – sensors are open"
+  },
+  "status": {
+    "alarm": "ALARM: {sensor}",
+    "entry_delay": "Entry delay: {sensor}",
+    "exit_delay": "Arming: {mode}",
+    "pending": "Awaiting confirmation: {sensors}",
+    "bypassed": "{mode} – bypassed: {sensors}"
+  },
+  "log": {
+    "arm_blocked": "Arming ({mode}) blocked: {sensors} is open",
+    "exit_delay": "Arming {mode} in {seconds} s – {user}",
+    "locked": "Code rejected – keypad locked ({source})",
+    "wrong_code": "Wrong code (attempt {attempts}) from {source}",
+    "confirmed": "{sensor} confirmed by {by}",
+    "unbypassed": "{sensor} closed and is monitored again",
+    "pending_expired": "{sensor}: not confirmed – ignored",
+    "panic": "{kind} from {source}",
+    "online": "{sensor} is back after {minutes} min"
+  },
+  "notify": {
+    "arm_blocked": "⚠️ Alarm not armed ({mode}): {sensors} is open.",
+    "armed": "🔒 Alarm armed: {mode}. By {user}.",
+    "bypassed": "Bypassed until closed: {sensors}.",
+    "offline_at_arming": "Offline: {sensors}.",
+    "disarmed": "🔓 Alarm disarmed by {user}.",
+    "disarmed_alarm": "🔓 Alarm stopped and disarmed by {user}.",
+    "wrong_codes": "⚠️ {attempts} wrong codes on {source}. Keypad locked for one minute.",
+    "unconfirmed": "⚠️ {sensor} ({zone}) reported activity, but {reason}. The alarm only goes off if another sensor confirms within {seconds} s.",
+    "also": "🚨 Also: {sensor} ({zone})",
+    "entry_delay": "⏳ {sensor} opened – disarm within {seconds} s.",
+    "alarm_manual": "🚨 ALARM: {reason}",
+    "alarm": "🚨 ALARM: {sensor} ({zone}) – {mode}",
+    "alarm_timeout": "Siren stopped after {minutes} min. Triggered by: {sensors}. The alarm is still armed ({mode}).",
+    "offline": "📡 {sensor} ({zone}) has been offline for {minutes} min. It cannot trigger the alarm while it is gone.",
+    "online": "✅ {sensor} is back after {minutes} min.",
+    "tamper": "⚠️ Tamper: {sensor} ({zone})",
+    "battery": "🔋 Low battery: {sensor} {level}",
+    "test": "✅ Test from Home Alarm"
+  }
+}

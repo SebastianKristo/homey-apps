@@ -1,0 +1,54 @@
+# Hjemmealarm (no.kristo.alarm)
+
+Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og UniFi Protect-kameraer.
+
+## Oppsett
+
+1. **Installer appen**: `homey app install` fra denne mappa.
+2. **Alarmpanel**: Legg til enhet → Hjemmealarm → *Alarmpanel*. Gir Av/Hjemme/Borte i Homey-appen og på dashbord.
+3. **Ring Keypad**: For at lys, nedtelling og sirene på tastaturet skal følge alarmen, må tastaturet kobles til *denne* appen:
+   - Fjern det fra Ring Security-appen (ekskluder) hvis det er koblet dit.
+   - Legg til enhet → Hjemmealarm → *Ring Keypad (2. gen)*. Hold inne **1** i 3 sekunder. Ha DSK-koden klar (S2).
+   - Vil du heller beholde Ring Security: lag en Flow med *Key sequence entered* → *Behandle kode fra tastatur* (kode = `pincode`, knapp = `actionkey`). Da virker koder og armering, men tastaturet viser ikke modus/nedtelling.
+4. **Innstillinger** (Apper → Hjemmealarm → Konfigurer):
+   - Legg til sensorer. Inngangsdøra settes til **Forsinket**, bevegelsessensorer til **Følger**, vinduer til **Umiddelbar**.
+   - **Bekreft** er slått på som standard for Aqara. Da kan ikke sensoren alene utløse sirenen.
+   - Legg inn koder (navn + PIN).
+   - Velg kamera for stillbilde og eventuelle sirener/lys som skal slås på.
+   - Trykk *Send testvarsel*.
+
+## Hvordan utfallsbeskyttelsen virker
+
+| Situasjon | Resultat |
+|---|---|
+| Sensor er offline | Ignoreres. Varsel etter 10 min (kan endres). Står også i armeringsvarselet. |
+| Sensor melder «åpen» innen 120 s etter at den kom tilbake | Mistenkelig → varsel, ingen sirene |
+| Sensor går fra ukjent (`null`) til «åpen» | Mistenkelig → varsel, ingen sirene |
+| Sensor med **Bekreft** utløses alene | Varsel, ingen sirene |
+| …og en annen sensor reagerer innen 90 s | Alarm |
+| Samme verdi meldes på nytt (typisk ved ny tilkobling) | Ignoreres |
+
+Avveiningen: et ekte innbrudd gjennom *bare* et Aqara-vindu med **Bekreft** gir varsel på mobilen, ikke sirene, med mindre for eksempel en bevegelsessensor eller et kamera også reagerer. Ha minst én bevegelsessensor eller ett kamera (UniFi, med bevegelse/person) med i Borte-modus.
+
+## Ring Keypad
+
+| Tastatur | Handling |
+|---|---|
+| Kode + 🏠 (Hjemme) | Aktiver Hjemme |
+| Kode + 🔒 (Borte) | Aktiver Borte, med utgangsforsinkelse |
+| Kode + ✓ eller Av | Deaktiver / stopp alarm |
+| Hjemme/Borte uten kode | Tillatt, med mindre «Krev kode for å aktivere» er på (aldri under alarm eller nedtelling) |
+| 5 feil koder innen 10 min | Låst i 1 min + varsel |
+| Nødknapper (hold inne) | Alarm + Flow-kortet «Nødknapp trykket» |
+
+Volum for tale, tastelyd og sirene stilles under enhetens innstillinger.
+
+## Flow-kort
+
+**Når**: Alarmen ble aktivert / deaktivert, Alarmmodus endret, Utgangs-/Inngangsforsinkelse startet, Alarmen gikk, Kamerabilde fra alarmen er klart (bilde-token), Alarmen stoppet, Ubekreftet aktivitet, Armering ble stoppet av åpne sensorer, Feil kode tastet, Nødknapp trykket, Sensor offline / tilbake.
+
+**Og**: Alarmmodus er …, Alarmen går, Inn-/utgangsforsinkelse pågår.
+
+**Så**: Sett alarmmodus, Behandle kode fra tastatur, Utløs alarmen, Stopp sirenen, Spill ringelyd / Start sirene / Vis alarmstatus på tastatur.
+
+Eksempel på push med bilde: *Kamerabilde fra alarmen er klart* → *Send push-varsel med bilde* med `Stillbilde`-tokenet. Ta et ferskt bilde først med UniFi Protect-kortet hvis du vil.

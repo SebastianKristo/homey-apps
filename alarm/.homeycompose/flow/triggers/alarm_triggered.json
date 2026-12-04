@@ -1,0 +1,44 @@
+{
+  "title": {
+    "en": "Alarm went off",
+    "no": "Alarmen gikk"
+  },
+  "tokens": [
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Front door"
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "title": {
+        "en": "Room",
+        "no": "Rom"
+      },
+      "example": "Hallway"
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Mode",
+        "no": "Modus"
+      },
+      "example": "Away"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "title": {
+        "en": "Reason",
+        "no": "Årsak"
+      },
+      "example": "sensor"
+    }
+  ]
+}

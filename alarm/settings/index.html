@@ -1,0 +1,453 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    /* Alt ligger under #app og bruker div-er i stedet for button/label, slik at Homeys eget stilark ikke tar over. */
+    #app {
+      --bg:#f4f6fb; --card:#ffffff; --soft:#f1f4fa; --line:#e4e9f2; --txt:#16203a; --mut:#6c7893;
+      --pri:#3b6cf6; --priSoft:#e9efff; --ok:#22b573; --okSoft:#e3f6ed; --bad:#e5484d; --badSoft:#fde8e8; --warn:#f5a524; --warnSoft:#fff3dc;
+    }
+    #app.dark {
+      --bg:#0f1422; --card:#181f33; --soft:#20293f; --line:#2a3550; --txt:#eef2fb; --mut:#94a0bd;
+      --priSoft:#1f2d5a; --okSoft:#123a2a; --badSoft:#47181b; --warnSoft:#3b2d12;
+    }
+    html, body { margin:0 !important; padding:0 !important; background:var(--page-bg, #f4f6fb) !important; }
+    #app { background:var(--bg); color:var(--txt); min-height:100vh; padding:14px 14px 40px; box-sizing:border-box;
+      font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color:transparent; }
+    #app * { box-sizing:border-box; text-transform:none; letter-spacing:normal; font-family:inherit; }
+    #app .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin:0 0 12px; }
+    #app .hd { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
+    #app .hd .ttl { font-size:16px; font-weight:700; flex:1; }
+    #app .hint { color:var(--mut); font-size:13px; margin:0 0 12px; }
+    #app .link { color:var(--pri); font-weight:600; font-size:14px; cursor:pointer; }
+
+    #app .hero { display:flex; align-items:center; gap:14px; }
+    #app .shield { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; background:var(--soft); flex:none; transition:.3s; color:var(--mut); }
+    #app .shield svg { width:30px; height:30px; fill:currentColor; }
+    #app .shield.armed { background:var(--ok); color:#fff; box-shadow:0 0 0 6px var(--okSoft); }
+    #app .shield.delay { background:var(--warn); color:#fff; box-shadow:0 0 0 6px var(--warnSoft); }
+    #app .shield.alarm { background:var(--bad); color:#fff; box-shadow:0 0 0 6px var(--badSoft); animation:pulse 1s infinite; }
+    @keyframes pulse { 50% { box-shadow:0 0 0 12px var(--badSoft); } }
+    #app .h1 { font-size:20px; font-weight:700; line-height:1.2; }
+    #app .sub { color:var(--mut); font-size:13px; margin-top:2px; }
+    #app .modes { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+    #app .mode { background:var(--soft); border:1.5px solid transparent; border-radius:14px; padding:12px 6px; text-align:center; cursor:pointer; font-weight:600; user-select:none; }
+    #app .mode.on { border-color:var(--pri); background:var(--priSoft); color:var(--pri); }
+    #app .stop { margin-top:8px; background:var(--bad); color:#fff; text-align:center; border-radius:14px; padding:12px; font-weight:700; cursor:pointer; }
+    #app .banner { margin-top:12px; background:var(--warnSoft); border-radius:14px; padding:10px 12px; font-size:13px; }
+
+    #app .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+    #app .row.first { border-top:0; padding-top:4px; }
+    #app .row .l { flex:1; min-width:0; }
+    #app .row .l .t { font-weight:600; }
+    #app .row .l .d { color:var(--mut); font-size:13px; }
+    #app .tg { position:relative; width:50px; height:30px; border-radius:15px; background:var(--line); cursor:pointer; flex:none; transition:background .2s; }
+    #app .tg::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s; }
+    #app .tg.on { background:var(--ok); }
+    #app .tg.on::after { transform:translateX(20px); }
+
+    #app .sensor { border-top:1px solid var(--line); padding:12px 0; }
+    #app .sensor:first-child { border-top:0; padding-top:4px; }
+    #app .sensor .top { display:flex; align-items:center; gap:10px; }
+    #app .sensor .top .l { flex:1; min-width:0; }
+    #app .sensor .top .t { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #app .sensor .top .d { color:var(--mut); font-size:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    #app .x { width:28px; height:28px; border-radius:9px; display:grid; place-items:center; color:var(--mut); cursor:pointer; font-size:18px; flex:none; }
+    #app .opts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    #app .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); flex:none; }
+    #app .dot.off { background:var(--bad); }
+    #app .dot.open { background:var(--warn); }
+    #app .dot.unk { background:var(--mut); opacity:.5; }
+    #app .tag { font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--warnSoft); }
+
+    #app .chips { display:flex; gap:6px; flex-wrap:wrap; }
+    #app .chip { flex:none; padding:7px 12px; border-radius:999px; background:var(--soft); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap; user-select:none; }
+    #app .chip span { color:var(--mut); margin-left:4px; font-size:12px; }
+    #app .chip.on { background:var(--pri); color:#fff; }
+    #app .chip.on span { color:rgba(255,255,255,.75); }
+    #app .chip.sm { padding:5px 10px; font-size:12px; }
+    #app .lbl { font-size:12px; font-weight:600; color:var(--mut); margin:14px 0 8px; }
+    #app .picker { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+    #app .pick { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); cursor:pointer; }
+    #app .pick:first-child { border-top:0; }
+    #app .pick .l { flex:1; min-width:0; }
+    #app .pick .t { font-weight:500; }
+    #app .pick .d { color:var(--mut); font-size:12px; }
+    #app .plus { color:var(--pri); font-weight:700; font-size:20px; }
+    #app .empty { color:var(--mut); font-size:13px; padding:8px 0; }
+
+    #app .num { display:flex; align-items:center; gap:10px; }
+    #app .step { width:32px; height:32px; border-radius:10px; background:var(--soft); display:grid; place-items:center; font-size:18px; font-weight:700; color:var(--txt); cursor:pointer; user-select:none; }
+    #app .num .v { min-width:64px; text-align:center; font-weight:700; }
+
+    #app .field { -webkit-appearance:none; appearance:none; background:var(--soft) !important; color:var(--txt) !important; border:1px solid var(--line) !important;
+      border-radius:10px !important; padding:8px 10px !important; font:inherit !important; font-size:14px !important; height:auto !important; margin:0 !important; width:auto; box-shadow:none !important; }
+    #app .search { width:100%; margin-top:10px !important; }
+    #app .code { display:flex; gap:8px; align-items:center; padding:6px 0; }
+    #app .code .field { flex:1; min-width:0; }
+    #app .code .pin { max-width:110px; }
+
+    #app .btn { text-align:center; border-radius:14px; padding:12px; font-weight:600; background:var(--soft); cursor:pointer; user-select:none; margin-top:10px; }
+    #app .btn:active, #app .chip:active, #app .mode:active, #app .step:active { opacity:.7; }
+    #app .log .e { font-size:13px; padding:6px 0; color:var(--mut); border-top:1px solid var(--line); }
+    #app .log .e:first-child { border-top:0; }
+    #app .log b { color:var(--txt); font-weight:600; margin-right:6px; }
+    #app .toast { position:fixed; left:50%; bottom:20px; transform:translate(-50%, 80px); background:var(--txt); color:var(--card); padding:8px 16px; border-radius:999px; font-size:14px; font-weight:600; transition:transform .3s, opacity .3s; z-index:9; opacity:0; }
+    #app .toast.show { transform:translate(-50%, 0); opacity:1; }
+    #app .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <div class="card">
+    <div class="hero">
+      <div class="shield" id="shield"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm0 4a3 3 0 0 1 3 3v1h1v6H8v-6h1V9a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v1h2V9a1 1 0 0 0-1-1z"/></svg></div>
+      <div><div class="h1" id="stateTxt">Laster …</div><div class="sub" id="subTxt"></div></div>
+    </div>
+    <div class="modes">
+      <div class="mode" data-mode="disarmed">Av</div>
+      <div class="mode" data-mode="partially_armed">Hjemme</div>
+      <div class="mode" data-mode="armed">Borte</div>
+    </div>
+    <div class="stop hidden" id="stopBtn">Stopp sirenen</div>
+    <div class="banner hidden" id="banner"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Sensorer</div><div class="link" id="addSensor">Legg til</div></div>
+    <p class="hint"><b>Umiddelbar</b>: alarm med en gang. <b>Forsinket</b>: starter nedtelling (inngangsdør). <b>Følger</b>: umiddelbar, men venter hvis nedtelling pågår (bevegelse i gangen).
+      <b>Bekreft</b>: sensoren kan ikke utløse alarmen alene – en annen sensor må også reagere. Anbefales for Aqara.</p>
+    <div id="sensors"></div>
+    <div class="picker hidden" id="sensorPicker">
+      <input class="field search" id="sensorSearch" placeholder="Søk etter sensor">
+      <div id="sensorList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Tider</div></div>
+    <div id="timing"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Beskyttelse mot utfall</div></div>
+    <p class="hint">En sensor som er offline eller nettopp har koblet seg til igjen, kan aldri utløse alarmen alene. Du får et varsel, og alarmen går bare hvis en annen sensor bekrefter.</p>
+    <div id="dropout"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Koder</div><div class="link" id="addCode">Legg til</div></div>
+    <p class="hint">Koder for Ring Keypad og «Behandle kode»-kortet. Kode kreves alltid for å deaktivere.</p>
+    <div id="codes"></div>
+    <div class="row" id="reqArmRow"><div class="l"><div class="t">Krev kode for å aktivere</div><div class="d">Ellers holder det å trykke Hjemme/Borte på tastaturet</div></div><div class="tg" id="reqArm"></div></div>
+    <div class="row"><div class="l"><div class="t">Stopp aktivering når noe er åpent</div><div class="d">Av: åpne sensorer forbikobles til de lukkes</div></div><div class="tg" id="blockOpen"></div></div>
+    <div class="row"><div class="l"><div class="t">Nødknapper på tastaturet</div><div class="d">Politi/brann/medisinsk utløser alarmen</div></div><div class="tg" id="panic"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Varsler</div></div>
+    <div id="notifyRows"></div>
+    <div class="lbl">Push til</div>
+    <div class="chips" id="users"></div>
+    <div class="btn" id="testBtn">Send testvarsel</div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Kamera og sirener</div></div>
+    <p class="hint">Stillbilde fra kamera tas når alarmen går (Flow-kortet «Kamerabilde fra alarmen er klart»). Valgte sirener/lys slås på ved alarm.</p>
+    <div class="lbl">Kamera</div>
+    <div class="chips" id="cameras"></div>
+    <div class="lbl">Slå på ved alarm</div>
+    <input class="field search" id="sirenSearch" placeholder="Søk etter sirene, lys eller stikkontakt">
+    <div class="chips" id="sirens" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><div class="ttl">Logg</div></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="toast" id="toast">Lagret</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MODE_NAMES = { disarmed: 'Av', partially_armed: 'Hjemme', armed: 'Borte' };
+  const TYPES = [['instant', 'Umiddelbar'], ['delayed', 'Forsinket'], ['follower', 'Følger']];
+  const NOTIFY = [
+    ['alarm', 'Alarm', 'Når alarmen går og stopper'],
+    ['arming', 'Aktivering og deaktivering', 'Hvem som skrudde av/på'],
+    ['entry', 'Inngangsforsinkelse', 'Når nedtellingen starter'],
+    ['warnings', 'Advarsler', 'Ubekreftet aktivitet, feil koder, sabotasje'],
+    ['offline', 'Sensor offline', 'Når en sensor har vært borte en stund'],
+    ['battery', 'Lavt batteri', ''],
+    ['timeline', 'Homey-tidslinjen', 'Skriv varsler i tidslinjen'],
+    ['push', 'Push-varsel', 'Send direkte til mobilen'],
+  ];
+  const DEFAULT = {
+    sensors: {}, exitDelay: { armed: 60, partially_armed: 0 }, entryDelay: { armed: 30, partially_armed: 30 },
+    alarmDuration: 180, openAtArming: 'bypass', dropout: { graceSeconds: 120, offlineNotifyMinutes: 10 }, confirm: { windowSeconds: 90 },
+    codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [],
+    notify: { users: [], push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
+  };
+
+  let H, cfg, devices = { sensors: [], cameras: [], switches: [], users: [] }, status = null, saveTimer;
+
+  function merge(c) {
+    c = c || {};
+    return {
+      ...DEFAULT, ...c, sensors: { ...(c.sensors || {}) },
+      exitDelay: { ...DEFAULT.exitDelay, ...(c.exitDelay || {}) }, entryDelay: { ...DEFAULT.entryDelay, ...(c.entryDelay || {}) },
+      dropout: { ...DEFAULT.dropout, ...(c.dropout || {}) }, confirm: { ...DEFAULT.confirm, ...(c.confirm || {}) },
+      notify: { ...DEFAULT.notify, ...(c.notify || {}) }, codes: c.codes || [], cameras: c.cameras || [], sirens: c.sirens || [],
+    };
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1400);
+  }
+
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => H.set('config', cfg, err => toast(err ? `Feil: ${err.message || err}` : 'Lagret')), 400);
+  }
+
+  function api(method, path, body) {
+    return new Promise((res, rej) => H.api(method, path, body || {}, (err, r) => (err ? rej(err) : res(r))));
+  }
+
+  function toggle(el, on, fn) {
+    el.classList.toggle('on', !!on);
+    el.onclick = () => { const v = !el.classList.contains('on'); el.classList.toggle('on', v); fn(v); };
+  }
+
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'nå';
+    if (m < 60) return `${m} min siden`;
+    return `${Math.round(m / 60)} t siden`;
+  }
+
+  // ---------- Status ----------
+  function renderStatus() {
+    if (!status) return;
+    const s = status;
+    const sh = $('shield');
+    sh.className = 'shield' + (s.phase === 'alarm' ? ' alarm' : s.phase.endsWith('delay') ? ' delay' : s.mode !== 'disarmed' ? ' armed' : '');
+    const left = s.phaseEndsAt ? Math.max(0, Math.round((s.phaseEndsAt - Date.now()) / 1000)) : 0;
+    let title = MODE_NAMES[s.mode], sub = s.changedBy ? `Av ${s.changedBy}, ${ago(s.changedAt)}` : '';
+    if (s.phase === 'exit_delay') { title = `Aktiverer ${MODE_NAMES[s.mode]} …`; sub = `${left} s igjen`; }
+    if (s.phase === 'entry_delay') { title = 'Inngangsforsinkelse'; sub = `${s.phaseSensor ? s.phaseSensor.name : ''} – ${left} s igjen`; }
+    if (s.phase === 'alarm') { title = 'ALARM'; sub = s.phaseSensor ? s.phaseSensor.name : ''; }
+    $('stateTxt').textContent = title;
+    $('subTxt').textContent = sub;
+    document.querySelectorAll('.mode').forEach(m => m.classList.toggle('on', m.dataset.mode === s.mode));
+    $('stopBtn').classList.toggle('hidden', s.phase !== 'alarm');
+    const notes = [];
+    if (s.pending && s.pending.length) notes.push(`Venter på bekreftelse: ${s.pending.map(p => esc(p.name)).join(', ')}`);
+    if (s.bypassedNames) notes.push(`Forbikoblet: ${esc(s.bypassedNames)}`);
+    const off = (s.sensors || []).filter(x => !x.available);
+    if (off.length) notes.push(`Offline: ${off.map(x => esc(x.name)).join(', ')}`);
+    if (!cfg.codes.length) notes.push('Ingen koder lagt inn – tastaturet kan ikke deaktivere alarmen.');
+    $('banner').innerHTML = notes.join('<br>');
+    $('banner').classList.toggle('hidden', !notes.length);
+    renderLog();
+    renderSensorStates();
+  }
+
+  function renderLog() {
+    const fmt = t => new Date(t).toLocaleString('nb-NO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    $('log').innerHTML = (status.log || []).slice(0, 30).map(e => `<div class="e"><b>${fmt(e.t)}</b>${esc(e.msg)}</div>`).join('')
+      || '<div class="empty">Ingenting ennå</div>';
+  }
+
+  // ---------- Sensorer ----------
+  function sensorState(id) {
+    const s = status && (status.sensors || []).find(x => x.id === id);
+    if (!s) return { cls: 'unk', txt: 'venter' };
+    if (!s.available) return { cls: 'off', txt: `offline ${s.offlineSince ? ago(s.offlineSince) : ''}` };
+    if (s.active) return { cls: 'open', txt: 'aktiv/åpen' };
+    if (s.unknown) return { cls: 'unk', txt: 'ukjent' };
+    return { cls: '', txt: 'ok' + (s.battery != null ? ` · ${s.battery} %` : '') };
+  }
+
+  function renderSensorStates() {
+    document.querySelectorAll('[data-state]').forEach(el => {
+      const st = sensorState(el.dataset.state);
+      el.innerHTML = `<span class="dot ${st.cls}"></span>${esc(st.txt)}`;
+    });
+  }
+
+  function renderSensors() {
+    const ids = Object.keys(cfg.sensors);
+    const byId = Object.fromEntries(devices.sensors.map(d => [d.id, d]));
+    $('sensors').innerHTML = ids.length ? ids.map(id => {
+      const d = byId[id] || { name: '(slettet enhet)', zone: '' };
+      const c = cfg.sensors[id];
+      return `<div class="sensor" data-id="${id}">
+        <div class="top"><div class="l"><div class="t">${esc(d.name)}</div>
+          <div class="d">${esc(d.zone)} · <span data-state="${id}" style="display:inline-flex;align-items:center;gap:5px"></span>${d.flaky ? ' <span class="tag">Aqara</span>' : ''}</div></div>
+          <div class="x" data-act="remove">×</div></div>
+        <div class="opts">
+          ${TYPES.map(([v, n]) => `<div class="chip sm ${c.type === v ? 'on' : ''}" data-act="type" data-v="${v}">${n}</div>`).join('')}
+        </div>
+        <div class="opts">
+          <div class="chip sm ${c.home ? 'on' : ''}" data-act="home">Hjemme</div>
+          <div class="chip sm ${c.away ? 'on' : ''}" data-act="away">Borte</div>
+          <div class="chip sm ${c.confirm ? 'on' : ''}" data-act="confirm">Bekreft</div>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty">Ingen sensorer valgt ennå. Trykk «Legg til».</div>';
+    $('sensors').querySelectorAll('.sensor').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelectorAll('[data-act]').forEach(el => el.onclick = () => {
+        const c = cfg.sensors[id];
+        const act = el.dataset.act;
+        if (act === 'remove') delete cfg.sensors[id];
+        else if (act === 'type') c.type = el.dataset.v;
+        else c[act] = !c[act];
+        save(); renderSensors(); renderSensorPicker();
+      });
+    });
+    renderSensorStates();
+  }
+
+  function renderSensorPicker() {
+    const q = $('sensorSearch').value.trim().toLowerCase();
+    const list = devices.sensors.filter(d => !cfg.sensors[d.id])
+      .filter(d => !q || `${d.name} ${d.zone}`.toLowerCase().includes(q));
+    $('sensorList').innerHTML = list.map(d => `<div class="pick" data-id="${d.id}"><div class="l"><div class="t">${esc(d.name)}</div>
+      <div class="d">${esc(d.zone)} · ${d.triggers.map(t => t.replace('alarm_', '')).join(', ')}${d.flaky ? ' · Aqara' : ''}</div></div><div class="plus">+</div></div>`).join('')
+      || '<div class="empty">Ingen flere sensorer</div>';
+    $('sensorList').querySelectorAll('.pick').forEach(el => el.onclick = () => {
+      const d = devices.sensors.find(x => x.id === el.dataset.id);
+      // Fornuftige standardvalg: dør/vindu i begge moduser, bevegelse bare når du er borte
+      cfg.sensors[d.id] = { type: d.contact ? 'instant' : 'follower', home: d.contact, away: true, confirm: d.flaky };
+      save(); renderSensors(); renderSensorPicker();
+    });
+  }
+
+  // ---------- Tider ----------
+  function numRow(label, desc, get, set, step, min, max, unit) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="l"><div class="t">${label}</div><div class="d">${desc}</div></div>
+      <div class="num"><div class="step">−</div><div class="v"></div><div class="step">+</div></div>`;
+    const v = row.querySelector('.v');
+    const show = () => { v.textContent = `${get()} ${unit}`; };
+    const [minus, plus] = row.querySelectorAll('.step');
+    minus.onclick = () => { set(Math.max(min, get() - step)); show(); save(); };
+    plus.onclick = () => { set(Math.min(max, get() + step)); show(); save(); };
+    show();
+    return row;
+  }
+
+  function renderTiming() {
+    const t = $('timing'); t.innerHTML = '';
+    t.append(
+      numRow('Utgang – Borte', 'Tid til å gå ut før alarmen er på', () => cfg.exitDelay.armed, v => { cfg.exitDelay.armed = v; }, 5, 0, 255, 's'),
+      numRow('Utgang – Hjemme', 'Ofte 0 når du legger deg', () => cfg.exitDelay.partially_armed, v => { cfg.exitDelay.partially_armed = v; }, 5, 0, 255, 's'),
+      numRow('Inngang – Borte', 'Tid til å taste kode etter at døra åpnes', () => cfg.entryDelay.armed, v => { cfg.entryDelay.armed = v; }, 5, 0, 255, 's'),
+      numRow('Inngang – Hjemme', '', () => cfg.entryDelay.partially_armed, v => { cfg.entryDelay.partially_armed = v; }, 5, 0, 255, 's'),
+      numRow('Sirenetid', 'Sirenen stopper etter dette, alarmen forblir på', () => Math.round(cfg.alarmDuration / 60), v => { cfg.alarmDuration = v * 60; }, 1, 1, 30, 'min'),
+    );
+    t.firstChild.classList.add('first');
+  }
+
+  function renderDropout() {
+    const t = $('dropout'); t.innerHTML = '';
+    t.append(
+      numRow('Karantene etter utfall', 'Hvor lenge meldinger regnes som mistenkelige etter at en sensor er tilbake', () => cfg.dropout.graceSeconds, v => { cfg.dropout.graceSeconds = v; }, 30, 30, 1800, 's'),
+      numRow('Bekreftelsesvindu', 'Hvor lenge en annen sensor kan bekrefte', () => cfg.confirm.windowSeconds, v => { cfg.confirm.windowSeconds = v; }, 15, 15, 600, 's'),
+      numRow('Varsle offline etter', '', () => cfg.dropout.offlineNotifyMinutes, v => { cfg.dropout.offlineNotifyMinutes = v; }, 5, 1, 240, 'min'),
+    );
+    t.firstChild.classList.add('first');
+  }
+
+  // ---------- Koder ----------
+  function renderCodes() {
+    $('codes').innerHTML = cfg.codes.map((c, i) => `<div class="code" data-i="${i}">
+      <input class="field" data-k="name" placeholder="Navn" value="${esc(c.name)}">
+      <input class="field pin" data-k="pin" placeholder="Kode" inputmode="numeric" type="password" value="${esc(c.pin)}">
+      <div class="x" data-act="remove">×</div></div>`).join('') || '<div class="empty">Ingen koder</div>';
+    $('codes').querySelectorAll('.code').forEach(row => {
+      const i = Number(row.dataset.i);
+      row.querySelectorAll('input').forEach(inp => inp.oninput = () => {
+        cfg.codes[i][inp.dataset.k] = inp.dataset.k === 'pin' ? inp.value.replace(/\D/g, '') : inp.value;
+        if (inp.dataset.k === 'pin') inp.value = cfg.codes[i].pin;
+        save();
+      });
+      row.querySelector('[data-act=remove]').onclick = () => { cfg.codes.splice(i, 1); save(); renderCodes(); };
+    });
+  }
+
+  // ---------- Varsler ----------
+  function renderNotify() {
+    $('notifyRows').innerHTML = NOTIFY.map(([k, t, d], i) => `<div class="row ${i ? '' : 'first'}"><div class="l"><div class="t">${t}</div>${d ? `<div class="d">${d}</div>` : ''}</div><div class="tg" data-k="${k}"></div></div>`).join('');
+    $('notifyRows').querySelectorAll('.tg').forEach(el => toggle(el, cfg.notify[el.dataset.k], v => { cfg.notify[el.dataset.k] = v; save(); }));
+    chips($('users'), devices.users, cfg.notify.users, 'Alle brukere');
+  }
+
+  function chips(el, items, selected, allLabel) {
+    const html = items.map(d => `<div class="chip ${selected.includes(d.id) ? 'on' : ''}" data-id="${d.id}">${esc(d.name)}${d.zone ? `<span>${esc(d.zone)}</span>` : ''}</div>`).join('');
+    el.innerHTML = (allLabel ? `<div class="chip ${selected.length ? '' : 'on'}" data-id="">${allLabel}</div>` : '') + html
+      || '<div class="empty">Ingen funnet</div>';
+    el.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+      const id = c.dataset.id;
+      if (!id) selected.splice(0);
+      else if (selected.includes(id)) selected.splice(selected.indexOf(id), 1);
+      else selected.push(id);
+      save(); chips(el, items, selected, allLabel);
+    });
+  }
+
+  function renderDevices() {
+    chips($('cameras'), devices.cameras, cfg.cameras);
+    const q = $('sirenSearch').value.trim().toLowerCase();
+    const sw = devices.switches.filter(d => cfg.sirens.includes(d.id) || (q ? `${d.name} ${d.zone}`.toLowerCase().includes(q) : d.class === 'siren'));
+    chips($('sirens'), sw, cfg.sirens);
+  }
+
+  function renderAll() {
+    renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices();
+    toggle($('reqArm'), cfg.requireCodeToArm, v => { cfg.requireCodeToArm = v; save(); });
+    toggle($('blockOpen'), cfg.openAtArming === 'block', v => { cfg.openAtArming = v ? 'block' : 'bypass'; save(); });
+    toggle($('panic'), cfg.panic, v => { cfg.panic = v; save(); });
+    renderStatus();
+  }
+
+  async function refreshStatus() {
+    try { status = await api('GET', '/status'); renderStatus(); } catch (e) { /* prøver igjen */ }
+  }
+
+  function onHomeyReady(Homey) {
+    H = Homey;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) $('app').classList.add('dark');
+    document.querySelectorAll('.mode').forEach(m => m.onclick = async () => {
+      try { await api('POST', '/mode', { mode: m.dataset.mode }); await refreshStatus(); } catch (e) { toast(`Feil: ${e.message || e}`); }
+    });
+    $('stopBtn').onclick = async () => { await api('POST', '/stop'); refreshStatus(); };
+    $('addSensor').onclick = () => { $('sensorPicker').classList.toggle('hidden'); renderSensorPicker(); };
+    $('sensorSearch').oninput = renderSensorPicker;
+    $('sirenSearch').oninput = renderDevices;
+    $('addCode').onclick = () => { cfg.codes.push({ name: '', pin: '' }); renderCodes(); };
+    $('testBtn').onclick = async () => { try { await api('POST', '/test-notify'); toast('Sendt'); } catch (e) { toast(`Feil: ${e.message || e}`); } };
+
+    Homey.get('config', async (err, saved) => {
+      cfg = merge(saved);
+      try { devices = await api('GET', '/devices'); } catch (e) { toast('Fikk ikke hentet enheter'); }
+      await refreshStatus();
+      renderAll();
+      setInterval(refreshStatus, 2000);
+      Homey.ready();
+    });
+  }
+</script>
+</body>
+</html>

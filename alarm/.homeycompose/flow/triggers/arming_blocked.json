@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Arming was blocked by open sensors",
+    "no": "Armering ble stoppet av åpne sensorer"
+  },
+  "tokens": [
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Mode",
+        "no": "Modus"
+      },
+      "example": "Away"
+    },
+    {
+      "name": "sensors",
+      "type": "string",
+      "title": {
+        "en": "Sensors",
+        "no": "Sensorer"
+      },
+      "example": "Kitchen window"
+    }
+  ]
+}

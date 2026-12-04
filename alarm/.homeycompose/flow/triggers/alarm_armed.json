@@ -1,0 +1,53 @@
+{
+  "title": {
+    "en": "Alarm was armed",
+    "no": "Alarmen ble aktivert"
+  },
+  "tokens": [
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Mode",
+        "no": "Modus"
+      },
+      "example": "Away"
+    },
+    {
+      "name": "mode_id",
+      "type": "string",
+      "title": {
+        "en": "Mode ID",
+        "no": "Modus-ID"
+      },
+      "example": "armed"
+    },
+    {
+      "name": "user",
+      "type": "string",
+      "title": {
+        "en": "User",
+        "no": "Bruker"
+      },
+      "example": "Sebastian"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": "Ring Keypad"
+    },
+    {
+      "name": "bypassed",
+      "type": "string",
+      "title": {
+        "en": "Bypassed sensors",
+        "no": "Forbikoblede sensorer"
+      },
+      "example": "Kitchen window"
+    }
+  ]
+}

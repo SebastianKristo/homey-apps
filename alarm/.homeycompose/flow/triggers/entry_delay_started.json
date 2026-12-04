@@ -1,0 +1,35 @@
+{
+  "title": {
+    "en": "Entry delay started",
+    "no": "Inngangsforsinkelse startet"
+  },
+  "tokens": [
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Front door"
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "title": {
+        "en": "Room",
+        "no": "Rom"
+      },
+      "example": "Hallway"
+    },
+    {
+      "name": "seconds",
+      "type": "number",
+      "title": {
+        "en": "Seconds",
+        "no": "Sekunder"
+      },
+      "example": 30
+    }
+  ]
+}

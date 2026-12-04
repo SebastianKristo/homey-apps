@@ -1,0 +1,53 @@
+{
+  "title": {
+    "en": "Handle keypad code",
+    "no": "Behandle kode fra tastatur"
+  },
+  "titleFormatted": {
+    "en": "Handle code [[code]] with button [[button]] from [[source]]",
+    "no": "Behandle kode [[code]] med knapp [[button]] fra [[source]]"
+  },
+  "hint": {
+    "en": "For keypads paired with another app (e.g. Ring Security's 'Key sequence entered'). Button: ARM_AWAY, ARM_HOME, DISARM_ALL, ENTER – or armed / partially_armed / disarmed.",
+    "no": "For tastatur som er koblet til en annen app (f.eks. «Key sequence entered» fra Ring Security). Knapp: ARM_AWAY, ARM_HOME, DISARM_ALL, ENTER – eller armed / partially_armed / disarmed."
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "code",
+      "title": {
+        "en": "Code",
+        "no": "Kode"
+      },
+      "placeholder": {
+        "en": "1234",
+        "no": "1234"
+      }
+    },
+    {
+      "type": "text",
+      "name": "button",
+      "title": {
+        "en": "Button",
+        "no": "Knapp"
+      },
+      "placeholder": {
+        "en": "ARM_AWAY",
+        "no": "ARM_AWAY"
+      }
+    },
+    {
+      "type": "text",
+      "name": "source",
+      "required": false,
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "placeholder": {
+        "en": "Keypad",
+        "no": "Tastatur"
+      }
+    }
+  ]
+}

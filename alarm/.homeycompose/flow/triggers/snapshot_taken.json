@@ -1,0 +1,25 @@
+{
+  "title": {
+    "en": "Camera snapshot from alarm is ready",
+    "no": "Kamerabilde fra alarmen er klart"
+  },
+  "tokens": [
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Front door"
+    },
+    {
+      "name": "snapshot",
+      "type": "image",
+      "title": {
+        "en": "Snapshot",
+        "no": "Stillbilde"
+      }
+    }
+  ]
+}

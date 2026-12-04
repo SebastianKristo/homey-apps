@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Alarm was disarmed",
+    "no": "Alarmen ble deaktivert"
+  },
+  "tokens": [
+    {
+      "name": "user",
+      "type": "string",
+      "title": {
+        "en": "User",
+        "no": "Bruker"
+      },
+      "example": "Sebastian"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": "Ring Keypad"
+    }
+  ]
+}

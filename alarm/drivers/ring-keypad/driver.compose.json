@@ -1,0 +1,54 @@
+{
+  "name": {
+    "en": "Ring Keypad (2nd gen)",
+    "no": "Ring Keypad (2. gen)"
+  },
+  "class": "homealarm",
+  "capabilities": [
+    "measure_battery",
+    "alarm_tamper"
+  ],
+  "energy": {
+    "batteries": [
+      "INTERNAL"
+    ]
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "zwave"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "zwave": {
+    "manufacturerId": 838,
+    "productTypeId": 257,
+    "productId": [
+      769,
+      1025
+    ],
+    "requireSecure": true,
+    "learnmode": {
+      "image": "{{driverAssetsPath}}/learnmode.svg",
+      "instruction": {
+        "en": "Connect the keypad to power. Press and hold the 1 key for three seconds to start inclusion.\n\nHave the DSK code (on the back of the keypad / the box) ready – the keypad resets if it is not entered within a minute.",
+        "no": "Koble tastaturet til strøm. Hold inne 1-tasten i tre sekunder for å starte inkludering.\n\nHa DSK-koden klar (bak på tastaturet / på esken) – tastaturet nullstiller seg hvis den ikke tastes inn innen ett minutt."
+      }
+    },
+    "unlearnmode": {
+      "image": "{{driverAssetsPath}}/learnmode.svg",
+      "instruction": {
+        "en": "Press and hold the 1 key for three seconds. If that does not work, reset the keypad with the pinhole button on the back.",
+        "no": "Hold inne 1-tasten i tre sekunder. Hvis det ikke virker, nullstill tastaturet med knappen i det lille hullet på baksiden."
+      }
+    },
+    "wakeUpInterval": 0,
+    "associationGroups": [
+      1
+    ]
+  }
+}

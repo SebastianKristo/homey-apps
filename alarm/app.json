@@ -1,0 +1,1148 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "no.kristo.alarm",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Home Alarm",
+    "no": "Hjemmealarm"
+  },
+  "description": {
+    "en": "Burglar alarm for Homey with Ring Keypad, smart dropout protection and notifications",
+    "no": "Innbruddsalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
+  },
+  "category": [
+    "security"
+  ],
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "brandColor": "#C62F3A",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Sebastian Kristo Jemtland",
+    "email": "sebastian@kristo.no"
+  },
+  "tags": {
+    "en": [
+      "alarm",
+      "security",
+      "burglar",
+      "ring",
+      "keypad",
+      "aqara",
+      "unifi"
+    ],
+    "no": [
+      "alarm",
+      "sikkerhet",
+      "innbrudd",
+      "ring",
+      "tastatur",
+      "aqara",
+      "unifi"
+    ]
+  },
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "getDevices": {
+      "method": "GET",
+      "path": "/devices"
+    },
+    "setMode": {
+      "method": "POST",
+      "path": "/mode"
+    },
+    "stopAlarm": {
+      "method": "POST",
+      "path": "/stop"
+    },
+    "testNotify": {
+      "method": "POST",
+      "path": "/test-notify"
+    }
+  },
+  "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",
+  "bugs": {
+    "url": "https://github.com/SebastianKristo/homey-apps/issues"
+  },
+  "support": "https://github.com/SebastianKristo/homey-apps/issues",
+  "flow": {
+    "triggers": [
+      {
+        "title": {
+          "en": "Alarm was armed",
+          "no": "Alarmen ble aktivert"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "mode_id",
+            "type": "string",
+            "title": {
+              "en": "Mode ID",
+              "no": "Modus-ID"
+            },
+            "example": "armed"
+          },
+          {
+            "name": "user",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "no": "Bruker"
+            },
+            "example": "Sebastian"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          },
+          {
+            "name": "bypassed",
+            "type": "string",
+            "title": {
+              "en": "Bypassed sensors",
+              "no": "Forbikoblede sensorer"
+            },
+            "example": "Kitchen window"
+          }
+        ],
+        "id": "alarm_armed"
+      },
+      {
+        "title": {
+          "en": "Alarm was disarmed",
+          "no": "Alarmen ble deaktivert"
+        },
+        "tokens": [
+          {
+            "name": "user",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "no": "Bruker"
+            },
+            "example": "Sebastian"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          }
+        ],
+        "id": "alarm_disarmed"
+      },
+      {
+        "title": {
+          "en": "Alarm stopped",
+          "no": "Alarmen stoppet"
+        },
+        "tokens": [
+          {
+            "name": "user",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "no": "Bruker"
+            },
+            "example": "Sebastian"
+          }
+        ],
+        "id": "alarm_stopped"
+      },
+      {
+        "title": {
+          "en": "Alarm went off",
+          "no": "Alarmen gikk"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Hallway"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "no": "Årsak"
+            },
+            "example": "sensor"
+          }
+        ],
+        "id": "alarm_triggered"
+      },
+      {
+        "title": {
+          "en": "Arming was blocked by open sensors",
+          "no": "Armering ble stoppet av åpne sensorer"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "sensors",
+            "type": "string",
+            "title": {
+              "en": "Sensors",
+              "no": "Sensorer"
+            },
+            "example": "Kitchen window"
+          }
+        ],
+        "id": "arming_blocked"
+      },
+      {
+        "title": {
+          "en": "Entry delay started",
+          "no": "Inngangsforsinkelse startet"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Hallway"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Seconds",
+              "no": "Sekunder"
+            },
+            "example": 30
+          }
+        ],
+        "id": "entry_delay_started"
+      },
+      {
+        "title": {
+          "en": "Exit delay started",
+          "no": "Utgangsforsinkelse startet"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Seconds",
+              "no": "Sekunder"
+            },
+            "example": 60
+          },
+          {
+            "name": "user",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "no": "Bruker"
+            },
+            "example": "Sebastian"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          }
+        ],
+        "id": "exit_delay_started"
+      },
+      {
+        "title": {
+          "en": "Alarm mode changed",
+          "no": "Alarmmodus endret"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "mode_id",
+            "type": "string",
+            "title": {
+              "en": "Mode ID",
+              "no": "Modus-ID"
+            },
+            "example": "armed"
+          },
+          {
+            "name": "user",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "no": "Bruker"
+            },
+            "example": "Sebastian"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          }
+        ],
+        "id": "mode_changed"
+      },
+      {
+        "title": {
+          "en": "Emergency button pressed",
+          "no": "Nødknapp trykket"
+        },
+        "tokens": [
+          {
+            "name": "kind",
+            "type": "string",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "example": "Police"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          }
+        ],
+        "id": "panic"
+      },
+      {
+        "title": {
+          "en": "Sensor has been offline for a while",
+          "no": "Sensor har vært offline en stund"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Hallway"
+          }
+        ],
+        "id": "sensor_offline"
+      },
+      {
+        "title": {
+          "en": "Sensor is back online",
+          "no": "Sensor er tilbake"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Hallway"
+          }
+        ],
+        "id": "sensor_online"
+      },
+      {
+        "title": {
+          "en": "Camera snapshot from alarm is ready",
+          "no": "Kamerabilde fra alarmen er klart"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "snapshot",
+            "type": "image",
+            "title": {
+              "en": "Snapshot",
+              "no": "Stillbilde"
+            }
+          }
+        ],
+        "id": "snapshot_taken"
+      },
+      {
+        "title": {
+          "en": "Unconfirmed activity (possible sensor dropout)",
+          "no": "Ubekreftet aktivitet (mulig sensorutfall)"
+        },
+        "tokens": [
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Front door"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Hallway"
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "no": "Årsak"
+            },
+            "example": "reconnected"
+          }
+        ],
+        "id": "unconfirmed_activity"
+      },
+      {
+        "title": {
+          "en": "Wrong code entered",
+          "no": "Feil kode tastet"
+        },
+        "tokens": [
+          {
+            "name": "attempts",
+            "type": "number",
+            "title": {
+              "en": "Attempts",
+              "no": "Forsøk"
+            },
+            "example": 1
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": "Ring Keypad"
+          }
+        ],
+        "id": "wrong_code"
+      }
+    ],
+    "conditions": [
+      {
+        "title": {
+          "en": "Alarm !{{is|is not}} going off",
+          "no": "Alarmen !{{går|går ikke}}"
+        },
+        "id": "alarm_active"
+      },
+      {
+        "title": {
+          "en": "Entry/exit delay !{{is|is not}} running",
+          "no": "Inn-/utgangsforsinkelse !{{pågår|pågår ikke}}"
+        },
+        "id": "countdown_active"
+      },
+      {
+        "title": {
+          "en": "Alarm mode is !{{|not}}",
+          "no": "Alarmmodus er !{{|ikke}}"
+        },
+        "titleFormatted": {
+          "en": "Alarm mode !{{is|is not}} [[mode]]",
+          "no": "Alarmmodus !{{er|er ikke}} [[mode]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "values": [
+              {
+                "id": "disarmed",
+                "label": {
+                  "en": "Disarmed",
+                  "no": "Av"
+                }
+              },
+              {
+                "id": "partially_armed",
+                "label": {
+                  "en": "Home (partially armed)",
+                  "no": "Hjemme (delvis armert)"
+                }
+              },
+              {
+                "id": "armed",
+                "label": {
+                  "en": "Away (fully armed)",
+                  "no": "Borte (fullt armert)"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "mode_is"
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Play chime on keypad",
+          "no": "Spill ringelyd på tastatur"
+        },
+        "titleFormatted": {
+          "en": "Play [[chime]] at volume [[volume]]",
+          "no": "Spill [[chime]] med volum [[volume]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ring-keypad"
+          },
+          {
+            "type": "dropdown",
+            "name": "chime",
+            "title": {
+              "en": "Sound",
+              "no": "Lyd"
+            },
+            "values": [
+              {
+                "id": "doublebeep",
+                "label": {
+                  "en": "Double beep",
+                  "no": "Dobbelpip"
+                }
+              },
+              {
+                "id": "guitarriff",
+                "label": {
+                  "en": "Guitar riff",
+                  "no": "Gitarriff"
+                }
+              },
+              {
+                "id": "windchimes",
+                "label": {
+                  "en": "Wind chimes",
+                  "no": "Vindklokker"
+                }
+              },
+              {
+                "id": "bingbong",
+                "label": {
+                  "en": "Bing bong",
+                  "no": "Bing bong"
+                }
+              },
+              {
+                "id": "ringdoorbell",
+                "label": {
+                  "en": "Ring doorbell",
+                  "no": "Ring-dørklokke"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "volume",
+            "title": {
+              "en": "Volume",
+              "no": "Volum"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "no": "1"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "2",
+                  "no": "2"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "3",
+                  "no": "3"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "4",
+                  "no": "4"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "5",
+                  "no": "5"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "keypad_chime"
+      },
+      {
+        "title": {
+          "en": "Handle keypad code",
+          "no": "Behandle kode fra tastatur"
+        },
+        "titleFormatted": {
+          "en": "Handle code [[code]] with button [[button]] from [[source]]",
+          "no": "Behandle kode [[code]] med knapp [[button]] fra [[source]]"
+        },
+        "hint": {
+          "en": "For keypads paired with another app (e.g. Ring Security's 'Key sequence entered'). Button: ARM_AWAY, ARM_HOME, DISARM_ALL, ENTER – or armed / partially_armed / disarmed.",
+          "no": "For tastatur som er koblet til en annen app (f.eks. «Key sequence entered» fra Ring Security). Knapp: ARM_AWAY, ARM_HOME, DISARM_ALL, ENTER – eller armed / partially_armed / disarmed."
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "code",
+            "title": {
+              "en": "Code",
+              "no": "Kode"
+            },
+            "placeholder": {
+              "en": "1234",
+              "no": "1234"
+            }
+          },
+          {
+            "type": "text",
+            "name": "button",
+            "title": {
+              "en": "Button",
+              "no": "Knapp"
+            },
+            "placeholder": {
+              "en": "ARM_AWAY",
+              "no": "ARM_AWAY"
+            }
+          },
+          {
+            "type": "text",
+            "name": "source",
+            "required": false,
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "placeholder": {
+              "en": "Keypad",
+              "no": "Tastatur"
+            }
+          }
+        ],
+        "id": "keypad_code"
+      },
+      {
+        "title": {
+          "en": "Show current alarm state on keypad (stops keypad siren)",
+          "no": "Vis alarmstatus på tastatur (stopper tastatursirene)"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ring-keypad"
+          }
+        ],
+        "id": "keypad_refresh"
+      },
+      {
+        "title": {
+          "en": "Sound keypad siren",
+          "no": "Start sirene på tastatur"
+        },
+        "titleFormatted": {
+          "en": "Sound [[kind]] siren",
+          "no": "Start [[kind]]-sirene"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ring-keypad"
+          },
+          {
+            "type": "dropdown",
+            "name": "kind",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "values": [
+              {
+                "id": "burglar",
+                "label": {
+                  "en": "Burglar",
+                  "no": "Innbrudd"
+                }
+              },
+              {
+                "id": "smoke",
+                "label": {
+                  "en": "Smoke",
+                  "no": "Røyk"
+                }
+              },
+              {
+                "id": "co",
+                "label": {
+                  "en": "CO",
+                  "no": "CO"
+                }
+              },
+              {
+                "id": "medical",
+                "label": {
+                  "en": "Medical",
+                  "no": "Medisinsk"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "keypad_siren"
+      },
+      {
+        "title": {
+          "en": "Set alarm mode",
+          "no": "Sett alarmmodus"
+        },
+        "titleFormatted": {
+          "en": "Set alarm mode to [[mode]]",
+          "no": "Sett alarmmodus til [[mode]]"
+        },
+        "hint": {
+          "en": "Arms or disarms without a code",
+          "no": "Aktiverer eller deaktiverer uten kode"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "no": "Modus"
+            },
+            "values": [
+              {
+                "id": "disarmed",
+                "label": {
+                  "en": "Disarmed",
+                  "no": "Av"
+                }
+              },
+              {
+                "id": "partially_armed",
+                "label": {
+                  "en": "Home (partially armed)",
+                  "no": "Hjemme (delvis armert)"
+                }
+              },
+              {
+                "id": "armed",
+                "label": {
+                  "en": "Away (fully armed)",
+                  "no": "Borte (fullt armert)"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_mode"
+      },
+      {
+        "title": {
+          "en": "Stop the siren (stay armed)",
+          "no": "Stopp sirenen (forbli armert)"
+        },
+        "id": "stop_alarm"
+      },
+      {
+        "title": {
+          "en": "Sound the alarm",
+          "no": "Utløs alarmen"
+        },
+        "titleFormatted": {
+          "en": "Sound the alarm with reason [[reason]]",
+          "no": "Utløs alarmen med årsak [[reason]]"
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "reason",
+            "title": {
+              "en": "Reason",
+              "no": "Årsak"
+            },
+            "placeholder": {
+              "en": "Smoke detector",
+              "no": "Røykvarsler"
+            }
+          }
+        ],
+        "id": "trigger_alarm"
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Alarm panel",
+        "no": "Alarmpanel"
+      },
+      "class": "homealarm",
+      "capabilities": [
+        "homealarm_state",
+        "alarm_generic",
+        "alarm_status_text"
+      ],
+      "capabilitiesOptions": {
+        "alarm_generic": {
+          "title": {
+            "en": "Alarm",
+            "no": "Alarm"
+          },
+          "insightsTitleTrue": {
+            "en": "Alarm went off",
+            "no": "Alarmen gikk"
+          },
+          "insightsTitleFalse": {
+            "en": "Alarm stopped",
+            "no": "Alarmen stoppet"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/panel/assets/images/small.png",
+        "large": "/drivers/panel/assets/images/large.png",
+        "xlarge": "/drivers/panel/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "panel"
+    },
+    {
+      "name": {
+        "en": "Ring Keypad (2nd gen)",
+        "no": "Ring Keypad (2. gen)"
+      },
+      "class": "homealarm",
+      "capabilities": [
+        "measure_battery",
+        "alarm_tamper"
+      ],
+      "energy": {
+        "batteries": [
+          "INTERNAL"
+        ]
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "zwave"
+      ],
+      "images": {
+        "small": "/drivers/ring-keypad/assets/images/small.png",
+        "large": "/drivers/ring-keypad/assets/images/large.png",
+        "xlarge": "/drivers/ring-keypad/assets/images/xlarge.png"
+      },
+      "zwave": {
+        "manufacturerId": 838,
+        "productTypeId": 257,
+        "productId": [
+          769,
+          1025
+        ],
+        "requireSecure": true,
+        "learnmode": {
+          "image": "/drivers/ring-keypad/assets/learnmode.svg",
+          "instruction": {
+            "en": "Connect the keypad to power. Press and hold the 1 key for three seconds to start inclusion.\n\nHave the DSK code (on the back of the keypad / the box) ready – the keypad resets if it is not entered within a minute.",
+            "no": "Koble tastaturet til strøm. Hold inne 1-tasten i tre sekunder for å starte inkludering.\n\nHa DSK-koden klar (bak på tastaturet / på esken) – tastaturet nullstiller seg hvis den ikke tastes inn innen ett minutt."
+          }
+        },
+        "unlearnmode": {
+          "image": "/drivers/ring-keypad/assets/learnmode.svg",
+          "instruction": {
+            "en": "Press and hold the 1 key for three seconds. If that does not work, reset the keypad with the pinhole button on the back.",
+            "no": "Hold inne 1-tasten i tre sekunder. Hvis det ikke virker, nullstill tastaturet med knappen i det lille hullet på baksiden."
+          }
+        },
+        "wakeUpInterval": 0,
+        "associationGroups": [
+          1
+        ]
+      },
+      "id": "ring-keypad",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Sound",
+            "no": "Lyd"
+          },
+          "children": [
+            {
+              "id": "announcement_volume",
+              "type": "number",
+              "label": {
+                "en": "Voice/announcement volume",
+                "no": "Volum på tale/kunngjøringer"
+              },
+              "hint": {
+                "en": "0–10",
+                "no": "0–10"
+              },
+              "value": 7,
+              "zwave": {
+                "index": 4,
+                "size": 1
+              },
+              "attr": {
+                "min": 0,
+                "max": 10
+              }
+            },
+            {
+              "id": "key_volume",
+              "type": "number",
+              "label": {
+                "en": "Key tone volume",
+                "no": "Volum på tastetrykk"
+              },
+              "hint": {
+                "en": "0–10",
+                "no": "0–10"
+              },
+              "value": 6,
+              "zwave": {
+                "index": 5,
+                "size": 1
+              },
+              "attr": {
+                "min": 0,
+                "max": 10
+              }
+            },
+            {
+              "id": "siren_volume",
+              "type": "number",
+              "label": {
+                "en": "Siren volume",
+                "no": "Sirenevolum"
+              },
+              "hint": {
+                "en": "0–10",
+                "no": "0–10"
+              },
+              "value": 10,
+              "zwave": {
+                "index": 6,
+                "size": 1
+              },
+              "attr": {
+                "min": 0,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Behaviour",
+            "no": "Oppførsel"
+          },
+          "children": [
+            {
+              "id": "use_siren",
+              "type": "checkbox",
+              "label": {
+                "en": "Sound the keypad siren on alarm",
+                "no": "Bruk sirenen i tastaturet ved alarm"
+              },
+              "value": true
+            },
+            {
+              "id": "power_tamper",
+              "type": "checkbox",
+              "label": {
+                "en": "Tamper alarm when power is lost",
+                "no": "Sabotasjevarsel når strømmen kobles fra"
+              },
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "capabilities": {
+    "alarm_status_text": {
+      "type": "string",
+      "title": {
+        "en": "Status",
+        "no": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/shield.svg"
+    }
+  }
+}

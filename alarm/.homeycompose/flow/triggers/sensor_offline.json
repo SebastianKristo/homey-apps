@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Sensor has been offline for a while",
+    "no": "Sensor har vært offline en stund"
+  },
+  "tokens": [
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Front door"
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "title": {
+        "en": "Room",
+        "no": "Rom"
+      },
+      "example": "Hallway"
+    }
+  ]
+}

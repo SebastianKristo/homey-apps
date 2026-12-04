@@ -1,0 +1,17 @@
+{
+  "title": {
+    "en": "Alarm stopped",
+    "no": "Alarmen stoppet"
+  },
+  "tokens": [
+    {
+      "name": "user",
+      "type": "string",
+      "title": {
+        "en": "User",
+        "no": "Bruker"
+      },
+      "example": "Sebastian"
+    }
+  ]
+}

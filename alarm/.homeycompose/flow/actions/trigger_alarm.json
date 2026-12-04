@@ -1,0 +1,24 @@
+{
+  "title": {
+    "en": "Sound the alarm",
+    "no": "Utløs alarmen"
+  },
+  "titleFormatted": {
+    "en": "Sound the alarm with reason [[reason]]",
+    "no": "Utløs alarmen med årsak [[reason]]"
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "reason",
+      "title": {
+        "en": "Reason",
+        "no": "Årsak"
+      },
+      "placeholder": {
+        "en": "Smoke detector",
+        "no": "Røykvarsler"
+      }
+    }
+  ]
+}

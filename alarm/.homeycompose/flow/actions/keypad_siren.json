@@ -1,0 +1,55 @@
+{
+  "title": {
+    "en": "Sound keypad siren",
+    "no": "Start sirene på tastatur"
+  },
+  "titleFormatted": {
+    "en": "Sound [[kind]] siren",
+    "no": "Start [[kind]]-sirene"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ring-keypad"
+    },
+    {
+      "type": "dropdown",
+      "name": "kind",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "values": [
+        {
+          "id": "burglar",
+          "label": {
+            "en": "Burglar",
+            "no": "Innbrudd"
+          }
+        },
+        {
+          "id": "smoke",
+          "label": {
+            "en": "Smoke",
+            "no": "Røyk"
+          }
+        },
+        {
+          "id": "co",
+          "label": {
+            "en": "CO",
+            "no": "CO"
+          }
+        },
+        {
+          "id": "medical",
+          "label": {
+            "en": "Medical",
+            "no": "Medisinsk"
+          }
+        }
+      ]
+    }
+  ]
+}

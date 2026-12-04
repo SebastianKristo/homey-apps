@@ -1,0 +1,50 @@
+{
+  "name": {
+    "en": "Alarm panel",
+    "no": "Alarmpanel"
+  },
+  "class": "homealarm",
+  "capabilities": [
+    "homealarm_state",
+    "alarm_generic",
+    "alarm_status_text"
+  ],
+  "capabilitiesOptions": {
+    "alarm_generic": {
+      "title": {
+        "en": "Alarm",
+        "no": "Alarm"
+      },
+      "insightsTitleTrue": {
+        "en": "Alarm went off",
+        "no": "Alarmen gikk"
+      },
+      "insightsTitleFalse": {
+        "en": "Alarm stopped",
+        "no": "Alarmen stoppet"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}

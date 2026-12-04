@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Emergency button pressed",
+    "no": "Nødknapp trykket"
+  },
+  "tokens": [
+    {
+      "name": "kind",
+      "type": "string",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "example": "Police"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": "Ring Keypad"
+    }
+  ]
+}

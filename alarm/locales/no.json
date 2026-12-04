@@ -1,0 +1,71 @@
+{
+  "mode": {
+    "disarmed": "Av",
+    "partially_armed": "Hjemme",
+    "armed": "Borte"
+  },
+  "panel": {
+    "name": "Hjemmealarm",
+    "user": "Homey-appen"
+  },
+  "misc": {
+    "unknown": "ukjent"
+  },
+  "reason": {
+    "offline": "sensoren er offline",
+    "reconnected": "sensoren koblet seg nettopp til igjen",
+    "unknown_state": "sensoren hadde ukjent tilstand",
+    "confirm": "sensoren krever bekreftelse"
+  },
+  "panic": {
+    "police": "Nødknapp: politi",
+    "fire": "Nødknapp: brann",
+    "medical": "Nødknapp: medisinsk",
+    "burglar": "Innbrudd",
+    "smoke": "Røyk",
+    "co": "CO"
+  },
+  "error": {
+    "wrong_code": "Feil kode",
+    "locked": "Tastaturet er midlertidig låst etter for mange feil koder",
+    "open_sensors": "Kan ikke aktivere – sensorer er åpne"
+  },
+  "status": {
+    "alarm": "ALARM: {sensor}",
+    "entry_delay": "Inngangsforsinkelse: {sensor}",
+    "exit_delay": "Aktiveres: {mode}",
+    "pending": "Venter på bekreftelse: {sensors}",
+    "bypassed": "{mode} – forbikoblet: {sensors}"
+  },
+  "log": {
+    "arm_blocked": "Aktivering ({mode}) stoppet: {sensors} er åpen",
+    "exit_delay": "Aktiverer {mode} om {seconds} s – {user}",
+    "locked": "Kode avvist – tastaturet er låst ({source})",
+    "wrong_code": "Feil kode ({attempts}. forsøk) fra {source}",
+    "confirmed": "{sensor} bekreftet av {by}",
+    "unbypassed": "{sensor} er lukket og overvåkes igjen",
+    "pending_expired": "{sensor}: ingen bekreftelse – ignorert",
+    "panic": "{kind} fra {source}",
+    "online": "{sensor} er tilbake etter {minutes} min"
+  },
+  "notify": {
+    "arm_blocked": "⚠️ Alarmen ble ikke aktivert ({mode}): {sensors} er åpen.",
+    "armed": "🔒 Alarmen er aktivert: {mode}. Av {user}.",
+    "bypassed": "Forbikoblet til de lukkes: {sensors}.",
+    "offline_at_arming": "Offline: {sensors}.",
+    "disarmed": "🔓 Alarmen er deaktivert av {user}.",
+    "disarmed_alarm": "🔓 Alarmen ble stoppet og deaktivert av {user}.",
+    "wrong_codes": "⚠️ {attempts} feil koder på {source}. Tastaturet er låst i ett minutt.",
+    "unconfirmed": "⚠️ {sensor} ({zone}) meldte aktivitet, men {reason}. Alarmen går bare hvis en annen sensor bekrefter innen {seconds} s.",
+    "also": "🚨 Også: {sensor} ({zone})",
+    "entry_delay": "⏳ {sensor} åpnet – deaktiver innen {seconds} s.",
+    "alarm_manual": "🚨 ALARM: {reason}",
+    "alarm": "🚨 ALARM: {sensor} ({zone}) – {mode}",
+    "alarm_timeout": "Sirenen stoppet etter {minutes} min. Utløst av: {sensors}. Alarmen er fortsatt aktivert ({mode}).",
+    "offline": "📡 {sensor} ({zone}) har vært offline i {minutes} min. Den kan ikke utløse alarmen mens den er borte.",
+    "online": "✅ {sensor} er tilbake etter {minutes} min.",
+    "tamper": "⚠️ Sabotasje: {sensor} ({zone})",
+    "battery": "🔋 Lavt batteri: {sensor} {level}",
+    "test": "✅ Test fra Hjemmealarm"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Show current alarm state on keypad (stops keypad siren)",
+    "no": "Vis alarmstatus på tastatur (stopper tastatursirene)"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ring-keypad"
+    }
+  ]
+}

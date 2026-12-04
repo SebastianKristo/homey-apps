@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Wrong code entered",
+    "no": "Feil kode tastet"
+  },
+  "tokens": [
+    {
+      "name": "attempts",
+      "type": "number",
+      "title": {
+        "en": "Attempts",
+        "no": "Forsøk"
+      },
+      "example": 1
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": "Ring Keypad"
+    }
+  ]
+}

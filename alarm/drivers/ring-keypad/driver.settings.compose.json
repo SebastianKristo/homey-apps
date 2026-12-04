@@ -1,0 +1,101 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Sound",
+      "no": "Lyd"
+    },
+    "children": [
+      {
+        "id": "announcement_volume",
+        "type": "number",
+        "label": {
+          "en": "Voice/announcement volume",
+          "no": "Volum på tale/kunngjøringer"
+        },
+        "hint": {
+          "en": "0–10",
+          "no": "0–10"
+        },
+        "value": 7,
+        "zwave": {
+          "index": 4,
+          "size": 1
+        },
+        "attr": {
+          "min": 0,
+          "max": 10
+        }
+      },
+      {
+        "id": "key_volume",
+        "type": "number",
+        "label": {
+          "en": "Key tone volume",
+          "no": "Volum på tastetrykk"
+        },
+        "hint": {
+          "en": "0–10",
+          "no": "0–10"
+        },
+        "value": 6,
+        "zwave": {
+          "index": 5,
+          "size": 1
+        },
+        "attr": {
+          "min": 0,
+          "max": 10
+        }
+      },
+      {
+        "id": "siren_volume",
+        "type": "number",
+        "label": {
+          "en": "Siren volume",
+          "no": "Sirenevolum"
+        },
+        "hint": {
+          "en": "0–10",
+          "no": "0–10"
+        },
+        "value": 10,
+        "zwave": {
+          "index": 6,
+          "size": 1
+        },
+        "attr": {
+          "min": 0,
+          "max": 10
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Behaviour",
+      "no": "Oppførsel"
+    },
+    "children": [
+      {
+        "id": "use_siren",
+        "type": "checkbox",
+        "label": {
+          "en": "Sound the keypad siren on alarm",
+          "no": "Bruk sirenen i tastaturet ved alarm"
+        },
+        "value": true
+      },
+      {
+        "id": "power_tamper",
+        "type": "checkbox",
+        "label": {
+          "en": "Tamper alarm when power is lost",
+          "no": "Sabotasjevarsel når strømmen kobles fra"
+        },
+        "value": false
+      }
+    ]
+  }
+]

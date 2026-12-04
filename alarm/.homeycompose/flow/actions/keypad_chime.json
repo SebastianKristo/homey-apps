@@ -1,0 +1,107 @@
+{
+  "title": {
+    "en": "Play chime on keypad",
+    "no": "Spill ringelyd på tastatur"
+  },
+  "titleFormatted": {
+    "en": "Play [[chime]] at volume [[volume]]",
+    "no": "Spill [[chime]] med volum [[volume]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ring-keypad"
+    },
+    {
+      "type": "dropdown",
+      "name": "chime",
+      "title": {
+        "en": "Sound",
+        "no": "Lyd"
+      },
+      "values": [
+        {
+          "id": "doublebeep",
+          "label": {
+            "en": "Double beep",
+            "no": "Dobbelpip"
+          }
+        },
+        {
+          "id": "guitarriff",
+          "label": {
+            "en": "Guitar riff",
+            "no": "Gitarriff"
+          }
+        },
+        {
+          "id": "windchimes",
+          "label": {
+            "en": "Wind chimes",
+            "no": "Vindklokker"
+          }
+        },
+        {
+          "id": "bingbong",
+          "label": {
+            "en": "Bing bong",
+            "no": "Bing bong"
+          }
+        },
+        {
+          "id": "ringdoorbell",
+          "label": {
+            "en": "Ring doorbell",
+            "no": "Ring-dørklokke"
+          }
+        }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "volume",
+      "title": {
+        "en": "Volume",
+        "no": "Volum"
+      },
+      "values": [
+        {
+          "id": "1",
+          "label": {
+            "en": "1",
+            "no": "1"
+          }
+        },
+        {
+          "id": "2",
+          "label": {
+            "en": "2",
+            "no": "2"
+          }
+        },
+        {
+          "id": "3",
+          "label": {
+            "en": "3",
+            "no": "3"
+          }
+        },
+        {
+          "id": "4",
+          "label": {
+            "en": "4",
+            "no": "4"
+          }
+        },
+        {
+          "id": "5",
+          "label": {
+            "en": "5",
+            "no": "5"
+          }
+        }
+      ]
+    }
+  ]
+}

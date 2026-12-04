@@ -1,0 +1,49 @@
+{
+  "id": "no.kristo.alarm",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Home Alarm",
+    "no": "Hjemmealarm"
+  },
+  "description": {
+    "en": "Burglar alarm for Homey with Ring Keypad, smart dropout protection and notifications",
+    "no": "Innbruddsalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
+  },
+  "category": [
+    "security"
+  ],
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "brandColor": "#C62F3A",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Sebastian Kristo Jemtland",
+    "email": "sebastian@kristo.no"
+  },
+  "tags": {
+    "en": ["alarm", "security", "burglar", "ring", "keypad", "aqara", "unifi"],
+    "no": ["alarm", "sikkerhet", "innbrudd", "ring", "tastatur", "aqara", "unifi"]
+  },
+  "api": {
+    "getStatus": { "method": "GET", "path": "/status" },
+    "getDevices": { "method": "GET", "path": "/devices" },
+    "setMode": { "method": "POST", "path": "/mode" },
+    "stopAlarm": { "method": "POST", "path": "/stop" },
+    "testNotify": { "method": "POST", "path": "/test-notify" }
+  },
+  "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",
+  "bugs": {
+    "url": "https://github.com/SebastianKristo/homey-apps/issues"
+  },
+  "support": "https://github.com/SebastianKristo/homey-apps/issues"
+}
