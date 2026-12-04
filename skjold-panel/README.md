@@ -58,6 +58,14 @@ STL-filene i [`stl/`](stl/) ligger allerede riktig vei for printing. Ingen av de
 | Skrue M2,5 × 8, senkehode | 4 | Bakplate → front |
 | Tynn ledning (0,1–0,25 mm² eller lakktråd) | | Matrisen på hullkortet |
 
+## Slik er tastene bygget
+
+![Snitt gjennom en tast](renders/key-section.png)
+
+Tastene er printede kapper med en flens rundt foten. De legges inn i fronten *bakfra*, og flensen hindrer dem i å falle ut. Bak tastene klemmes hullkortet med en vanlig 6 × 6 mm taktil bryter under hver tast. Når du trykker, presser en liten tapp under kappen på bryteren, og fjæren i bryteren skyver tasten tilbake. Kappene trenger verken lim eller fjær.
+
+Det er 0,15 mm luft mellom tappen og bryteren, og en taktil bryter går bare ca. 0,25 mm ned. Derfor må bryterhøyden stemme. Mål bryterne dine og sett `SW_H` hvis de ikke er 4,3 mm.
+
 ## Slik settes panelet sammen
 
 1. **Hullkortet.** Skriv ut [`print/hullkort-mal.svg`](print/hullkort-mal.svg) i 100 % og sjekk at kontrollstreken er 50 mm. Legg malen på komponentsiden av kortet. Hver bryter har fire pinner, tre hull bredt og to hull høyt. Bøy pinnene forsiktig til de treffer. Firkantene langs kanten er klemmeputer, så hold dem fri for komponenter.

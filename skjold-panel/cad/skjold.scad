@@ -39,12 +39,12 @@ board_c = [-27, -5];        // senter av kortet
 SW_H       = 4.3;
 CAP_PROUD  = 1.2;           // hvor langt tastene stikker ut
 CAP_FLANGE = 1.0;
-CAP_LIP    = 1.3;
+CAP_LIP    = 1.1;           // flensen holder tasten bak frontplata (0.85 mm overlapp)
 CLR        = 0.25;
 NUB        = 0.5;           // tapp under tasten
 NUB_GAP    = 0.15;          // luft mellom tapp og bryter (en taktil bryter har bare ~0.25 mm vandring)
 
-num_key    = [14, 12.5];
+num_key    = [14, 12];       // 1 mm luft mellom flensene til nabotastene
 num_pitch  = [17.78, 15.24]; // 7 og 6 hull
 num_x0     = -31.98;         // første kolonne, relativt til kortets senter
 mode_key   = [20, 17];
