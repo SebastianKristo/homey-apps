@@ -41,14 +41,14 @@ STL-filene i [`stl/`](stl/) er for TFT-skjermen og ligger allerede riktig vei fo
 
 | Fil | Fargeinnlegg | Foreslått farge | Merknad |
 |---|---|---|---|
-| `front.stl` | `front_logo.stl` | hvit, logo i mørk grå | Printes med fronten ned. 0,2 mm lag, 3 vegger. |
+| `front.stl` | `front_logo.stl` | hvit, SKJOLD-logo i gul | Printes med fronten ned. 0,2 mm lag, 3 vegger. |
 | `insert.stl` | `insert_nfc.stl` | svart/antrasitt, skjold og NFC i gul | Printes med fronten ned. Limes i fronten. |
 | `keys.stl` | `keys_text.stl` | hvit, tall i mørk grå | 12 taster, med toppen ned. |
 | `modekeys.stl` | `modekeys_text.stl` | hvit, tekst og ikoner i mørk grå | 3 modustaster, med toppen ned. |
 | `carrier.stl` | | valgfri | Bærer bak hullkortet. |
 | `lid.stl` | | valgfri | Bakplate med nøkkelhull. |
 
-Med hvit, svart, mørk grå og gul trenger du fire farger, som passer i én AMS. Gult står godt mot det svarte feltet, men forsvinner på den hvite fronten, så logoen er mørk grå som tallene. Vil du klare deg med tre farger, kan tall og logo printes i samme svarte som innsatsen.
+Med hvit, svart, mørk grå og gul trenger du fire farger, som passer i én AMS. Logoen og emblemet bruker samme gule. Velg en dyp gul eller oransjegul, så står logoen tydelig også mot den hvite fronten. Vil du klare deg med tre farger, kan tallene printes i samme svarte som innsatsen.
 
 **Innsatsen** er bare 1,2 mm tykk foran RFID-antennen, så brikken leses gjennom plasten. Bruk PLA eller PETG uten metall- eller karbonfyll, fordi det demper RFID-signalet. Det gjelder også emblemet.
 
