@@ -49,6 +49,13 @@
     "wakeUpInterval": 0,
     "associationGroups": [
       1
+    ],
+    "defaultConfiguration": [
+      {
+        "id": 22,
+        "size": 1,
+        "value": 8
+      }
     ]
   }
 }

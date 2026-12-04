@@ -10,5 +10,9 @@
   "1.0.3": {
     "en": "Fixed: keypads could not be paired. Push notifications now via the 'A notification was sent' Flow card. New icons.",
     "no": "Rettet: tastatur kunne ikke legges til. Push går nå via Flow-kortet «Varsel sendt». Nye ikoner."
+  },
+  "1.0.4": {
+    "en": "Ring Keypad 1st gen: language is set on the keypad after pairing, new icon.",
+    "no": "Ring Keypad 1. gen: språket settes på tastaturet etter sammenkobling, nytt ikon."
   }
 }

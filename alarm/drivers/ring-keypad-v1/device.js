@@ -18,6 +18,19 @@ class RingKeypadV1Device extends RingKeypadBase {
   async onKeypadInit() {
     this.timers = [];
     this.sirenOn = false;
+    // Z-Wave-innstillinger sendes bare når de endres. Send språket én gang etter sammenkobling,
+    // ellers snakker tastaturet engelsk selv om innstillingen viser norsk.
+    if (!this.getStoreValue('languageSent')) {
+      this.homey.setTimeout(() => this.applyLanguage().catch(this.error), 5000);
+    }
+  }
+
+  async applyLanguage() {
+    const lang = Number(this.getSetting('language') || 8);
+    await this.configurationSet({ index: 22, size: 1, signed: false }, lang);
+    await this.setStoreValue('languageSent', true);
+    this.log(`Språk satt til ${lang}`);
+    await this.showState(this.homey.app.engine.state);
   }
 
   onDeleted() {
