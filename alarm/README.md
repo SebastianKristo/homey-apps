@@ -6,16 +6,19 @@ Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og U
 
 1. **Installer appen**: `homey app install` fra denne mappa.
 2. **Alarmpanel**: Legg til enhet → Hjemmealarm → *Alarmpanel*. Gir Av/Hjemme/Borte i Homey-appen og på dashbord.
-3. **Ring Keypad**: For at lys, nedtelling og sirene på tastaturet skal følge alarmen, må tastaturet kobles til *denne* appen:
-   - Fjern det fra Ring Security-appen (ekskluder) hvis det er koblet dit.
-   - Legg til enhet → Hjemmealarm → *Ring Keypad (2. gen)*. Hold inne **1** i 3 sekunder. Ha DSK-koden klar (S2).
+3. **Ring Keypad** (1. og 2. gen): For at lys, nedtelling og sirene på tastaturet skal følge alarmen, må tastaturet kobles til *denne* appen:
+   - Fjern det fra Ring Security-appen hvis det er koblet dit: åpne enheten → innstillinger → *Fjern enhet*, og følg instruksjonen (hold inne **1** i 3 sekunder).
+   - Legg til enhet → Hjemmealarm → *Ring Keypad (1. gen)* eller *(2. gen)*. Hold inne **1** i 3 sekunder. Ha DSK-koden klar (S2).
+   - 1. gen har ingen nødknapper, og nedtellingen går i steg på 15 sekunder (appen justerer slik at den slutter riktig).
    - Vil du heller beholde Ring Security: lag en Flow med *Key sequence entered* → *Behandle kode fra tastatur* (kode = `pincode`, knapp = `actionkey`). Da virker koder og armering, men tastaturet viser ikke modus/nedtelling.
 4. **Innstillinger** (Apper → Hjemmealarm → Konfigurer):
    - Legg til sensorer. Inngangsdøra settes til **Forsinket**, bevegelsessensorer til **Følger**, vinduer til **Umiddelbar**.
    - **Bekreft** er slått på som standard for Aqara. Da kan ikke sensoren alene utløse sirenen.
    - Legg inn koder (navn + PIN).
    - Velg kamera for stillbilde og eventuelle sirener/lys som skal slås på.
-   - Trykk *Send testvarsel*.
+   - Trykk *Send testvarsel*. Resultatet vises under knappen (tidslinje OK / push sendt til … / feilmelding).
+
+**Får du ikke push?** Se resultatet fra testvarselet og loggen nederst på innstillingssiden. Alternativ som alltid virker: i Homey-appen → Innstillinger → Varsler → slå på push for *Hjemmealarm*. Da blir alle tidslinjevarsler fra appen også sendt som push. Skru da av «Push-varsel» i appens innstillinger, så du ikke får dobbelt.
 
 ## Hvordan utfallsbeskyttelsen virker
 

@@ -1,0 +1,54 @@
+{
+  "name": {
+    "en": "Ring Keypad (1st gen)",
+    "no": "Ring Keypad (1. gen)"
+  },
+  "class": "homealarm",
+  "capabilities": [
+    "measure_battery",
+    "alarm_tamper"
+  ],
+  "energy": {
+    "batteries": [
+      "INTERNAL"
+    ]
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "zwave"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "zwave": {
+    "manufacturerId": 838,
+    "productTypeId": 257,
+    "productId": [
+      513,
+      514
+    ],
+    "requireSecure": true,
+    "learnmode": {
+      "image": "{{driverAssetsPath}}/learnmode.svg",
+      "instruction": {
+        "en": "Press and hold the 1 key for three seconds to start inclusion.\n\nHave the DSK code (on the back of the keypad / the box) ready – the keypad resets if it is not entered within a minute.",
+        "no": "Hold inne 1-tasten i tre sekunder for å starte inkludering.\n\nHa DSK-koden klar (bak på tastaturet / på esken) – tastaturet nullstiller seg hvis den ikke tastes inn innen ett minutt."
+      }
+    },
+    "unlearnmode": {
+      "image": "{{driverAssetsPath}}/learnmode.svg",
+      "instruction": {
+        "en": "Press and hold the 1 key for three seconds.",
+        "no": "Hold inne 1-tasten i tre sekunder."
+      }
+    },
+    "wakeUpInterval": 0,
+    "associationGroups": [
+      1
+    ]
+  }
+}

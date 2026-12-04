@@ -1,6 +1,6 @@
 'use strict';
 
-const { ZwaveDevice } = require('homey-zwavedriver');
+const RingKeypadBase = require('../../lib/RingKeypadBase');
 
 // Z-Wave Indicator Command Class (Ring Keypad V2 bruker indikatorer for lys, lyd og nedtelling)
 const CC_INDICATOR = 0x87;
@@ -31,73 +31,8 @@ const ON = 0xFF;
 const ALARM_INDICATOR = {
   burglar: IND.ALARM_BURGLAR, police: IND.ALARM_BURGLAR, fire: IND.ALARM_SMOKE, smoke: IND.ALARM_SMOKE, co: IND.ALARM_CO, medical: IND.ALARM_MEDICAL,
 };
-const EMERGENCY = { POLICE: 'police', FIRE: 'fire', ALERT_MEDICAL: 'medical' };
 
-class RingKeypadDevice extends ZwaveDevice {
-
-  async onNodeInit() {
-    this.registerCapability('measure_battery', 'BATTERY');
-    this.lastEntry = { key: '', at: 0 };
-
-    this.registerReportListener('ENTRY_CONTROL', 'ENTRY_CONTROL_NOTIFICATION', report => {
-      this.onEntryControl(report).catch(this.error);
-    });
-
-    this.registerReportListener('NOTIFICATION', 'NOTIFICATION_REPORT', report => {
-      const type = report['Notification Type'];
-      const event = report['Event (Parsed)'] || report.Event;
-      if (type === 'Home Security') {
-        if (event === 3 || /tamper/i.test(String(event))) this.setTamper(true);
-        else if (event === 0 || /idle|inactive/i.test(String(event))) this.setTamper(false);
-      } else if (type === 'Power Management') {
-        if (event === 2 || /disconnected/i.test(String(event))) {
-          this.log('Strømmen til tastaturet er borte');
-          if (this.getSetting('power_tamper')) this.setTamper(true);
-        } else if (event === 3 || /reconnected/i.test(String(event))) {
-          this.setTamper(false);
-        }
-      }
-    });
-
-    // Vis riktig modus på tastaturet med en gang
-    this.homey.setTimeout(() => this.showState(this.homey.app.engine.state).catch(this.error), 3000);
-    this.log(`Ring Keypad "${this.getName()}" klar`);
-  }
-
-  setTamper(on) {
-    if (this.getCapabilityValue('alarm_tamper') === on) return;
-    this.setCapabilityValue('alarm_tamper', on).catch(this.error);
-    if (on) {
-      const text = this.homey.app.t('notify.tamper', { sensor: this.getName(), zone: '' });
-      this.homey.app.addLog(text);
-      this.homey.app.notify('warnings', text);
-    }
-  }
-
-  async onEntryControl(report) {
-    const type = report['Event Type'];
-    if (!type || type === 'CACHING' || type === 'CACHED_KEYS') return;
-    const code = report['Event Data Length'] > 0 && report['Event Data'] ? this.decodeCode(report['Event Data']) : '';
-
-    // Tastaturet kan sende samme melding flere ganger ved dårlig dekning
-    const key = `${type}:${code}`;
-    if (key === this.lastEntry.key && Date.now() - this.lastEntry.at < 1500) return;
-    this.lastEntry = { key, at: Date.now() };
-
-    const ctx = { source: this.getName(), keypad: this.getData().id };
-    this.log(`Tastatur: ${type}${code ? ' med kode' : ''}`);
-
-    if (EMERGENCY[type]) {
-      await this.homey.app.engine.panic(EMERGENCY[type], ctx);
-      return;
-    }
-    await this.homey.app.engine.handleCode(code, type, ctx);
-  }
-
-  decodeCode(data) {
-    const bytes = Buffer.isBuffer(data) ? data : Buffer.from(data.data || data);
-    return bytes.toString('ascii').replace(/[^0-9A-Za-z*#]/g, '');
-  }
+class RingKeypadDevice extends RingKeypadBase {
 
   // ---------- Det alarmen viser på tastaturet ----------
 

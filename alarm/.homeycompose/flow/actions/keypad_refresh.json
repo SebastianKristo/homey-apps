@@ -7,7 +7,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=ring-keypad"
+      "filter": "driver_id=ring-keypad|ring-keypad-v1"
     }
   ]
 }

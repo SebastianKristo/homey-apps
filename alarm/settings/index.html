@@ -154,6 +154,7 @@
     <div class="lbl">Push til</div>
     <div class="chips" id="users"></div>
     <div class="btn" id="testBtn">Send testvarsel</div>
+    <div class="hint hidden" id="testResult" style="margin:10px 0 0"></div>
   </div>
 
   <div class="card">
@@ -437,7 +438,22 @@
     $('sensorSearch').oninput = renderSensorPicker;
     $('sirenSearch').oninput = renderDevices;
     $('addCode').onclick = () => { cfg.codes.push({ name: '', pin: '' }); renderCodes(); };
-    $('testBtn').onclick = async () => { try { await api('POST', '/test-notify'); toast('Sendt'); } catch (e) { toast(`Feil: ${e.message || e}`); } };
+    $('testBtn').onclick = async () => {
+      try {
+        const r = await api('POST', '/test-notify');
+        const parts = [];
+        if (r.timeline) parts.push(r.timeline === 'ok' ? 'Tidslinje: OK' : `Tidslinje feilet: ${r.timeline}`);
+        if (r.push) {
+          if (r.push.sent && r.push.sent.length) parts.push(`Push sendt til ${r.push.sent.join(', ')}`);
+          if (r.push.failed && r.push.failed.length) parts.push(`Push feilet: ${r.push.failed.join('; ')}`);
+          if (r.push.error) parts.push(`Push feilet: ${r.push.error}`);
+        }
+        if (!r.timeline && !r.push) parts.push('Både tidslinje og push er slått av');
+        $('testResult').textContent = parts.join(' · ');
+        $('testResult').classList.remove('hidden');
+        refreshStatus();
+      } catch (e) { toast(`Feil: ${e.message || e}`); }
+    };
 
     Homey.get('config', async (err, saved) => {
       cfg = merge(saved);

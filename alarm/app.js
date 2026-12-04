@@ -75,7 +75,7 @@ class AlarmApp extends Homey.App {
   }
 
   notify(category, text) {
-    return this.notifier.notify(category, text).catch(this.error);
+    return this.notifier.notify(category, text).catch(err => this.error('Varsel:', err));
   }
 
   takeSnapshot() {
@@ -100,6 +100,10 @@ class AlarmApp extends Homey.App {
     action('trigger_alarm').registerRunListener(({ reason }) =>
       this.engine.triggerAlarm({ id: null, name: reason || 'Flow', zone: '' }, 'manual'));
     action('stop_alarm').registerRunListener(() => this.engine.stopAlarm());
+
+    action('keypad_chime').registerRunListener(({ device, chime, volume }) => device.playChime(chime, Number(volume)));
+    action('keypad_siren').registerRunListener(({ device, kind }) => device.showAlarm(kind, true));
+    action('keypad_refresh').registerRunListener(({ device }) => device.showState(this.engine.state));
 
     this.homey.flow.getConditionCard('mode_is').registerRunListener(({ mode }) => this.engine.state.mode === mode);
     this.homey.flow.getConditionCard('alarm_active').registerRunListener(() => this.engine.state.phase === 'alarm');
@@ -146,7 +150,7 @@ class AlarmApp extends Homey.App {
   }
 
   keypads() {
-    return this.driverDevices('ring-keypad');
+    return [...this.driverDevices('ring-keypad'), ...this.driverDevices('ring-keypad-v1')];
   }
 
   updateKeypads(state) {

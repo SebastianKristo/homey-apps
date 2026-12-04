@@ -2,5 +2,9 @@
   "1.0.0": {
     "en": "First release",
     "no": "Første versjon"
+  },
+  "1.0.1": {
+    "en": "Support for Ring Keypad 1st gen. Notification errors are now shown in the log and when sending a test notification.",
+    "no": "Støtte for Ring Keypad 1. gen. Feil ved varsling vises nå i loggen og ved testvarsel."
   }
 }

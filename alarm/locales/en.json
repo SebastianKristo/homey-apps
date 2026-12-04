@@ -46,7 +46,8 @@
     "unbypassed": "{sensor} closed and is monitored again",
     "pending_expired": "{sensor}: not confirmed – ignored",
     "panic": "{kind} from {source}",
-    "online": "{sensor} is back after {minutes} min"
+    "online": "{sensor} is back after {minutes} min",
+    "keypad": "Keypad {source}: {button}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarm not armed ({mode}): {sensors} is open.",

@@ -1,0 +1,417 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Behaviour",
+      "no": "Oppførsel"
+    },
+    "children": [
+      {
+        "id": "spoken",
+        "type": "checkbox",
+        "label": {
+          "en": "Spoken messages",
+          "no": "Talemeldinger"
+        },
+        "hint": {
+          "en": "The keypad says the mode out loud when it changes",
+          "no": "Tastaturet sier modusen høyt når den endres"
+        },
+        "value": true
+      },
+      {
+        "id": "use_siren",
+        "type": "checkbox",
+        "label": {
+          "en": "Sound the keypad siren on alarm",
+          "no": "Bruk sirenen i tastaturet ved alarm"
+        },
+        "value": true
+      },
+      {
+        "id": "siren_sound",
+        "type": "dropdown",
+        "label": {
+          "en": "Siren sound",
+          "no": "Sirenelyd"
+        },
+        "value": "4",
+        "values": [
+          {
+            "id": "4",
+            "label": {
+              "en": "Siren 1",
+              "no": "Sirene 1"
+            }
+          },
+          {
+            "id": "20",
+            "label": {
+              "en": "Siren 2",
+              "no": "Sirene 2"
+            }
+          },
+          {
+            "id": "36",
+            "label": {
+              "en": "Siren 3",
+              "no": "Sirene 3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "power_tamper",
+        "type": "checkbox",
+        "label": {
+          "en": "Tamper alarm when power is lost",
+          "no": "Sabotasjevarsel når strømmen kobles fra"
+        },
+        "value": false
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Sound",
+      "no": "Lyd"
+    },
+    "children": [
+      {
+        "id": "key_volume",
+        "type": "dropdown",
+        "label": {
+          "en": "Key tone volume",
+          "no": "Volum på tastetrykk"
+        },
+        "value": "4",
+        "values": [
+          {
+            "id": "0",
+            "label": {
+              "en": "0",
+              "no": "0"
+            }
+          },
+          {
+            "id": "1",
+            "label": {
+              "en": "1",
+              "no": "1"
+            }
+          },
+          {
+            "id": "2",
+            "label": {
+              "en": "2",
+              "no": "2"
+            }
+          },
+          {
+            "id": "3",
+            "label": {
+              "en": "3",
+              "no": "3"
+            }
+          },
+          {
+            "id": "4",
+            "label": {
+              "en": "4",
+              "no": "4"
+            }
+          },
+          {
+            "id": "5",
+            "label": {
+              "en": "5",
+              "no": "5"
+            }
+          },
+          {
+            "id": "6",
+            "label": {
+              "en": "6",
+              "no": "6"
+            }
+          },
+          {
+            "id": "7",
+            "label": {
+              "en": "7",
+              "no": "7"
+            }
+          },
+          {
+            "id": "8",
+            "label": {
+              "en": "8",
+              "no": "8"
+            }
+          },
+          {
+            "id": "9",
+            "label": {
+              "en": "9",
+              "no": "9"
+            }
+          },
+          {
+            "id": "10",
+            "label": {
+              "en": "10",
+              "no": "10"
+            }
+          }
+        ],
+        "zwave": {
+          "index": 10,
+          "size": 1
+        }
+      },
+      {
+        "id": "siren_volume",
+        "type": "dropdown",
+        "label": {
+          "en": "Siren volume",
+          "no": "Sirenevolum"
+        },
+        "value": "5",
+        "values": [
+          {
+            "id": "0",
+            "label": {
+              "en": "0",
+              "no": "0"
+            }
+          },
+          {
+            "id": "1",
+            "label": {
+              "en": "1",
+              "no": "1"
+            }
+          },
+          {
+            "id": "2",
+            "label": {
+              "en": "2",
+              "no": "2"
+            }
+          },
+          {
+            "id": "3",
+            "label": {
+              "en": "3",
+              "no": "3"
+            }
+          },
+          {
+            "id": "4",
+            "label": {
+              "en": "4",
+              "no": "4"
+            }
+          },
+          {
+            "id": "5",
+            "label": {
+              "en": "5",
+              "no": "5"
+            }
+          },
+          {
+            "id": "6",
+            "label": {
+              "en": "6",
+              "no": "6"
+            }
+          },
+          {
+            "id": "7",
+            "label": {
+              "en": "7",
+              "no": "7"
+            }
+          },
+          {
+            "id": "8",
+            "label": {
+              "en": "8",
+              "no": "8"
+            }
+          },
+          {
+            "id": "9",
+            "label": {
+              "en": "9",
+              "no": "9"
+            }
+          },
+          {
+            "id": "10",
+            "label": {
+              "en": "10",
+              "no": "10"
+            }
+          }
+        ],
+        "zwave": {
+          "index": 12,
+          "size": 1
+        }
+      },
+      {
+        "id": "language",
+        "type": "dropdown",
+        "label": {
+          "en": "Language",
+          "no": "Språk"
+        },
+        "value": "8",
+        "zwave": {
+          "index": 22,
+          "size": 1,
+          "signed": false
+        },
+        "values": [
+          {
+            "id": "0",
+            "label": {
+              "en": "US English",
+              "no": "Engelsk (US)"
+            }
+          },
+          {
+            "id": "1",
+            "label": {
+              "en": "UK English",
+              "no": "Engelsk (UK)"
+            }
+          },
+          {
+            "id": "2",
+            "label": {
+              "en": "French",
+              "no": "Fransk"
+            }
+          },
+          {
+            "id": "3",
+            "label": {
+              "en": "German",
+              "no": "Tysk"
+            }
+          },
+          {
+            "id": "4",
+            "label": {
+              "en": "Italian",
+              "no": "Italiensk"
+            }
+          },
+          {
+            "id": "5",
+            "label": {
+              "en": "Spanish",
+              "no": "Spansk"
+            }
+          },
+          {
+            "id": "6",
+            "label": {
+              "en": "Dutch",
+              "no": "Nederlandsk"
+            }
+          },
+          {
+            "id": "7",
+            "label": {
+              "en": "Danish",
+              "no": "Dansk"
+            }
+          },
+          {
+            "id": "8",
+            "label": {
+              "en": "Norwegian",
+              "no": "Norsk"
+            }
+          },
+          {
+            "id": "9",
+            "label": {
+              "en": "Swedish",
+              "no": "Svensk"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Display",
+      "no": "Skjerm"
+    },
+    "children": [
+      {
+        "id": "proximity",
+        "type": "checkbox",
+        "label": {
+          "en": "Wake on approach (proximity)",
+          "no": "Våkne når noen nærmer seg"
+        },
+        "value": true,
+        "zwave": {
+          "index": 13,
+          "size": 1
+        }
+      },
+      {
+        "id": "button_timeout",
+        "type": "number",
+        "label": {
+          "en": "Display timeout after key press",
+          "no": "Skjerm av etter tastetrykk"
+        },
+        "units": {
+          "en": "s",
+          "no": "s"
+        },
+        "value": 5,
+        "attr": {
+          "min": 0,
+          "max": 30
+        },
+        "zwave": {
+          "index": 5,
+          "size": 1
+        }
+      },
+      {
+        "id": "status_timeout",
+        "type": "number",
+        "label": {
+          "en": "Display timeout after status change",
+          "no": "Skjerm av etter statusendring"
+        },
+        "units": {
+          "en": "s",
+          "no": "s"
+        },
+        "value": 15,
+        "attr": {
+          "min": 10,
+          "max": 60
+        },
+        "zwave": {
+          "index": 6,
+          "size": 1
+        }
+      }
+    ]
+  }
+]

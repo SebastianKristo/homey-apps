@@ -46,7 +46,8 @@
     "unbypassed": "{sensor} er lukket og overvåkes igjen",
     "pending_expired": "{sensor}: ingen bekreftelse – ignorert",
     "panic": "{kind} fra {source}",
-    "online": "{sensor} er tilbake etter {minutes} min"
+    "online": "{sensor} er tilbake etter {minutes} min",
+    "keypad": "Tastatur {source}: {button}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarmen ble ikke aktivert ({mode}): {sensors} er åpen.",

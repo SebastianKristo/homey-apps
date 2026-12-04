@@ -8,7 +8,6 @@ module.exports = {
   },
   async stopAlarm({ homey }) { return homey.app.engine.stopAlarm(); },
   async testNotify({ homey }) {
-    await homey.app.notifier.notify('test', homey.app.t('notify.test'));
-    return { ok: true };
+    return homey.app.notifier.notify('test', homey.app.t('notify.test'));
   },
 };
