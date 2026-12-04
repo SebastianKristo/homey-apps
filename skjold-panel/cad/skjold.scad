@@ -354,12 +354,12 @@ module keys_in_place(text=false) {
 }
 
 // Farger i visningene (velg det samme i sliceren)
-C_FRONT = "#f4f5f7"; C_INSERT = "#2b2f33"; C_KEYS = "#ffffff"; C_TEXT = "#37474f"; C_ACCENT = "#1e88e5";
+C_FRONT = "#f4f5f7"; C_INSERT = "#2b2f33"; C_KEYS = "#ffffff"; C_TEXT = "#37474f"; C_LOGO = C_TEXT; C_NFC = "#fbc02d";
 module colored_front(e=0) {
-  translate([0, 0, e]) { color(C_FRONT) front(); color(C_ACCENT) front_logo(); }
+  translate([0, 0, e]) { color(C_FRONT) front(); color(C_LOGO) front_logo(); }
 }
 module colored_insert(e=0) {
-  translate([ins_c[0], ins_c[1], zf + e]) { color(C_INSERT) insert(); color(C_ACCENT) insert_nfc(); }
+  translate([ins_c[0], ins_c[1], zf + e]) { color(C_INSERT) insert(); color(C_NFC) insert_nfc(); }
 }
 module colored_keys(e=0) {
   translate([0, 0, e]) { color(C_KEYS) keys_in_place(); color(C_TEXT) keys_in_place(true); }
