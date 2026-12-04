@@ -16,8 +16,14 @@
 
 part = "assembly";
 
+// Skjerm: "tft18"  = 1.8" ST7735S farge-TFT 128 × 160 (SPI, bakgrunnslys, panelet blir 170 mm bredt)
+//         "epd154" = Waveshare 1.54" e-papir 200 × 200 (viser bildet uten strøm, 160 mm bredt)
+screen = "tft18";
+TFT = screen == "tft18";
+
 /* ---------- Ytre mål ---------- */
-W     = 160;    // bredde
+W     = TFT ? 170 : 160;   // bredde
+X_OFF = (W - 160) / 2;    // skallet blir bredere mot høyre, tastene står stille
 H     = 96;     // høyde
 R     = 14;     // hjørneradius
 D     = 23;     // dybde fra vegg til front (taster stikker 1.2 mm ut i tillegg)
@@ -57,23 +63,28 @@ board_front = zf - CAP_FLANGE - NUB - NUB_GAP - SW_H;
 board_back  = board_front - board_t;
 
 /* ---------- Mørkt sidefelt (innfelt del) ---------- */
-ins_c  = [50, 0];
-ins    = [52, 88];
+ins_c  = [50 + X_OFF, 0];
+ins    = [52 + 2*X_OFF, 88];
 ins_r  = 10;
 LEDGE  = 1.5;               // kanten innsatsen hviler på
 
-// Waveshare 1.54" e-Paper Module (V2) 48 × 33, aktivt område 27.6 × 27.6
-disp_c   = [50, 24];
-disp_mod = [48, 33];
-disp_win = [29, 29];
-disp_off = [0, 0];          // mål din modul: flytt vinduet hvis det aktive området ikke er midt på
+// Skjermmodul. Mål din modul og juster disp_mod og disp_off ved behov.
+//   1.8" ST7735S: kort ca. 56 × 35, aktivt område 35.04 × 28.03 (liggende)
+//   Waveshare 1.54" e-Paper Module (V2): 48 × 33, aktivt område 27.6 × 27.6
+disp_c   = TFT ? [ins_c[0], 22.5] : [50, 24];
+disp_mod = TFT ? [56, 35] : [48, 33];
+disp_act = TFT ? [35.04, 28.03] : [27.6, 27.6];
+disp_win = TFT ? [36, 29] : [29, 29];
+disp_off = [0, 0];          // flytt vinduet hvis det aktive området ikke er midt på modulen
 
 // PN532 NFC-modul («rød», 42.7 × 40.4) rett bak emblemet
-rfid_c     = [50, -17];
+rfid_c     = TFT ? [ins_c[0], -19.5] : [50, -17];
 rfid_mod   = [43.4, 41.2];
 rfid_floor = 1.2;           // plast foran antennen
 
-led_c = [50, 5.5];          // 3 mm status-LED mellom skjerm og RFID
+// 3 mm status-LED: mellom skjerm og RFID (e-papir), eller ved summeren (TFT, der er det ikke plass i feltet)
+led_c = TFT ? [6, 38] : [50, 5.5];
+LED_IN_INSERT = !TFT;
 
 /* ---------- Bærer, batteri og elektronikk ---------- */
 carrier_t      = 1.6;
@@ -90,9 +101,9 @@ tca    = [26, 18];          // TCA8418-utbrudd (tastaturkontroller, I2C)
 tca_c  = [-35, -25];
 
 /* ---------- Bakplate ---------- */
-lid_screws = [[-75.5, 10], [73.5, 39.5], [73.5, -39.5], [-45, -43.5]];  // M2.5 × 8 senkehode
+lid_screws = [[-75.5, 10], [73.5 + 2*X_OFF, 39.5], [73.5 + 2*X_OFF, -39.5], [-45, -43.5]];  // M2.5 × 8 senkehode
 lid_boss_h = carrier_back - 0.6 - LID_T;
-keyholes   = [[-45, 30], [45, 30]];
+keyholes   = [[-45 + X_OFF, 30], [45 + X_OFF, 30]];   // 90 mm mellom veggskruene
 tamper_c   = [-10, 22];
 
 buzz_c = [-8, 38];          // 12 mm aktiv summer
@@ -101,7 +112,7 @@ $fn = 48;
 
 /* ---------- Hjelpefunksjoner ---------- */
 module rr(sz, r) { offset(r) square([sz[0] - 2*r, sz[1] - 2*r], center=true); }
-module outline() { rr([W, H], R); }
+module outline() { translate([X_OFF, 0]) rr([W, H], R); }
 
 function num_pos(i) = board_c + [num_x0 + (i % 3)*num_pitch[0], 1.5*num_pitch[1] - floor(i/3)*num_pitch[1]];
 function mode_pos(i) = board_c + [num_x0 + 2*num_pitch[0] + mode_dx, mode_pitch - i*mode_pitch];
@@ -185,6 +196,8 @@ module front() {
     // Navn
     translate([-71, buzz_c[1], D - 0.5]) linear_extrude(1)
       text("SKJOLD", size=6, font="DejaVu Sans:style=Bold", halign="left", valign="center", spacing=1.3);
+    // LED (når den ikke sitter i innsatsen)
+    if (!LED_IN_INSERT) translate([led_c[0], led_c[1], zf - 1]) cylinder(d=3.1, h=FACE + 2);
     // Summer-rist
     for (a = [0:60:359]) translate([buzz_c[0] + 3.2*cos(a), buzz_c[1] + 3.2*sin(a), zf - 1]) cylinder(d=1.6, h=FACE + 2);
     translate([buzz_c[0], buzz_c[1], zf - 1]) cylinder(d=1.6, h=FACE + 2);
@@ -226,7 +239,7 @@ module insert() {
       translate([-1.5, 2]) nfc_waves(0.8);
     }
     // LED
-    translate([lc[0], lc[1], -1]) cylinder(d=3.1, h=FACE + 2);
+    if (LED_IN_INSERT) translate([lc[0], lc[1], -1]) cylinder(d=3.1, h=FACE + 2);
   }
 }
 
@@ -282,7 +295,7 @@ module lid() {
     // Hull for stammen på sabotasjebryteren
     translate([tamper_c[0], tamper_c[1], -1]) cylinder(d=4.2, h=LID_T + 2);
     // Navn på baksiden
-    translate([0, -20, -0.01]) mirror([1, 0, 0]) linear_extrude(0.4)
+    translate([X_OFF, -20, -0.01]) mirror([1, 0, 0]) linear_extrude(0.4)
       text("SKJOLD", size=8, font="DejaVu Sans:style=Bold", halign="center", valign="center");
   }
 }
@@ -349,7 +362,7 @@ module carrier_parts(e=0) {
 module front_parts(e=0) {
   translate([0, 0, e]) {
     color("#eceff1") translate([disp_c[0], disp_c[1], zf - 1.6]) linear_extrude(1.6) rr(disp_mod, 1);
-    color("#cfd8dc") translate([disp_c[0] + disp_off[0], disp_c[1] + disp_off[1], zf]) linear_extrude(0.02) rr([27.6, 27.6], 0.5);
+    color("#cfd8dc") translate([disp_c[0] + disp_off[0], disp_c[1] + disp_off[1], zf]) linear_extrude(0.02) rr(disp_act, 0.5);
     color("#c0392b") translate([rfid_c[0], rfid_c[1], zf + FACE - rfid_floor - 1.6]) linear_extrude(1.6) rr(rfid_mod - [0.6, 0.6], 0.5);
     color("#111") translate([buzz_c[0], buzz_c[1], zf - 9.5]) cylinder(d=12, h=9.5);
     color("#ff5252") translate([led_c[0], led_c[1], zf - 4]) cylinder(d=3, h=5.5);

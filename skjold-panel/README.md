@@ -4,7 +4,7 @@ Et veggpanel for [Hjemmealarm](../alarm/) som du printer og lodder selv. Panelet
 
 - 12 talltaster og 3 modustaster (Av / Hjemme / Borte)
 - RFID-brikke for av/på
-- en liten e-papirskjerm som bare bruker strøm når den endres
+- en liten skjerm: 1,8" farge-TFT eller 1,54" e-papir (du velger)
 - Zigbee via ESP32-C6, slik at panelet kobler seg rett til Homey
 - strøm fra USB-C, med LiPo-batteri som reserve
 
@@ -16,13 +16,28 @@ Hele elektronikken sitter på et vanlig **7 × 9 cm hullkort**. Du trenger ikke 
 |---|---|
 | ![Innsiden](renders/inside.png) | ![Sprengskisse](renders/exploded.png) |
 
-**Mål:** 160 × 96 mm. Panelet er 23 mm dypt, og tastene stikker 1,2 mm ut i tillegg.
+**Mål:** 170 × 96 mm med TFT, eller 160 × 96 mm med e-papir. Panelet er 23 mm dypt, og tastene stikker 1,2 mm ut i tillegg.
+
+## Velg skjerm
+
+| | 1,8" TFT, ST7735S (standard) | 1,54" e-papir (Waveshare V2) |
+|---|---|---|
+| Bilde | Farger, 160 × 128, lyser i mørket | Svart/hvitt, 200 × 200, ikke lys |
+| Pris | ca. 40 kr | ca. 150–200 kr |
+| Strøm | Bakgrunnslyset trekker ca. 20–30 mA, så skjermen må av når panelet går på batteri | Ingen strøm når bildet står stille |
+| På batteri | Slås på av et tastetrykk og står på i ca. 15 s. LED-en viser status ellers. | Viser alltid status |
+| Panelbredde | 170 mm | 160 mm |
+| STL | `stl/*.stl` | `stl/epapir/` erstatter `front`, `insert` og `lid` |
+
+Står panelet stort sett på USB, gir TFT-skjermen best inntrykk. Skal det gå på batteri alene, er e-papir bedre. Med TFT og fire bruk om dagen blir batteritiden omtrent 10–20 % kortere enn med e-papir.
+
+I modellen velger du med `screen = "tft18"` eller `screen = "epd154"` øverst i `cad/skjold.scad`.
 
 Formen ligger nær de kommersielle tastaturene: en lys flate med taster og et mørkt sidefelt med skjerm og RFID. Utseendet er vårt eget, med Skjold-emblemet og egne ikoner.
 
 ## Deler å printe
 
-STL-filene i [`stl/`](stl/) ligger allerede riktig vei for printing. Ingen av dem trenger støtte.
+STL-filene i [`stl/`](stl/) er for TFT-skjermen og ligger allerede riktig vei for printing. Ingen av dem trenger støtte. Bruker du e-papir, tar du `front`, `insert` og `lid` fra [`stl/epapir/`](stl/epapir/).
 
 | Fil | Farge | Antall | Merknad |
 |---|---|---|---|
@@ -47,11 +62,11 @@ STL-filene i [`stl/`](stl/) ligger allerede riktig vei for printing. Ingen av de
 | Taktil bryter 6 × 6 med lang stamme (≥ 7 mm) | 1 | Sabotasjebryter mot veggen |
 | TCA8418-modul (f.eks. Adafruit 4918) | 1 | Tastaturkontroller på I2C med avbrudd |
 | PN532 NFC-modul («rød» V3) | 1 | Sett bryterne til I2C. Lodd ledninger, ikke stiftlist. |
-| Waveshare 1,54" e-Paper Module (V2, 200 × 200) | 1 | SPI, 48 × 33 mm |
+| 1,8" TFT ST7735S 128 × 160 (SPI, 8 pinner) **eller** Waveshare 1,54" e-Paper Module (V2) | 1 | TFT-kortet skal være ca. 56 × 35 mm. Mål ditt og juster `disp_mod` hvis det avviker. |
 | LiPo 603450 (6 × 34 × 50 mm, ca. 1000–1200 mAh) med JST-PH | 1 | Maks 6,2 mm tykt, ellers treffer det loddepunktene |
 | Aktiv summer 12 mm, 3,3 V | 1 | Holder i fronten |
-| LED 3 mm + 330 Ω | 1 | Statuslys mellom skjerm og RFID |
-| P-MOSFET (AO3401 eller lignende) + 100 kΩ | 2 | Slår helt av PN532 og skjermen |
+| LED 3 mm + 330 Ω | 1 | Statuslys ved summeren (TFT) eller mellom skjerm og RFID (e-papir) |
+| P-MOSFET (AO3401 eller lignende) + 100 kΩ | 2 | Slår helt av PN532 og skjermen (med TFT: strømmen til modulen, ikke bakgrunnslyset) |
 | NPN-transistor (2N2222/BC547) + 1 kΩ | 1 | For summeren |
 | Motstand 1 MΩ | 2 | Spenningsdeler for batterimåling |
 | Skrue M2,5 × 6 | 4 | Bærer → front |
@@ -72,7 +87,7 @@ Det er 0,15 mm luft mellom tappen og bryteren, og en taktil bryter går bare ca.
 2. **Tastematrisen** kobles som 4 rader × 4 kolonner (se tabellen under). Mål med multimeter hvilke bryterpinner som henger sammen før du lodder. To og to pinner er alltid koblet sammen inni bryteren.
 3. **Klipp pinnene** så kort som mulig på baksiden. Mellom kortet og bæreren er det bare 2,4 mm.
 4. **Bæreren.** Fest batteriet, XIAO-en og TCA8418-modulen med dobbeltsidig teip i de graverte omrissene på baksiden av bæreren. USB-C-kontakten skal peke ned mot hullet i bunnen. Ledningene til kortet går gjennom de to åpningene.
-5. **Innsatsen.** Fest skjermen mellom skinnene og PN532-modulen i rammen. Varmlim går fint. Stikk LED-en inn i hullet. Lim innsatsen ned i fronten.
+5. **Innsatsen.** Fest skjermen mellom skinnene og PN532-modulen i rammen. Varmlim går fint. Lodd ledninger rett på skjermkortet i stedet for stiftlist. Med e-papir sitter LED-en i innsatsen, med TFT i fronten ved summeren. Lim innsatsen ned i fronten.
 6. **Montering.** Legg tastene i fronten med flensen innover. Legg på hullkortet, som klemmes mellom putene. Skru bæreren fast i de fire tårnene. Fest summeren i holderen øverst.
 7. **Bakplate og vegg.** Lim sabotasjebryteren i holderen på bakplata, med stammen ut gjennom hullet mot veggen. Skru bakplata fast med fire senkeskruer. Sett to skruer i veggen med 90 mm avstand og heng panelet i nøkkelhullene. Når panelet tas ned fra veggen, slipper sabotasjebryteren og panelet varsler.
 
@@ -93,14 +108,14 @@ All tastaturhåndtering går via TCA8418. Den skanner matrisen selv og vekker ES
 | D0 | 0 | TCA8418 INT (vekker ESP-en) |
 | D1 | 1 | PN532 IRQ |
 | D2 | 2 | Batterispenning via 1 MΩ / 1 MΩ |
-| D3 | 21 | E-papir CS |
+| D3 | 21 | Skjerm CS |
 | D4 | 22 | SDA: TCA8418 og PN532 |
 | D5 | 23 | SCL: TCA8418 og PN532 |
-| D6 | 16 | E-papir DC |
-| D7 | 17 | E-papir RST |
-| D8 | 19 | E-papir CLK |
-| D9 | 20 | E-papir BUSY |
-| D10 | 18 | E-papir DIN (MOSI) |
+| D6 | 16 | Skjerm DC |
+| D7 | 17 | Skjerm RST (RES på TFT) |
+| D8 | 19 | Skjerm CLK (SCL på TFT) |
+| D9 | 20 | TFT: BL (bakgrunnslys, PWM for lysstyrke). E-papir: BUSY. |
+| D10 | 18 | Skjerm DIN / SDA (MOSI) |
 | BAT+ / BAT− (puter under kortet) | | LiPo |
 | 3V3 / GND | | Alle moduler |
 
@@ -114,7 +129,7 @@ All tastaturhåndtering går via TCA8418. Den skanner matrisen selv og vekker ES
 | COL4 | LED (via 330 Ω) |
 | COL5 | Summer (via NPN) |
 | COL6 | P-MOSFET → strøm til PN532 |
-| COL7 | P-MOSFET → strøm til e-papir |
+| COL7 | P-MOSFET → strøm til skjermen |
 | COL8 | Sabotasjebryter (inngang med hendelse) |
 
 ## Strøm og batteri
@@ -122,6 +137,7 @@ All tastaturhåndtering går via TCA8418. Den skanner matrisen selv og vekker ES
 Panelet er laget for å stå på USB-C, med batteriet som reserve ved strømbrudd. Det kan også gå på batteri alene:
 
 - **E-papir** bruker ingen strøm når bildet står stille. Den får strøm bare mens den tegnes.
+- **TFT** står på hele tiden på USB, dempet om natten. På batteri slår et tastetrykk den på i ca. 15 s, så slås både bakgrunnslys og modul helt av.
 - **RFID** er helt avslått på batteri. Trykk en tast, så er leseren aktiv i 10 sekunder og du kan holde brikken mot emblemet. På USB-strøm leser den hele tiden.
 - **ESP32-C6** er Zigbee *sleepy end device* når den går på batteri. Den sover mellom tastetrykkene og våkner av avbruddet fra TCA8418.
 - **Batterimålingen** går via en 1 MΩ / 1 MΩ-deler som trekker under 2 µA.
@@ -143,6 +159,8 @@ Alt er parametrisk i [`cad/skjold.scad`](cad/skjold.scad) (OpenSCAD 2021 eller n
 
 | Parameter | Hva |
 |---|---|
+| `screen` | `"tft18"` eller `"epd154"` |
+| `disp_mod` | Mål på skjermkortet ditt |
 | `disp_off` | Flytter skjermvinduet hvis det aktive området på din modul ikke er midt på. Mål modulen først. |
 | `SW_H` | Høyden på bryterne dine. Feil verdi gir taster som enten ikke trykker eller alltid er inne. |
 | `board_t` | Tykkelsen på hullkortet (1,6 eller 1,2 mm) |
@@ -154,5 +172,6 @@ Eksporter på nytt:
 ```bash
 cd cad
 for p in front insert carrier lid keys modekeys; do openscad -o ../stl/$p.stl -D "part=\"$p\"" skjold.scad; done
+for p in front insert lid; do openscad -o ../stl/epapir/$p.stl -D "part=\"$p\"" -D 'screen="epd154"' skjold.scad; done
 openscad -o ../print/hullkort-mal.svg -D 'part="template"' skjold.scad
 ```
