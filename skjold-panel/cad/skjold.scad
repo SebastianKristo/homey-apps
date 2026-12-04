@@ -11,6 +11,10 @@
 //   lid       – bakplate med nøkkelhull for veggskruer og sabotasjebryter
 //   keys      – 12 talltaster
 //   modekeys  – 3 modustaster (Av / Hjemme / Borte)
+// Fargeinnlegg for flerfargeprinter (samme posisjon som delen de hører til):
+//   keys_text, modekeys_text – tall, tekst og ikoner på tastene
+//   front_logo               – SKJOLD-logoen i fronten
+//   insert_nfc               – skjold- og NFC-emblemet over RFID-leseren
 // Visning: assembly | exploded | inside
 // 2D: template – 1:1 plasseringsmal for bryterne på hullkortet (eksporter som SVG og skriv ut i 100 %)
 
@@ -33,6 +37,7 @@ FIT   = 0.25;   // klaring for deler som skal passe inni hverandre
 LID_T = 2.0;    // bakplate
 
 zf = D - FACE;  // innsiden av frontplata
+INLAY = 0.6;    // dybde på tekst, logo og emblem (3 lag à 0,2 mm, så fargen kan printes i egne lag)
 
 /* ---------- Hullkort (standard 7 × 9 cm, brukes uten å kappes) ---------- */
 board   = [90, 70];
@@ -168,6 +173,20 @@ module mode_icon(i) {
   if (i == 2) difference() { shield(7, 8.4); translate([0, 0.3]) lock(0.55); }    // Borte: fylt skjold med lås
 }
 
+/* ---------- Fargede detaljer (2D) ---------- */
+module logo2d() {
+  translate([-71, buzz_c[1]]) text("SKJOLD", size=6, font="DejaVu Sans:style=Bold", halign="left", valign="center", spacing=1.3);
+}
+// Emblemet i innsatsens koordinater (origo = midt i innsatsen)
+module emblem2d() {
+  translate(rfid_c - ins_c) {
+    shield_ring(30, 35, 1.2);
+    translate([-1.5, 2]) nfc_waves(0.8);
+  }
+}
+module front_logo()  { translate([0, 0, D - INLAY]) linear_extrude(INLAY) logo2d(); }
+module insert_nfc()  { translate([0, 0, FACE - INLAY]) linear_extrude(INLAY) emblem2d(); }
+
 /* ---------- Frontskall ---------- */
 module front() {
   difference() {
@@ -194,8 +213,7 @@ module front() {
     for (i = [0:11]) { p = num_pos(i); translate([p[0], p[1], zf - 1]) linear_extrude(FACE + 2) rr(num_key + [2*CLR, 2*CLR], 2); }
     for (i = [0:2])  { p = mode_pos(i); translate([p[0], p[1], zf - 1]) linear_extrude(FACE + 2) rr(mode_key + [2*CLR, 2*CLR], 2.5); }
     // Navn
-    translate([-71, buzz_c[1], D - 0.5]) linear_extrude(1)
-      text("SKJOLD", size=6, font="DejaVu Sans:style=Bold", halign="left", valign="center", spacing=1.3);
+    translate([0, 0, D - INLAY]) linear_extrude(1) logo2d();
     // LED (når den ikke sitter i innsatsen)
     if (!LED_IN_INSERT) translate([led_c[0], led_c[1], zf - 1]) cylinder(d=3.1, h=FACE + 2);
     // Summer-rist
@@ -234,10 +252,7 @@ module insert() {
     // Tynnere materiale foran antennen
     translate([rc[0], rc[1], -2]) linear_extrude(2 + FACE - rfid_floor) rr(rfid_mod + [0.4, 0.4], 0.5);
     // Gravert emblem: skjold med NFC-bølger
-    translate([rc[0], rc[1], FACE - 0.4]) linear_extrude(1) {
-      shield_ring(30, 35, 1.2);
-      translate([-1.5, 2]) nfc_waves(0.8);
-    }
+    translate([0, 0, FACE - INLAY]) linear_extrude(1) emblem2d();
     // LED
     if (LED_IN_INSERT) translate([lc[0], lc[1], -1]) cylinder(d=3.1, h=FACE + 2);
   }
@@ -310,34 +325,44 @@ module keycap(sz, r=2) {
   }
 }
 
-module num_cap(i) {
-  difference() {
-    keycap(num_key);
-    translate([0, 0, FACE + CAP_PROUD - 0.6]) linear_extrude(1)
-      text(num_txt[i], size=num_txt[i] == "✓" ? 7 : 6.2, font="DejaVu Sans", halign="center", valign="center");
-  }
+module num_label2d(i) {
+  text(num_txt[i], size=num_txt[i] == "✓" ? 7 : 6.2, font="DejaVu Sans", halign="center", valign="center");
+}
+module mode_label2d(i) {
+  translate([0, 2.8]) mode_icon(i);
+  translate([0, -5]) text(mode_txt[i], size=len(mode_txt[i]) > 4 ? 2.7 : 3, font="DejaVu Sans:style=Bold", halign="center", valign="center");
+}
+// text=false: selve tasten med spor. text=true: fargeinnlegget som fyller sporet.
+module label_cap(sz, r, text) {
+  h = FACE + CAP_PROUD;
+  if (text) translate([0, 0, h - INLAY]) linear_extrude(INLAY) children();
+  else difference() { keycap(sz, r); translate([0, 0, h - INLAY]) linear_extrude(1) children(); }
+}
+module num_cap(i, text=false)  { label_cap(num_key, 2, text) num_label2d(i); }
+module mode_cap(i, text=false) { label_cap(mode_key, 2.5, text) mode_label2d(i); }
+
+module keys_print(text=false) {
+  for (i = [0:11]) translate([(i % 3)*(num_key[0] + 2*CAP_LIP + 3), -floor(i/3)*(num_key[1] + 2*CAP_LIP + 3), 0]) num_cap(i, text);
+}
+module modekeys_print(text=false) {
+  for (i = [0:2]) translate([i*(mode_key[0] + 2*CAP_LIP + 3), 0, 0]) mode_cap(i, text);
 }
 
-module mode_cap(i) {
-  difference() {
-    keycap(mode_key, 2.5);
-    translate([0, 0, FACE + CAP_PROUD - 0.6]) linear_extrude(1) {
-      translate([0, 2.6]) mode_icon(i);
-      translate([0, -5]) text(mode_txt[i], size=2.6, font="DejaVu Sans:style=Bold", halign="center", valign="center");
-    }
-  }
+module keys_in_place(text=false) {
+  for (i = [0:11]) { p = num_pos(i); translate([p[0], p[1], zf]) num_cap(i, text); }
+  for (i = [0:2])  { p = mode_pos(i); translate([p[0], p[1], zf]) mode_cap(i, text); }
 }
 
-module keys_print() {
-  for (i = [0:11]) translate([(i % 3)*(num_key[0] + 2*CAP_LIP + 3), -floor(i/3)*(num_key[1] + 2*CAP_LIP + 3), 0]) num_cap(i);
+// Farger i visningene (velg det samme i sliceren)
+C_FRONT = "#f4f5f7"; C_INSERT = "#2b2f33"; C_KEYS = "#ffffff"; C_TEXT = "#37474f"; C_ACCENT = "#1e88e5";
+module colored_front(e=0) {
+  translate([0, 0, e]) { color(C_FRONT) front(); color(C_ACCENT) front_logo(); }
 }
-module modekeys_print() {
-  for (i = [0:2]) translate([i*(mode_key[0] + 2*CAP_LIP + 3), 0, 0]) mode_cap(i);
+module colored_insert(e=0) {
+  translate([ins_c[0], ins_c[1], zf + e]) { color(C_INSERT) insert(); color(C_ACCENT) insert_nfc(); }
 }
-
-module keys_in_place() {
-  for (i = [0:11]) { p = num_pos(i); translate([p[0], p[1], zf]) num_cap(i); }
-  for (i = [0:2])  { p = mode_pos(i); translate([p[0], p[1], zf]) mode_cap(i); }
+module colored_keys(e=0) {
+  translate([0, 0, e]) { color(C_KEYS) keys_in_place(); color(C_TEXT) keys_in_place(true); }
 }
 
 /* ---------- Elektronikk (bare for visning) ---------- */
@@ -401,17 +426,21 @@ if (part == "carrier")  translate([0, 0, -carrier_back]) carrier();             
 if (part == "lid")      color("#e9ecef") lid();
 if (part == "keys")     rotate([0, 180, 0]) keys_print();                              // print med toppen ned
 if (part == "modekeys") rotate([0, 180, 0]) modekeys_print();
+if (part == "keys_text")     rotate([0, 180, 0]) keys_print(true);
+if (part == "modekeys_text") rotate([0, 180, 0]) modekeys_print(true);
+if (part == "front_logo")    rotate([0, 180, 0]) front_logo();
+if (part == "insert_nfc")    rotate([0, 180, 0]) insert_nfc();
 if (part == "template") template();
 
 if (part == "assembly") {
-  color("#f4f5f7") front();
+  colored_front();
   front_parts();
-  color("#2b2f33") translate([ins_c[0], ins_c[1], zf]) insert();
-  color("#ffffff") keys_in_place();
+  colored_insert();
+  colored_keys();
 }
 if (part == "inside") {
-  color("#f4f5f7") front();
-  color("#2b2f33") translate([ins_c[0], ins_c[1], zf]) insert();
+  colored_front();
+  colored_insert();
   front_parts();
   board_parts();
   carrier_parts();
@@ -423,7 +452,7 @@ if (part == "exploded") {
   carrier_parts(18);
   board_parts(34);
   front_parts(72);
-  color("#f4f5f7") translate([0, 0, 58]) front();
-  color("#2b2f33") translate([ins_c[0], ins_c[1], zf + 82]) insert();
-  color("#ffffff") translate([0, 0, 80]) keys_in_place();
+  colored_front(58);
+  colored_insert(82);
+  colored_keys(80);
 }

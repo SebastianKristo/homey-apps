@@ -37,20 +37,32 @@ Formen ligger nær de kommersielle tastaturene: en lys flate med taster og et m�
 
 ## Deler å printe
 
-STL-filene i [`stl/`](stl/) er for TFT-skjermen og ligger allerede riktig vei for printing. Ingen av dem trenger støtte. Bruker du e-papir, tar du `front`, `insert` og `lid` fra [`stl/epapir/`](stl/epapir/).
+STL-filene i [`stl/`](stl/) er for TFT-skjermen og ligger allerede riktig vei for printing. Ingen av dem trenger støtte. Bruker du e-papir, tar du `front`, `insert`, `insert_nfc` og `lid` fra [`stl/epapir/`](stl/epapir/).
 
-| Fil | Farge | Antall | Merknad |
+| Fil | Fargeinnlegg | Foreslått farge | Merknad |
 |---|---|---|---|
-| `front.stl` | lys (hvit/grå) | 1 | Printes med fronten ned. 0,2 mm lag, 3 vegger. |
-| `insert.stl` | mørk (svart/antrasitt) | 1 | Printes med fronten ned. Limes i fronten. |
-| `keys.stl` | lys | 1 | 12 taster. Toppen ned gir en glatt overflate. |
-| `modekeys.stl` | lys | 1 | 3 modustaster. |
-| `carrier.stl` | valgfri | 1 | Bærer bak hullkortet. |
-| `lid.stl` | valgfri | 1 | Bakplate med nøkkelhull. |
+| `front.stl` | `front_logo.stl` | hvit, logo i blå | Printes med fronten ned. 0,2 mm lag, 3 vegger. |
+| `insert.stl` | `insert_nfc.stl` | svart/antrasitt, emblem i blå | Printes med fronten ned. Limes i fronten. |
+| `keys.stl` | `keys_text.stl` | hvit, tall i mørk grå | 12 taster, med toppen ned. |
+| `modekeys.stl` | `modekeys_text.stl` | hvit, tekst og ikoner i mørk grå | 3 modustaster, med toppen ned. |
+| `carrier.stl` | | valgfri | Bærer bak hullkortet. |
+| `lid.stl` | | valgfri | Bakplate med nøkkelhull. |
 
-**Innsatsen** er bare 1,2 mm tykk foran RFID-antennen, så brikken leses gjennom plasten. Bruk PLA eller PETG uten metall- eller karbonfyll, fordi det demper RFID-signalet.
+Med hvit, svart, mørk grå og blå trenger du fire farger, som passer i én AMS. Vil du klare deg med tre, kan tallene printes i samme svarte farge som innsatsen.
 
-**Tekst og ikoner** på tastene er gravert 0,6 mm. Vil du ha mørk tekst, kan du fylle sporene med akrylmaling og tørke av overskuddet.
+**Innsatsen** er bare 1,2 mm tykk foran RFID-antennen, så brikken leses gjennom plasten. Bruk PLA eller PETG uten metall- eller karbonfyll, fordi det demper RFID-signalet. Det gjelder også emblemet.
+
+### Flerfarge i Bambu Studio
+
+Tall, logo og emblem er 0,6 mm dype innlegg som fyller sporene helt. Alle delene printes med forsiden ned, så fargen havner bare i de tre første lagene. Det gir få fargebytter og lite svinn.
+
+1. Velg **begge** filene til en del samtidig, f.eks. `keys.stl` og `keys_text.stl`, og dra dem inn i Bambu Studio.
+2. Svar **Ja** når den spør om filene skal lastes som **ett objekt med flere deler**. Da beholder innlegget plasseringen sin.
+3. Velg innlegget i objektlisten og gi det en egen filamentfarge.
+4. Bruk 0,2 mm lagtykkelse, også i første lag, så innlegget blir nøyaktig tre lag.
+5. Slå gjerne på **«Flush into objects' infill»** for å bruke mindre filament på fargebyttene.
+
+Har du ikke flerfargeprinter, printer du bare hoveddelene. Sporene kan fylles med akrylmaling, og overskuddet tørkes av.
 
 ## Komponentliste
 
@@ -165,13 +177,14 @@ Alt er parametrisk i [`cad/skjold.scad`](cad/skjold.scad) (OpenSCAD 2021 eller n
 | `SW_H` | Høyden på bryterne dine. Feil verdi gir taster som enten ikke trykker eller alltid er inne. |
 | `board_t` | Tykkelsen på hullkortet (1,6 eller 1,2 mm) |
 | `bat` | Batterimål |
+| `INLAY` | Dybden på fargeinnleggene (0,6 mm = 3 lag à 0,2 mm) |
 | `FIT`, `CLR` | Klaringer, hvis printeren din printer stramt |
 
 Eksporter på nytt:
 
 ```bash
 cd cad
-for p in front insert carrier lid keys modekeys; do openscad -o ../stl/$p.stl -D "part=\"$p\"" skjold.scad; done
-for p in front insert lid; do openscad -o ../stl/epapir/$p.stl -D "part=\"$p\"" -D 'screen="epd154"' skjold.scad; done
+for p in front front_logo insert insert_nfc carrier lid keys keys_text modekeys modekeys_text; do openscad -o ../stl/$p.stl -D "part=\"$p\"" skjold.scad; done
+for p in front insert insert_nfc lid; do openscad -o ../stl/epapir/$p.stl -D "part=\"$p\"" -D 'screen="epd154"' skjold.scad; done
 openscad -o ../print/hullkort-mal.svg -D 'part="template"' skjold.scad
 ```
