@@ -14,6 +14,6 @@ Notifications: arming and disarming (who and how), alarm, entry delay, unconfirm
 
 Cameras: a snapshot is taken from the chosen cameras when the alarm goes off. Use it with the "Camera snapshot from alarm is ready" Flow card.
 
-Camera privacy (UniFi Protect): chosen cameras show a black image while the alarm is off. Privacy is turned off when the alarm is armed (per camera for Home and/or Away) and always when the alarm goes off, then back on when it is disarmed. Requires the UniFi Protect app.
+Camera privacy (UniFi Protect): chosen cameras show a black image while the alarm is off. Privacy is turned off when the alarm is armed (per camera for Home and/or Away) and always when the alarm goes off, then back on when it is disarmed. Requires the UniFi Protect app, and either a Homey API key with Flow access or two Flows per camera using the "[camera] should show [black/normal image]" card.
 
 Flow cards for arming, disarming, alarm, delays, panic buttons and sensor status, so you can turn on lights, play sounds or send messages.

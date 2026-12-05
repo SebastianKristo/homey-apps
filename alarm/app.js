@@ -33,6 +33,7 @@ class AlarmApp extends Homey.App {
       panic: trig('panic'),
       sensorOffline: trig('sensor_offline'),
       sensorOnline: trig('sensor_online'),
+      privacy: trig('privacy_changed'),
     };
 
     this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
@@ -109,6 +110,10 @@ class AlarmApp extends Homey.App {
     action('keypad_chime').registerRunListener(({ device, chime, volume }) => device.playChime(chime, Number(volume)));
     action('keypad_siren').registerRunListener(({ device, kind }) => device.showAlarm(kind, true));
     action('keypad_refresh').registerRunListener(({ device }) => device.showState(this.engine.state));
+
+    this.triggers.privacy
+      .registerRunListener((args, state) => Privacy.matches(args, state))
+      .registerArgumentAutocompleteListener('camera', query => this.privacy.autocomplete(query));
 
     this.homey.flow.getConditionCard('mode_is').registerRunListener(({ mode }) => this.engine.state.mode === mode);
     this.homey.flow.getConditionCard('alarm_active').registerRunListener(() => this.engine.state.phase === 'alarm');

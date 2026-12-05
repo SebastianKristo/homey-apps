@@ -16,7 +16,11 @@ function isUnifiCamera(d) {
  * Personvernmodus på UniFi Protect-kamera: svart bilde når alarmen er av, vanlig bilde når den er på.
  *
  * UniFi Protect-appen for Homey har ingen kapabilitet for dette, bare action-kortet
- * «Sett kameravisning til svart [av/på]», så vi kjører det kortet via Homey Web API.
+ * «Sett kameravisning til svart [av/på]». Apper får ikke kjøre andre apper sine kort
+ * (krever rettigheten homey.flow), så det gjøres på en av to måter:
+ *  - med en API-nøkkel brukeren har laget i Homey (med Flow-tilgang) kjører vi kortet selv
+ *  - ellers utløses vårt eget Når-kort «[kamera] skal vise [svart/vanlig bilde]», og brukeren
+ *    lager Flows som kjører UniFi-kortet
  */
 class Privacy {
 
@@ -30,6 +34,26 @@ class Privacy {
     this.retryTimer = null;
     this.retries = 0;
     this.warned = new Set(); // kameraer vi alt har varslet om for denne endringen
+    this.lastKey = null;
+    this.keyApi = null;
+  }
+
+  get apiKey() { return String(this.app.config.privacy.apiKey || '').trim(); }
+
+  async getKeyApi() {
+    const key = this.apiKey;
+    if (this.keyApi && this.keyApi.key === key) return this.keyApi.api;
+    // Samme oppsett som HomeyAPI.createAppAPI, men med brukerens API-nøkkel i stedet for appens token
+    const HomeyAPIV3Local = require('homey-api/lib/HomeyAPI/HomeyAPIV3Local');
+    const api = new HomeyAPIV3Local({
+      token: key,
+      baseUrl: await this.homey.api.getLocalUrl(),
+      strategy: [],
+      properties: { id: await this.homey.cloud.getHomeyId(), softwareVersion: this.homey.version },
+      debug() {},
+    });
+    this.keyApi = { key, api };
+    return api;
   }
 
   get cameras() { return this.app.config.privacy.cameras || {}; }
@@ -62,6 +86,11 @@ class Privacy {
   }
 
   async run(state, force) {
+    if (this.apiKey !== this.lastKey) { // ny eller fjernet nøkkel: sett alt på nytt
+      this.lastKey = this.apiKey;
+      this.applied.clear();
+      this.retries = 0;
+    }
     const results = [];
     for (const id of Object.keys(this.cameras)) {
       const want = this.wanted(id, state);
@@ -91,15 +120,22 @@ class Privacy {
     try {
       const d = await this.app.api.devices.getDevice({ id });
       name = d.name;
-      const drv = `${d.driverUri || ''} ${d.driverId || ''}`;
-      const card = /doorbell/.test(drv) ? 'ufv_set_device_doorbell_blackout' : 'ufv_set_device_camera_blackout';
-      await this.runCard(card, { device: { id, name: d.name }, enabled });
+      await this.app.triggers.privacy.trigger({ camera: name, privacy: enabled }, { id, enabled }).catch(this.app.error);
+      const via = this.apiKey ? 'key' : 'flow';
+      if (via === 'key') {
+        const drv = `${d.driverUri || ''} ${d.driverId || ''}`;
+        const card = /doorbell/.test(drv) ? 'ufv_set_device_doorbell_blackout' : 'ufv_set_device_camera_blackout';
+        await this.runCard(card, { device: { id, name: d.name }, enabled });
+      }
       this.applied.set(id, enabled);
       this.warned.delete(id);
-      this.app.addLog(this.app.t(enabled ? 'log.privacy_on' : 'log.privacy_off', { camera: name }));
-      return { id, name, ok: true, enabled };
+      this.app.addLog(this.app.t(enabled ? 'log.privacy_on' : 'log.privacy_off', { camera: name })
+        + (via === 'flow' ? ` (${this.app.t('log.privacy_via_flow')})` : ''));
+      return { id, name, ok: true, enabled, via };
     } catch (err) {
-      const error = err.message || String(err);
+      let error = err.message || String(err);
+      if (/scope/i.test(error)) error = this.app.t('error.privacy_scope');
+      else if (/token|unauthori[sz]ed|401/i.test(error)) error = this.app.t('error.privacy_key');
       this.applied.delete(id);
       this.app.error(`Personvern ${name} → ${enabled}:`, error);
       if (!this.warned.has(id)) {
@@ -114,15 +150,31 @@ class Privacy {
 
   // Nyere Homey bruker kort-ID med uri-prefiks, eldre uten
   async runCard(id, args) {
+    const api = await this.getKeyApi();
     try {
-      await this.app.api.flow.runFlowCardAction({ uri: UNIFI_URI, id: `${UNIFI_URI}:${id}`, args });
+      await api.flow.runFlowCardAction({ uri: UNIFI_URI, id: `${UNIFI_URI}:${id}`, args });
     } catch (first) {
       try {
-        await this.app.api.flow.runFlowCardAction({ uri: UNIFI_URI, id, args });
+        await api.flow.runFlowCardAction({ uri: UNIFI_URI, id, args });
       } catch (second) {
         throw /not.?found/i.test(first.message || '') ? second : first;
       }
     }
+  }
+
+  // Når-kortet: autocomplete med kameraene som er valgt i innstillingene
+  async autocomplete(query) {
+    const q = String(query || '').toLowerCase();
+    const out = [];
+    for (const id of Object.keys(this.cameras)) {
+      const d = await this.app.api.devices.getDevice({ id }).catch(() => null);
+      if (d && d.name.toLowerCase().includes(q)) out.push({ id, name: d.name });
+    }
+    return out;
+  }
+
+  static matches(args, state) {
+    return args.camera && args.camera.id === state.id && args.state === (state.enabled ? 'black' : 'normal');
   }
 
   status() {

@@ -47,8 +47,12 @@ Alarmen kjører UniFi Protect-kortet «Sett kameravisning til svart» for kamera
 
 Personvernet slås av allerede når aktiveringen starter, så kameraene filmer også under utgangsforsinkelsen. Etter omstart av Homey venter appen 30 sekunder så UniFi-appen rekker å starte. Feiler et kamera, prøver appen igjen hvert minutt (opptil fem ganger), og du får et varsel under **Advarsler** hvis et kamera kan stå svart mens alarmen er på.
 
-Kortet kjøres via Homey Web API. Hvis Homey ikke gir appen lov (feilmelding ved «Test: vanlig bilde»), lag to Flows i stedet:
-*Når* «Alarmen ble aktivert» → *Så* UniFi «Sett kameravisning til svart» **av**, og *Når* «Alarmen ble deaktivert» → samme kort **på**.
+Homey lar ikke apper kjøre andre apper sine kort uten en egen tillatelse. Velg én av to måter:
+
+1. **API-nøkkel (enklest):** my.homey.app → Innstillinger → API-nøkler → Ny API-nøkkel med tilgang til **Flows** og **Enheter** (kun lese). Lim den inn i feltet **API-nøkkel** under Personvern. Da kjører alarmen UniFi-kortet selv.
+2. **Flows:** la feltet stå tomt. Alarmen utløser da Når-kortet **«[kamera] skal vise [svart bilde / vanlig bilde]»**. Lag to Flows per kamera: *vanlig bilde* → UniFi «Sett kameravisning til svart» **av**, *svart bilde* → samme kort **på**.
+
+Når-kortet utløses i begge tilfeller, så du kan også bruke det til annet (lys, varsel osv.).
 
 ## Ring Keypad
 
@@ -65,7 +69,7 @@ Volum for tale, tastelyd og sirene stilles under enhetens innstillinger.
 
 ## Flow-kort
 
-**Når**: Alarmen ble aktivert / deaktivert, Alarmmodus endret, Utgangs-/Inngangsforsinkelse startet, Alarmen gikk, Kamerabilde fra alarmen er klart (bilde-token), Alarmen stoppet, Ubekreftet aktivitet, Armering ble stoppet av åpne sensorer, Feil kode tastet, Nødknapp trykket, Sensor offline / tilbake.
+**Når**: Alarmen ble aktivert / deaktivert, Alarmmodus endret, Utgangs-/Inngangsforsinkelse startet, Alarmen gikk, Kamerabilde fra alarmen er klart (bilde-token), Alarmen stoppet, Ubekreftet aktivitet, Armering ble stoppet av åpne sensorer, Feil kode tastet, Nødknapp trykket, Sensor offline / tilbake, [kamera] skal vise [svart/vanlig bilde].
 
 **Og**: Alarmmodus er …, Alarmen går, Inn-/utgangsforsinkelse pågår.
 

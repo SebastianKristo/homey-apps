@@ -1,0 +1,35 @@
+{
+  "title": {
+    "en": "Camera privacy should change",
+    "no": "Personvern på kamera skal endres"
+  },
+  "titleFormatted": {
+    "en": "[[camera]] should show [[state]]",
+    "no": "[[camera]] skal vise [[state]]"
+  },
+  "hint": {
+    "en": "Use with the UniFi Protect card 'Set camera view to black'. Black image = on, normal image = off.",
+    "no": "Bruk med UniFi Protect-kortet «Sett kameravisning til svart». Svart bilde = på, vanlig bilde = av."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "camera",
+      "title": { "en": "Camera", "no": "Kamera" },
+      "placeholder": { "en": "Camera", "no": "Kamera" }
+    },
+    {
+      "type": "dropdown",
+      "name": "state",
+      "title": { "en": "Image", "no": "Bilde" },
+      "values": [
+        { "id": "black", "label": { "en": "black image", "no": "svart bilde" } },
+        { "id": "normal", "label": { "en": "normal image", "no": "vanlig bilde" } }
+      ]
+    }
+  ],
+  "tokens": [
+    { "name": "camera", "type": "string", "title": { "en": "Camera", "no": "Kamera" }, "example": "Living room" },
+    { "name": "privacy", "type": "boolean", "title": { "en": "Black image", "no": "Svart bilde" }, "example": true }
+  ]
+}

@@ -29,7 +29,9 @@
     "wrong_code": "Wrong code",
     "locked": "Keypad is temporarily locked after too many wrong codes",
     "open_sensors": "Cannot arm – sensors are open",
-    "no_privacy_cameras": "No cameras are selected for privacy"
+    "no_privacy_cameras": "No cameras are selected for privacy",
+    "privacy_scope": "The API key lacks access to Flows",
+    "privacy_key": "The API key is invalid"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -51,7 +53,8 @@
     "keypad": "Keypad {source}: {button}",
     "privacy_on": "Privacy on: {camera}",
     "privacy_off": "Privacy off: {camera}",
-    "privacy_failed": "Could not change privacy on {camera}: {error}"
+    "privacy_failed": "Could not change privacy on {camera}: {error}",
+    "privacy_via_flow": "via Flow card"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarm not armed ({mode}): {sensors} is open.",

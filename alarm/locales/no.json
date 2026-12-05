@@ -29,7 +29,9 @@
     "wrong_code": "Feil kode",
     "locked": "Tastaturet er midlertidig låst etter for mange feil koder",
     "open_sensors": "Kan ikke aktivere – sensorer er åpne",
-    "no_privacy_cameras": "Ingen kameraer er valgt for personvern"
+    "no_privacy_cameras": "Ingen kameraer er valgt for personvern",
+    "privacy_scope": "API-nøkkelen mangler tilgang til Flows",
+    "privacy_key": "API-nøkkelen er ugyldig"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -51,7 +53,8 @@
     "keypad": "Tastatur {source}: {button}",
     "privacy_on": "Personvern på: {camera}",
     "privacy_off": "Personvern av: {camera}",
-    "privacy_failed": "Kunne ikke endre personvern på {camera}: {error}"
+    "privacy_failed": "Kunne ikke endre personvern på {camera}: {error}",
+    "privacy_via_flow": "via Flow-kort"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarmen ble ikke aktivert ({mode}): {sensors} er åpen.",

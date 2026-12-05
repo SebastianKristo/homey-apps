@@ -178,8 +178,15 @@
       <div class="btn" id="privOff" style="flex:1">Test: vanlig bilde</div>
     </div>
     <div class="hint hidden" id="privResult" style="margin:10px 0 0"></div>
-    <div class="hint" style="margin-top:10px">Bruker kortet «Sett kameravisning til svart» fra UniFi Protect-appen. Etter en test går kameraene tilbake til det alarmen tilsier etter ett minutt.
-      Virker det ikke, kan du lage Flows selv: <i>Når</i> Hjemmealarm «Alarmen ble aktivert» → <i>Så</i> UniFi «Sett kameravisning til svart» av, og motsatt for «deaktivert».</div>
+    <div class="lbl">API-nøkkel</div>
+    <input class="field" id="privKey" type="password" autocomplete="off" placeholder="Lim inn API-nøkkel">
+    <div class="hint" style="margin-top:10px">
+      Homey lar ikke apper kjøre andre apper sine kort uten videre. Velg én av disse:<br>
+      <b>1. API-nøkkel (enklest):</b> my.homey.app → Innstillinger → API-nøkler → Ny API-nøkkel. Gi den tilgang til <b>Flows</b> og <b>Enheter</b> (kun lese), og lim den inn over. Da kjører alarmen UniFi-kortet selv.<br>
+      <b>2. Flows:</b> la feltet stå tomt og lag to Flows per kamera:
+      <i>Når</i> Hjemmealarm «[kamera] skal vise [vanlig bilde]» → <i>Så</i> UniFi «Sett kameravisning til svart» <b>av</b>, og
+      <i>Når</i> «… skal vise [svart bilde]» → samme kort <b>på</b>.<br>
+      Etter en test går kameraene tilbake til det alarmen tilsier etter ett minutt.</div>
   </div>
 
   <div class="card">
@@ -208,7 +215,7 @@
   const DEFAULT = {
     sensors: {}, exitDelay: { armed: 60, partially_armed: 0 }, entryDelay: { armed: 30, partially_armed: 30 },
     alarmDuration: 180, openAtArming: 'bypass', dropout: { graceSeconds: 120, offlineNotifyMinutes: 10 }, confirm: { windowSeconds: 90 },
-    codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [], privacy: { cameras: {} },
+    codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [], privacy: { cameras: {}, apiKey: '' },
     notify: { push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
   };
 
@@ -221,7 +228,7 @@
       exitDelay: { ...DEFAULT.exitDelay, ...(c.exitDelay || {}) }, entryDelay: { ...DEFAULT.entryDelay, ...(c.entryDelay || {}) },
       dropout: { ...DEFAULT.dropout, ...(c.dropout || {}) }, confirm: { ...DEFAULT.confirm, ...(c.confirm || {}) },
       notify: { ...DEFAULT.notify, ...(c.notify || {}) }, codes: c.codes || [], cameras: c.cameras || [], sirens: c.sirens || [],
-      privacy: { cameras: { ...((c.privacy && c.privacy.cameras) || {}) } },
+      privacy: { cameras: { ...((c.privacy && c.privacy.cameras) || {}) }, apiKey: (c.privacy && c.privacy.apiKey) || '' },
     };
   }
 
@@ -468,6 +475,8 @@
   }
 
   function renderAll() {
+    $('privKey').value = cfg.privacy.apiKey || '';
+    $('privKey').oninput = () => { cfg.privacy.apiKey = $('privKey').value.trim(); save(); };
     renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices(); renderPrivacy();
     toggle($('reqArm'), cfg.requireCodeToArm, v => { cfg.requireCodeToArm = v; save(); });
     toggle($('blockOpen'), cfg.openAtArming === 'block', v => { cfg.openAtArming = v ? 'block' : 'bypass'; save(); });
@@ -506,7 +515,7 @@
     const testPrivacy = async enabled => {
       try {
         const r = await api('POST', '/privacy', { enabled });
-        $('privResult').textContent = r.map(x => `${x.name}: ${x.ok ? 'OK' : `feilet – ${x.error}`}`).join(' · ');
+        $('privResult').textContent = r.map(x => `${x.name}: ${!x.ok ? `feilet – ${x.error}` : x.via === 'flow' ? 'Flow-kort utløst' : 'OK'}`).join(' · ');
         $('privResult').classList.remove('hidden');
         refreshStatus();
       } catch (e) { toast(`Feil: ${e.message || e}`); }
