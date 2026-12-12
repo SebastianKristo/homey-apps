@@ -1,0 +1,40 @@
+{
+  "device": {
+    "nattmodus": "Night mode",
+    "system": "Homey system"
+  },
+  "source": {
+    "manual": "manual",
+    "time": "time",
+    "sleep": "everyone asleep",
+    "wake_time": "wake-up time",
+    "woke_up": "someone woke up",
+    "away": "everyone left",
+    "flow": "flow",
+    "app": "app"
+  },
+  "log": {
+    "on": "Night mode on (__source__)",
+    "off": "Night mode off (__source__)",
+    "devices": "__n__ devices turned off",
+    "alarm": "Home Alarm set to __mode__",
+    "alarm_error": "Could not change Home Alarm",
+    "action_error": "Actions failed"
+  },
+  "status": {
+    "on": "On since __time__",
+    "off": "Off",
+    "off_auto": "Off · on at __time__"
+  },
+  "wake": {
+    "tomorrow": "tomorrow"
+  },
+  "alarm": {
+    "disarmed": "off",
+    "partially_armed": "home",
+    "armed": "away"
+  },
+  "error": {
+    "time": "Invalid time"
+  }
+}

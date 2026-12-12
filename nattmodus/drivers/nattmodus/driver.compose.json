@@ -1,0 +1,50 @@
+{
+  "name": {
+    "en": "Night mode",
+    "no": "Nattmodus"
+  },
+  "class": "other",
+  "capabilities": [
+    "onoff",
+    "nattmodus_status",
+    "nattmodus_vekking"
+  ],
+  "capabilitiesOptions": {
+    "onoff": {
+      "title": {
+        "en": "Night mode",
+        "no": "Nattmodus"
+      },
+      "insightsTitleTrue": {
+        "en": "Night mode on",
+        "no": "Nattmodus på"
+      },
+      "insightsTitleFalse": {
+        "en": "Night mode off",
+        "no": "Nattmodus av"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}

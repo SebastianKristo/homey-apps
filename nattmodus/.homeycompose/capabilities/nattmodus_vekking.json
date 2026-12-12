@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Next wake-up",
+    "no": "Neste vekking"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/alarm.svg"
+}

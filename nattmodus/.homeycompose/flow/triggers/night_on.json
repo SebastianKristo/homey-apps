@@ -1,0 +1,24 @@
+{
+  "title": {
+    "en": "Night mode turned on",
+    "no": "Nattmodus slo seg på"
+  },
+  "hint": {
+    "en": "Source: manual, time, sleep, flow, app",
+    "no": "Kilde: manuelt, klokkeslett, søvn, flow, app"
+  },
+  "tokens": [
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": {
+        "en": "time",
+        "no": "klokkeslett"
+      }
+    }
+  ]
+}

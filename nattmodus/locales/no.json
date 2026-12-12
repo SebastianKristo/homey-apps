@@ -1,0 +1,40 @@
+{
+  "device": {
+    "nattmodus": "Nattmodus",
+    "system": "Homey-system"
+  },
+  "source": {
+    "manual": "manuelt",
+    "time": "klokkeslett",
+    "sleep": "alle sover",
+    "wake_time": "vekketid",
+    "woke_up": "noen våknet",
+    "away": "alle dro",
+    "flow": "flow",
+    "app": "appen"
+  },
+  "log": {
+    "on": "Nattmodus på (__source__)",
+    "off": "Nattmodus av (__source__)",
+    "devices": "__n__ enheter slått av",
+    "alarm": "Hjemmealarm satt til __mode__",
+    "alarm_error": "Kunne ikke endre Hjemmealarm",
+    "action_error": "Feil ved handlingene"
+  },
+  "status": {
+    "on": "På siden __time__",
+    "off": "Av",
+    "off_auto": "Av · på kl. __time__"
+  },
+  "wake": {
+    "tomorrow": "i morgen"
+  },
+  "alarm": {
+    "disarmed": "av",
+    "partially_armed": "hjemme",
+    "armed": "borte"
+  },
+  "error": {
+    "time": "Ugyldig klokkeslett"
+  }
+}

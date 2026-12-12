@@ -1,0 +1,467 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "no.kristo.nattmodus",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Night Mode",
+    "no": "Nattmodus"
+  },
+  "description": {
+    "en": "Night mode for the whole house: turns off lights at bedtime, on and off automatically, plus Homey system sensors",
+    "no": "Nattmodus for hele huset: slukker lyset når dere legger dere, går av og på automatisk, og gir sensorer for Homey-systemet"
+  },
+  "category": [
+    "tools"
+  ],
+  "permissions": [
+    "homey:manager:api",
+    "homey:app:no.kristo.alarm"
+  ],
+  "brandColor": "#2B3A67",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Sebastian Kristo Jemtland",
+    "email": "sebastian@kristo.no"
+  },
+  "tags": {
+    "en": [
+      "night",
+      "night mode",
+      "sleep",
+      "bedtime",
+      "lights",
+      "system"
+    ],
+    "no": [
+      "natt",
+      "nattmodus",
+      "søvn",
+      "leggetid",
+      "lys",
+      "system"
+    ]
+  },
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "setNight": {
+      "method": "POST",
+      "path": "/night"
+    },
+    "setConfig": {
+      "method": "POST",
+      "path": "/config"
+    },
+    "getZones": {
+      "method": "GET",
+      "path": "/zones"
+    },
+    "getSystem": {
+      "method": "GET",
+      "path": "/system"
+    }
+  },
+  "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",
+  "bugs": {
+    "url": "https://github.com/SebastianKristo/homey-apps/issues"
+  },
+  "support": "https://github.com/SebastianKristo/homey-apps/issues",
+  "flow": {
+    "triggers": [
+      {
+        "title": {
+          "en": "Night mode turned off",
+          "no": "Nattmodus slo seg av"
+        },
+        "tokens": [
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": {
+              "en": "wake time",
+              "no": "vekketid"
+            }
+          }
+        ],
+        "id": "night_off"
+      },
+      {
+        "title": {
+          "en": "Night mode turned on",
+          "no": "Nattmodus slo seg på"
+        },
+        "hint": {
+          "en": "Source: manual, time, sleep, flow, app",
+          "no": "Kilde: manuelt, klokkeslett, søvn, flow, app"
+        },
+        "tokens": [
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": {
+              "en": "time",
+              "no": "klokkeslett"
+            }
+          }
+        ],
+        "id": "night_on"
+      }
+    ],
+    "conditions": [
+      {
+        "title": {
+          "en": "Night mode is !{{on|off}}",
+          "no": "Nattmodus er !{{på|av}}"
+        },
+        "id": "is_night"
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Set night mode",
+          "no": "Sett nattmodus"
+        },
+        "titleFormatted": {
+          "en": "Turn night mode [[state]]",
+          "no": "Slå nattmodus [[state]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State",
+              "no": "Tilstand"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "on",
+                  "no": "på"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "off",
+                  "no": "av"
+                }
+              },
+              {
+                "id": "toggle",
+                "label": {
+                  "en": "on/off (toggle)",
+                  "no": "av/på (veksle)"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_night"
+      },
+      {
+        "title": {
+          "en": "Set wake-up time",
+          "no": "Sett vekketid"
+        },
+        "titleFormatted": {
+          "en": "Set wake-up time for [[days]] to [[time]]",
+          "no": "Sett vekketid for [[days]] til [[time]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "days",
+            "title": {
+              "en": "Days",
+              "no": "Dager"
+            },
+            "values": [
+              {
+                "id": "weekday",
+                "label": {
+                  "en": "weekdays",
+                  "no": "hverdager"
+                }
+              },
+              {
+                "id": "weekend",
+                "label": {
+                  "en": "weekends",
+                  "no": "helg"
+                }
+              },
+              {
+                "id": "both",
+                "label": {
+                  "en": "all days",
+                  "no": "alle dager"
+                }
+              }
+            ]
+          },
+          {
+            "type": "time",
+            "name": "time",
+            "title": {
+              "en": "Time",
+              "no": "Klokkeslett"
+            }
+          }
+        ],
+        "id": "set_wake"
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Night mode",
+        "no": "Nattmodus"
+      },
+      "class": "other",
+      "capabilities": [
+        "onoff",
+        "nattmodus_status",
+        "nattmodus_vekking"
+      ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "title": {
+            "en": "Night mode",
+            "no": "Nattmodus"
+          },
+          "insightsTitleTrue": {
+            "en": "Night mode on",
+            "no": "Nattmodus på"
+          },
+          "insightsTitleFalse": {
+            "en": "Night mode off",
+            "no": "Nattmodus av"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/nattmodus/assets/images/small.png",
+        "large": "/drivers/nattmodus/assets/images/large.png",
+        "xlarge": "/drivers/nattmodus/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "nattmodus"
+    },
+    {
+      "name": {
+        "en": "Homey system",
+        "no": "Homey-system"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "system_cpu",
+        "system_memory",
+        "system_storage",
+        "system_uptime",
+        "system_offline",
+        "system_devices",
+        "system_version"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/system/assets/images/small.png",
+        "large": "/drivers/system/assets/images/large.png",
+        "xlarge": "/drivers/system/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "system"
+    }
+  ],
+  "capabilities": {
+    "nattmodus_status": {
+      "type": "string",
+      "title": {
+        "en": "Status",
+        "no": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/moon.svg"
+    },
+    "nattmodus_vekking": {
+      "type": "string",
+      "title": {
+        "en": "Next wake-up",
+        "no": "Neste vekking"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/alarm.svg"
+    },
+    "system_cpu": {
+      "type": "number",
+      "title": {
+        "en": "CPU load",
+        "no": "CPU-last"
+      },
+      "units": {
+        "en": "%",
+        "no": "%"
+      },
+      "decimals": 0,
+      "min": 0,
+      "max": 100,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/cpu.svg"
+    },
+    "system_devices": {
+      "type": "number",
+      "title": {
+        "en": "Devices",
+        "no": "Enheter"
+      },
+      "decimals": 0,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/devices.svg"
+    },
+    "system_memory": {
+      "type": "number",
+      "title": {
+        "en": "Memory used",
+        "no": "Minne brukt"
+      },
+      "units": {
+        "en": "%",
+        "no": "%"
+      },
+      "decimals": 0,
+      "min": 0,
+      "max": 100,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/memory.svg"
+    },
+    "system_offline": {
+      "type": "number",
+      "title": {
+        "en": "Devices offline",
+        "no": "Enheter offline"
+      },
+      "decimals": 0,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/offline.svg"
+    },
+    "system_storage": {
+      "type": "number",
+      "title": {
+        "en": "Storage used",
+        "no": "Lagring brukt"
+      },
+      "units": {
+        "en": "%",
+        "no": "%"
+      },
+      "decimals": 0,
+      "min": 0,
+      "max": 100,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/storage.svg"
+    },
+    "system_uptime": {
+      "type": "number",
+      "title": {
+        "en": "Uptime",
+        "no": "Oppetid"
+      },
+      "units": {
+        "en": "h",
+        "no": "t"
+      },
+      "decimals": 0,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/clock.svg"
+    },
+    "system_version": {
+      "type": "string",
+      "title": {
+        "en": "Homey version",
+        "no": "Homey-versjon"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    }
+  }
+}

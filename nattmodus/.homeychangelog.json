@@ -1,0 +1,6 @@
+{
+  "1.0.0": {
+    "en": "First release: night mode with automatic on/off (time, everyone asleep, wake time, someone wakes up, everyone away), lights and music off at bedtime, Home Alarm integration and Homey system sensors.",
+    "no": "Første versjon: nattmodus med automatisk av/på (klokkeslett, alle sover, vekketid, noen våkner, alle borte), lys og musikk av ved leggetid, Hjemmealarm-integrasjon og sensorer for Homey-systemet."
+  }
+}
