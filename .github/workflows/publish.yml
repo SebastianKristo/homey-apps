@@ -1,0 +1,39 @@
+# Publiserer én app (mappe) til Homey App Store som ny build. Startes for hånd: Actions → Publiser Homey-app → Run workflow.
+# Krever hemmeligheten HOMEY_PAT (Settings → Secrets and variables → Actions) = Personal Access Token fra
+# https://tools.developer.homey.app/me. Builden havner som utkast i Developer Tools; «Release to Test» gjøres der.
+name: Publiser Homey-app
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Mappen til appen (f.eks. nattmodus, alarm)'
+        required: true
+        default: nattmodus
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Valider
+        run: npx homey app validate --level publish
+      - name: Publiser
+        env:
+          HOMEY_HEADLESS: '1'
+          HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
+        run: |
+          if [ -z "$HOMEY_PAT" ]; then echo "::error::Mangler hemmeligheten HOMEY_PAT (Personal Access Token fra https://tools.developer.homey.app/me)"; exit 1; fi
+          npx homey app publish
+          echo "Builden er lastet opp: https://tools.developer.homey.app/apps/app/$(jq -r .id app.json) – trykk «Release to Test» der." >> "$GITHUB_STEP_SUMMARY"
