@@ -115,6 +115,13 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Privatmodus|Privacy mode"></div>
+    <div class="hint" data-t="Kameraene slutter å ta opp (UniFi Protect, opptaksmodus «aldri»), og forrige modus settes tilbake når den slås av. Ingen valgt = alle kameraer som ikke står ute.|The cameras stop recording (UniFi Protect, recording mode «never»), and the previous mode is restored when it is turned off. None selected = all cameras that are not outdoors."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Privatmodus|Privacy mode"></div><div class="d" id="psub"></div></div><div class="tg" id="ptg" data-act="privat"></div></div>
+    <div class="chips" id="pcams"></div>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -134,7 +141,7 @@
   </div>
 </div>
 <script>
-  let H, S = null, Z = null, O = null, lang = 'no';
+  let H, S = null, Z = null, O = null, K = null, lang = 'no';
   const $ = (s) => document.querySelector(s);
   const t = (pair) => { const [no, en] = String(pair).split('|'); return lang === 'no' ? no : (en || no); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -163,6 +170,13 @@
     const y = S.system || {}, st = (v, k, u) => `<div class="stat"><div class="v">${v == null ? '–' : esc(v) + (u || '')}</div><div class="k">${t(k)}</div></div>`;
     $('#sys').innerHTML = st(y.cpu, 'CPU-last|CPU load', ' %') + st(y.memory, 'Minne brukt|Memory used', ' %') + st(y.storage, 'Lagring brukt|Storage used', ' %')
       + st(y.uptime, 'Oppetid|Uptime', ' ' + t('t|h')) + st(y.devices, 'Enheter|Devices') + st(y.offline, 'Offline|Offline') + st(y.version, 'Versjon|Version');
+    const P = S.privat || {};
+    $('#ptg').classList.toggle('on', !!P.on);
+    $('#psub').textContent = P.on ? t('På|On') + (P.siden ? ' · ' + t('siden|since') + ' ' + new Date(P.siden).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') : t('Av|Off');
+    if (K) {
+      const v = (c.privat && c.privat.kameraer) || [];
+      $('#pcams').innerHTML = K.kameraer.map((k) => `<div class="chip ${(v.length ? v.includes(k.id) : !k.ute) ? 'on' : ''}" data-cam="${esc(k.id)}">${esc(k.name)}</div>`).join('') || `<div class="hint">${t('Fant ingen UniFi Protect-kameraer|No UniFi Protect cameras found')}</div>`;
+    }
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
@@ -199,9 +213,20 @@
     document.addEventListener('click', async (ev) => {
       const del = ev.target.closest('[data-del]');
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
+      const cam = ev.target.closest('[data-cam]');
+      if (cam && S && K) {
+        const v = (S.config.privat && S.config.privat.kameraer) || [];
+        const now = new Set(v.length ? v : K.kameraer.filter((k) => !k.ute).map((k) => k.id));
+        now.has(cam.dataset.cam) ? now.delete(cam.dataset.cam) : now.add(cam.dataset.cam);
+        return save({ 'privat.kameraer': [...now] });
+      }
       const el = ev.target.closest('[data-act],[data-k].tg,[data-zone],[data-excl]');
       if (!el || !S) return;
       if (el.dataset.act === 'toggle') { S = { ...S, ...(await api('POST', '/night', { on: !S.on, source: 'app' })) }; return paint(); }
+      if (el.dataset.act === 'privat') {
+        try { const r = await api('POST', '/privat', { on: !(S.privat && S.privat.on), source: 'app' }); S.privat = { ...S.privat, ...r }; paint(); if (r.feil) H.alert(t('Noen kameraer svarte ikke|Some cameras did not respond')); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };
         try { O = await api('POST', '/opphold/plan', b); paintO(); } catch (e) { H.alert(String(e.message || e)); }
@@ -222,7 +247,7 @@
       const el = ev.target.closest('input[data-k],select[data-k]');
       if (el) save({ [el.dataset.k]: el.value });
     });
-    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);
     setInterval(loadO, 60000);
   }

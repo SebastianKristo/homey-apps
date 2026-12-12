@@ -7,6 +7,7 @@ const Night = require('./lib/Night');
 const System = require('./lib/System');
 const Opphold = require('./lib/Opphold');
 const Arr = require('./lib/Arr');
+const Privat = require('./lib/Privat');
 
 class NattmodusApp extends Homey.App {
 
@@ -18,12 +19,15 @@ class NattmodusApp extends Homey.App {
       natt: this.homey.flow.getTriggerCard('opphold_night'),
       plan: this.homey.flow.getTriggerCard('opphold_plan_start'),
       arr: this.homey.flow.getTriggerCard('arr_released'),
+      privatOn: this.homey.flow.getTriggerCard('privat_on'),
+      privatOff: this.homey.flow.getTriggerCard('privat_off'),
     };
     this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
     this.night = new Night(this);
     this.system = new System(this);
     this.opphold = new Opphold(this);
     this.arr = new Arr(this);
+    this.privat = new Privat(this);
     this.registerFlowCards();
 
     this.homey.settings.on('set', (key) => {
@@ -52,6 +56,11 @@ class NattmodusApp extends Homey.App {
       if (days !== 'weekday') c.auto_off.weekend = time;
       this.saveConfig(c);
     });
+    // Privatmodus (1.3.0)
+    this.homey.flow.getConditionCard('is_private').registerRunListener(async () => this.privat.state.on);
+    this.homey.flow.getActionCard('set_private').registerRunListener(async ({ state }) => {
+      await this.privat.set(state === 'toggle' ? !this.privat.state.on : state === 'on', 'flow');
+    });
     // Opphold (1.2.0)
     const dmy = (s) => { const m = String(s || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(s || '').slice(0, 10); };
     this.homey.flow.getConditionCard('opphold_anyone').registerRunListener(async () => Object.keys(this.opphold.data.her).length > 0);
@@ -71,6 +80,11 @@ class NattmodusApp extends Homey.App {
   async oppholdEvents({ netter, planer }) {
     for (const n of netter) await this.triggers.natt.trigger({ person: n.person, nights: this.opphold.streak(n.person, n.natt) }).catch(this.error);
     for (const p of planer) await this.triggers.plan.trigger({ person: p.person, nights: p.netter, end: p.slutt }).catch(this.error);
+    this.refresh();
+  }
+
+  async onPrivat(on, source) {
+    await (on ? this.triggers.privatOn : this.triggers.privatOff).trigger({ source: this.homey.__('source.' + source) || source }).catch(this.error);
     this.refresh();
   }
 
@@ -98,6 +112,7 @@ class NattmodusApp extends Homey.App {
     const drv = (id) => { try { return this.homey.drivers.getDriver(id).getDevices(); } catch (e) { return []; } };
     for (const d of drv('nattmodus')) d.update(this.night.status()).catch(this.error);
     for (const d of drv('system')) d.update(this.system.data).catch(this.error);
+    if (this.privat) for (const d of drv('privatmodus')) d.update(this.privat.state).catch(this.error);
     if (this.opphold && this.arr) for (const d of drv('opphold')) d.update(this.oppholdStatus()).catch(this.error);
   }
 
@@ -116,7 +131,7 @@ class NattmodusApp extends Homey.App {
 
   getStatus() {
     const n = this.night.status();
-    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data };
+    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status() };
   }
 
   async listZones() {

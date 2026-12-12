@@ -29,6 +29,10 @@ const DEFAULTS = {
     sted: '',
     rolle: '',
   },
+  // Privatmodus: kameraene som slutter å ta opp (enhets-ID-er; tom = alle UniFi-kameraer som ikke står ute)
+  privat: {
+    kameraer: [],
+  },
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
   arr: {
     sonarr_url: '',

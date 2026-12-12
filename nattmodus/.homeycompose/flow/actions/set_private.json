@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "Turn privacy mode on or off",
+    "no": "Slå privatmodus på eller av"
+  },
+  "titleFormatted": {
+    "en": "Turn privacy mode [[state]]",
+    "no": "Slå privatmodus [[state]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "state",
+      "title": {
+        "en": "State",
+        "no": "Tilstand"
+      },
+      "values": [
+        {
+          "id": "on",
+          "label": {
+            "en": "on",
+            "no": "på"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "off",
+            "no": "av"
+          }
+        },
+        {
+          "id": "toggle",
+          "label": {
+            "en": "on/off (toggle)",
+            "no": "av/på (veksle)"
+          }
+        }
+      ]
+    }
+  ]
+}

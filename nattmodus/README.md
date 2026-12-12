@@ -50,3 +50,10 @@ Flow:
 - *En ny episode eller film er ute* (tittel, episode, type, lastet ned) – én gang hver; sjekkes hvert 30. min.
 - *Noen er (ikke) her*, *[person] er (ikke) her*.
 - *Planlegg opphold for [person] fra [dato] til [dato]*.
+
+## Privatmodus (1.3.0)
+
+Innendørs UniFi Protect-kameraer slutter å ta opp (opptaksmodus «never»), og forrige modus settes tilbake når den slås av.
+Kameraene velges på innstillingssiden (ingen valgt = alle som ikke står ute). Enheten **Privatmodus** (av/på), flow
+(*Privatmodus slo seg på/av*, *Privatmodus er på/av*, *Slå privatmodus på/av/veksle*) og `POST /privat { on }`,
+`GET /kameraer`. `GET /status` har `privat: { on, siden }`. KI MSH-appen bruker den som Privatmodus i Innstillinger.
