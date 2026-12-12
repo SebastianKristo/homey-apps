@@ -1,12 +1,19 @@
 {
   "name": "no.kristo.alarm",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "main": "app.js",
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "homey-api": "^3.0.0",
     "homey-zwavedriver": "^2.1.0"
   },
-  "devDependencies": { "homey": "^4.4.0" }
+  "devDependencies": {
+    "homey": "^4.4.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
 }

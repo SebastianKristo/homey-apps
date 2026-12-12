@@ -7,6 +7,7 @@ const { SensorWatcher, triggerCaps } = require('./lib/SensorWatcher');
 const AlarmEngine = require('./lib/AlarmEngine');
 const Notifier = require('./lib/Notifier');
 const { Privacy, isUnifiCamera } = require('./lib/Privacy');
+const { SafetyMonitor, safetyCaps, TYPES: SAFETY_TYPES } = require('./lib/Safety');
 
 const LOG_SIZE = 60;
 
@@ -15,6 +16,9 @@ class AlarmApp extends Homey.App {
   async onInit() {
     this.logLines = this.homey.settings.get('log') || [];
     this.config = merge(this.homey.settings.get('config'));
+    this.disabled = this.homey.settings.get('disabled') || {}; // deviceId -> { home, away }
+    this.burglarSiren = false;
+    this.sirensOn = false;
 
     const trig = id => this.homey.flow.getTriggerCard(id);
     this.triggers = {
@@ -34,6 +38,8 @@ class AlarmApp extends Homey.App {
       sensorOffline: trig('sensor_offline'),
       sensorOnline: trig('sensor_online'),
       privacy: trig('privacy_changed'),
+      safetyStarted: trig('safety_started'),
+      safetyCleared: trig('safety_cleared'),
     };
 
     this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
@@ -42,6 +48,7 @@ class AlarmApp extends Homey.App {
     this.engine = new AlarmEngine(this);
     this.privacy = new Privacy(this);
     this.watcher = new SensorWatcher(this);
+    this.safety = new SafetyMonitor(this);
     this.registerFlowCards();
     this.registerWatcherEvents();
 
@@ -50,11 +57,15 @@ class AlarmApp extends Homey.App {
       this.config = merge(this.homey.settings.get('config'));
       this.watcher.sync().catch(this.error);
       this.privacy.sync(this.engine.state).catch(this.error);
+      this.applySirens().catch(this.error);
     });
 
     await this.startWatcher();
     await this.engine.restore();
     this.privacy.sync(this.engine.state).catch(this.error); // venter til UniFi-appen har startet
+    this.burglarSiren = this.engine.state.phase === 'alarm';
+    this.sirensOn = this.burglarSiren;
+    this.onSafetyChanged();
     this.log('Hjemmealarm startet');
   }
 
@@ -106,6 +117,17 @@ class AlarmApp extends Homey.App {
     action('trigger_alarm').registerRunListener(({ reason }) =>
       this.engine.triggerAlarm({ id: null, name: reason || 'Flow', zone: '' }, 'manual'));
     action('stop_alarm').registerRunListener(() => this.engine.stopAlarm());
+    action('safety_acknowledge').registerRunListener(({ type }) => { this.safety.acknowledge(type, 'Flow'); return true; });
+    const sensorArg = query => this.sensorAutocomplete(query);
+    action('sensor_disable').registerRunListener(({ sensor, mode }) => this.setSensorDisabled(sensor.id, mode, true))
+      .registerArgumentAutocompleteListener('sensor', sensorArg);
+    action('sensor_enable').registerRunListener(({ sensor, mode }) => this.setSensorDisabled(sensor.id, mode, false))
+      .registerArgumentAutocompleteListener('sensor', sensorArg);
+    const sameType = (args, state) => args.type === 'any' || args.type === state.type;
+    this.triggers.safetyStarted.registerRunListener(sameType);
+    this.triggers.safetyCleared.registerRunListener(sameType);
+    this.homey.flow.getConditionCard('safety_active').registerRunListener(({ type }) =>
+      (type === 'any' ? SAFETY_TYPES : [type]).some(t => this.safety.core.active(t)));
 
     action('keypad_chime').registerRunListener(({ device, chime, volume }) => device.playChime(chime, Number(volume)));
     action('keypad_siren').registerRunListener(({ device, kind }) => device.showAlarm(kind, true));
@@ -164,6 +186,8 @@ class AlarmApp extends Homey.App {
   }
 
   updateKeypads(state) {
+    // Brann som ikke er kvittert, blir stående på tastaturet til den er over
+    if (state.phase !== 'alarm' && this.safety && this.safety.core.sounding('fire')) return this.keypadsAlarm('smoke');
     for (const k of this.keypads()) k.showState(state).catch(this.error);
   }
 
@@ -204,7 +228,65 @@ class AlarmApp extends Homey.App {
     return results;
   }
 
-  async setSirens(on) {
+  // ---------- Brann/vann og sensorer deaktivert fra Flow ----------
+
+  onSafetyChanged() {
+    const s = this.safety.status();
+    for (const type of SAFETY_TYPES) {
+      for (const d of this.driverDevices(`${type}-alarm`)) d.update(s[type]).catch(this.error);
+    }
+  }
+
+  // Sirenene går når innbruddsalarmen går, eller ved brann/vann som ikke er kvittert
+  setSirens(on) {
+    this.burglarSiren = Boolean(on);
+    return this.applySirens();
+  }
+
+  isDisabled(id, key) {
+    return Boolean(this.disabled[id] && this.disabled[id][key]);
+  }
+
+  disabledIds(key) {
+    return Object.keys(this.disabled).filter(id => this.config.sensors[id] && this.config.sensors[id][key] && this.disabled[id][key]);
+  }
+
+  disabledList() {
+    return Object.keys(this.disabled).filter(id => this.config.sensors[id]).map(id => {
+      const w = this.watcher.watched.get(id);
+      return { id, name: w ? w.name : id, home: Boolean(this.disabled[id].home), away: Boolean(this.disabled[id].away) };
+    }).filter(d => d.home || d.away);
+  }
+
+  // mode: 'home' | 'away' | 'both'. Varer til sensoren aktiveres igjen, også etter omstart.
+  async setSensorDisabled(id, mode, off) {
+    if (!id || !this.config.sensors[id]) throw new Error(this.t('error.unknown_sensor'));
+    const keys = mode === 'both' ? ['home', 'away'] : [mode === 'away' ? 'away' : 'home'];
+    const cur = { home: false, away: false, ...(this.disabled[id] || {}) };
+    for (const k of keys) cur[k] = Boolean(off);
+    if (cur.home || cur.away) this.disabled[id] = cur; else delete this.disabled[id];
+    this.homey.settings.set('disabled', this.disabled);
+    const w = this.watcher.watched.get(id);
+    const modes = keys.map(k => this.t(`mode.${k === 'away' ? 'armed' : 'partially_armed'}`)).join(' + ');
+    this.addLog(this.t(off ? 'log.sensor_disabled' : 'log.sensor_enabled', { sensor: w ? w.name : id, mode: modes }));
+    if (!off) this.engine.onSensorEnabled(id);
+    this.onStateChanged();
+    return true;
+  }
+
+  sensorAutocomplete(query) {
+    const q = String(query || '').toLowerCase();
+    return Object.keys(this.config.sensors).map(id => {
+      const w = this.watcher.watched.get(id);
+      return { id, name: w ? w.name : id, description: w ? w.zone : '' };
+    }).filter(s => !q || `${s.name} ${s.description}`.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name, 'no'));
+  }
+
+  async applySirens() {
+    const on = this.burglarSiren || this.safety.sirenWanted();
+    if (on === this.sirensOn) return;
+    this.sirensOn = on;
     const ids = this.config.sirens || [];
     await Promise.allSettled(ids.map(deviceId =>
       this.api.devices.setCapabilityValue({ deviceId, capabilityId: 'onoff', value: on })
@@ -219,6 +301,7 @@ class AlarmApp extends Homey.App {
       sensors: this.watcher.snapshot(),
       log: this.logLines,
       privacy: this.privacy.status(),
+      safety: this.safety.status(),
       keypads: this.keypads().map(k => ({ name: k.getName(), available: k.getAvailable() })),
       now: Date.now(),
     };
@@ -245,6 +328,7 @@ class AlarmApp extends Homey.App {
           // Aqara/Xiaomi-sensorer er kjent for å falle ut av Zigbee-nettet
           flaky: /xiaomi|aqara|lumi/i.test(driver),
           unifi: isUnifiCamera(d),
+          safety: [...new Set(safetyCaps(d).map(c => c.type))],
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'no'));
@@ -253,6 +337,8 @@ class AlarmApp extends Homey.App {
       cameras: list.filter(d => d.camera),
       privacy: list.filter(d => d.unifi),
       switches: list.filter(d => d.onoff && ['siren', 'socket', 'light', 'other', 'homealarm'].includes(d.class)),
+      safety: list.filter(d => d.safety.length),
+      valves: list.filter(d => d.onoff && ['valve', 'socket', 'other'].includes(d.class)),
     };
   }
 

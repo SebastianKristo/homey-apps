@@ -1,6 +1,6 @@
 {
   "id": "no.kristo.alarm",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -11,8 +11,8 @@
     "no": "Hjemmealarm"
   },
   "description": {
-    "en": "Burglar alarm for Homey with Ring Keypad, smart dropout protection and notifications",
-    "no": "Innbruddsalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
+    "en": "Burglar, fire and water alarm for Homey with Ring Keypad, smart dropout protection and notifications",
+    "no": "Innbrudds-, brann- og vannalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
   },
   "category": [
     "security"
@@ -31,16 +31,66 @@
     "email": "sebastian@kristo.no"
   },
   "tags": {
-    "en": ["alarm", "security", "burglar", "ring", "keypad", "aqara", "unifi"],
-    "no": ["alarm", "sikkerhet", "innbrudd", "ring", "tastatur", "aqara", "unifi"]
+    "en": [
+      "alarm",
+      "security",
+      "burglar",
+      "ring",
+      "keypad",
+      "aqara",
+      "unifi",
+      "fire",
+      "smoke",
+      "water",
+      "leak"
+    ],
+    "no": [
+      "alarm",
+      "sikkerhet",
+      "innbrudd",
+      "ring",
+      "tastatur",
+      "aqara",
+      "unifi",
+      "brann",
+      "røyk",
+      "vann",
+      "lekkasje"
+    ]
   },
   "api": {
-    "getStatus": { "method": "GET", "path": "/status" },
-    "getDevices": { "method": "GET", "path": "/devices" },
-    "setMode": { "method": "POST", "path": "/mode" },
-    "stopAlarm": { "method": "POST", "path": "/stop" },
-    "testNotify": { "method": "POST", "path": "/test-notify" },
-    "testPrivacy": { "method": "POST", "path": "/privacy" }
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "getDevices": {
+      "method": "GET",
+      "path": "/devices"
+    },
+    "setMode": {
+      "method": "POST",
+      "path": "/mode"
+    },
+    "stopAlarm": {
+      "method": "POST",
+      "path": "/stop"
+    },
+    "testNotify": {
+      "method": "POST",
+      "path": "/test-notify"
+    },
+    "testPrivacy": {
+      "method": "POST",
+      "path": "/privacy"
+    },
+    "ackSafety": {
+      "method": "POST",
+      "path": "/safety/ack"
+    },
+    "sensorDisabled": {
+      "method": "POST",
+      "path": "/sensor-disabled"
+    }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",
   "bugs": {

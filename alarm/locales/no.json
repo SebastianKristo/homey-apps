@@ -31,7 +31,8 @@
     "open_sensors": "Kan ikke aktivere – sensorer er åpne",
     "no_privacy_cameras": "Ingen kameraer er valgt for personvern",
     "privacy_scope": "API-nøkkelen mangler tilgang til Flows",
-    "privacy_key": "API-nøkkelen er ugyldig"
+    "privacy_key": "API-nøkkelen er ugyldig",
+    "unknown_sensor": "Sensoren er ikke lagt til i alarmen"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -54,7 +55,11 @@
     "privacy_on": "Personvern på: {camera}",
     "privacy_off": "Personvern av: {camera}",
     "privacy_failed": "Kunne ikke endre personvern på {camera}: {error}",
-    "privacy_via_flow": "via Flow-kort"
+    "privacy_via_flow": "via Flow-kort",
+    "safety_ack": "{type}-varselet ble kvittert av {user}",
+    "safety_valve_failed": "⚠️ Klarte ikke å stenge ventilen {valve}: {error}",
+    "sensor_disabled": "{sensor} er deaktivert for {mode}",
+    "sensor_enabled": "{sensor} er aktivert igjen for {mode}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarmen ble ikke aktivert ({mode}): {sensors} er åpen.",
@@ -75,6 +80,22 @@
     "tamper": "⚠️ Sabotasje: {sensor} ({zone})",
     "battery": "🔋 Lavt batteri: {sensor} {level}",
     "test": "✅ Test fra Hjemmealarm",
-    "privacy_failed": "⚠️ Klarte ikke å slå av personvern på {camera}. Kameraet kan være svart mens alarmen er på."
+    "privacy_failed": "⚠️ Klarte ikke å slå av personvern på {camera}. Kameraet kan være svart mens alarmen er på.",
+    "safety_fire": "🔥 BRANNALARM: {sensor} ({zone})",
+    "safety_water": "💧 VANNLEKKASJE: {sensor} ({zone})",
+    "safety_valves": "Vannet er stengt: {valves}.",
+    "safety_also": "🚨 {type} – også: {sensor} ({zone})",
+    "safety_repeat": "🚨 {type}-alarmen pågår fortsatt etter {minutes} min: {sensors}. Kvitter for å stoppe varslene.",
+    "safety_cleared": "✅ {type}: sensorene melder ikke lenger. Varte i {minutes} min.",
+    "disabled_at_arming": "Deaktivert: {sensors}."
+  },
+  "safety": {
+    "fire": "Brann",
+    "water": "Vann",
+    "device_fire": "Brannalarm",
+    "device_water": "Vannalarm",
+    "ok": "Alt i orden",
+    "status_active": "ALARM: {sensors}",
+    "status_ack": "Kvittert – melder fortsatt: {sensors}"
   }
 }

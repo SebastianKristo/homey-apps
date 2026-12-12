@@ -31,7 +31,8 @@
     "open_sensors": "Cannot arm – sensors are open",
     "no_privacy_cameras": "No cameras are selected for privacy",
     "privacy_scope": "The API key lacks access to Flows",
-    "privacy_key": "The API key is invalid"
+    "privacy_key": "The API key is invalid",
+    "unknown_sensor": "The sensor has not been added to the alarm"
   },
   "status": {
     "alarm": "ALARM: {sensor}",
@@ -54,7 +55,11 @@
     "privacy_on": "Privacy on: {camera}",
     "privacy_off": "Privacy off: {camera}",
     "privacy_failed": "Could not change privacy on {camera}: {error}",
-    "privacy_via_flow": "via Flow card"
+    "privacy_via_flow": "via Flow card",
+    "safety_ack": "The {type} alert was acknowledged by {user}",
+    "safety_valve_failed": "⚠️ Could not close the valve {valve}: {error}",
+    "sensor_disabled": "{sensor} is disabled for {mode}",
+    "sensor_enabled": "{sensor} is enabled again for {mode}"
   },
   "notify": {
     "arm_blocked": "⚠️ Alarm not armed ({mode}): {sensors} is open.",
@@ -75,6 +80,22 @@
     "tamper": "⚠️ Tamper: {sensor} ({zone})",
     "battery": "🔋 Low battery: {sensor} {level}",
     "test": "✅ Test from Home Alarm",
-    "privacy_failed": "⚠️ Could not turn off privacy on {camera}. The camera may be black while the alarm is armed."
+    "privacy_failed": "⚠️ Could not turn off privacy on {camera}. The camera may be black while the alarm is armed.",
+    "safety_fire": "🔥 FIRE ALARM: {sensor} ({zone})",
+    "safety_water": "💧 WATER LEAK: {sensor} ({zone})",
+    "safety_valves": "The water has been shut off: {valves}.",
+    "safety_also": "🚨 {type} – also: {sensor} ({zone})",
+    "safety_repeat": "🚨 The {type} alarm is still active after {minutes} min: {sensors}. Acknowledge to stop the alerts.",
+    "safety_cleared": "✅ {type}: the sensors no longer report. Lasted {minutes} min.",
+    "disabled_at_arming": "Disabled: {sensors}."
+  },
+  "safety": {
+    "fire": "Fire",
+    "water": "Water",
+    "device_fire": "Fire alarm",
+    "device_water": "Water alarm",
+    "ok": "All clear",
+    "status_active": "ALARM: {sensors}",
+    "status_ack": "Acknowledged – still reporting: {sensors}"
   }
 }

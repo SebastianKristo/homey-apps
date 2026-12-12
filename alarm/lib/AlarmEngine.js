@@ -118,7 +118,7 @@ class AlarmEngine {
 
     const key = modeKey(mode);
     const sensors = this.config.sensors;
-    const open = this.app.watcher.activeSensors().filter(s => sensors[s.id] && sensors[s.id][key]);
+    const open = this.app.watcher.activeSensors().filter(s => this.inMode(s.id, key));
 
     if (open.length && this.config.openAtArming === 'block') {
       const names = open.map(s => s.name).join(', ');
@@ -160,17 +160,19 @@ class AlarmEngine {
     const { mode } = this.state;
     const key = modeKey(mode);
     // Sensorer som fortsatt er åpne når utgangsforsinkelsen er over, forbikobles til de lukkes
-    const open = this.app.watcher.activeSensors().filter(s => this.config.sensors[s.id] && this.config.sensors[s.id][key]);
+    const open = this.app.watcher.activeSensors().filter(s => this.inMode(s.id, key));
     this.state.bypassed = [...new Set([...this.state.bypassed, ...open.map(s => s.id)])];
     Object.assign(this.state, { phase: 'idle', phaseEndsAt: null });
     this.save();
     this.app.updateKeypads(this.state);
 
     const bypassedNames = this.namesOf(this.state.bypassed);
-    const offline = this.app.watcher.offlineSensors().filter(s => this.config.sensors[s.id] && this.config.sensors[s.id][key]);
+    const offline = this.app.watcher.offlineSensors().filter(s => this.inMode(s.id, key));
     let text = this.t('notify.armed', { mode: this.modeName(mode), user: this.who(ctx) });
     if (bypassedNames) text += ` ${this.t('notify.bypassed', { sensors: bypassedNames })}`;
     if (offline.length) text += ` ${this.t('notify.offline_at_arming', { sensors: offline.map(s => s.name).join(', ') })}`;
+    const disabled = this.namesOf(this.app.disabledIds(key));
+    if (disabled) text += ` ${this.t('notify.disabled_at_arming', { sensors: disabled })}`;
     this.app.addLog(text);
     await this.app.notify('arming', text);
     await this.app.triggers.armed.trigger({
@@ -207,6 +209,21 @@ class AlarmEngine {
     await this.app.triggers.disarmed.trigger({ user: ctx.user || '', source: ctx.source || '' }).catch(this.app.error);
     await this.app.triggers.modeChanged.trigger({ mode: this.modeName('disarmed'), mode_id: 'disarmed', user: ctx.user || '', source: ctx.source || '' }).catch(this.app.error);
     return { ok: true };
+  }
+
+  // Er sensoren med i denne modusen (valgt i oppsettet og ikke deaktivert fra en Flow)?
+  inMode(id, key) {
+    const sc = this.config.sensors[id];
+    return Boolean(key && sc && sc[key] && !this.app.isDisabled(id, key));
+  }
+
+  // En sensor som aktiveres igjen mens alarmen er på og den står åpen, venter til den er rolig
+  onSensorEnabled(id) {
+    const key = modeKey(this.state.mode);
+    if (!key || !this.inMode(id, key) || this.state.bypassed.includes(id)) return;
+    if (!this.app.watcher.activeSensors().some(s => s.id === id)) return;
+    this.state.bypassed.push(id);
+    this.save();
   }
 
   who(ctx) {
@@ -252,6 +269,8 @@ class AlarmEngine {
     this.wrongCodes = [];
 
     const c = { ...ctx, user: user ? user.name : (ctx.user || '') };
+    // Riktig kode + Av kvitterer også brann- og vannvarsel (stopper sirene og gjentatte varsler)
+    if (user && target === 'disarmed' && this.app.safety) this.app.safety.acknowledge('any', c.user);
     if (target === mode && phase !== 'alarm' && phase !== 'entry_delay' && phase !== 'exit_delay') {
       this.app.updateKeypads(this.state); // allerede i denne modusen – bare oppdater lysene
       return { ok: true, reason: 'unchanged' };
@@ -281,6 +300,7 @@ class AlarmEngine {
     const key = modeKey(mode);
     const sc = this.config.sensors[ev.id];
     if (!key || !sc || !sc[key]) return; // avslått, eller sensoren er ikke med i denne modusen
+    if (this.app.isDisabled(ev.id, key)) return; // deaktivert for denne modusen fra en Flow
     if (phase === 'exit_delay') return;
     if (this.state.bypassed.includes(ev.id)) return;
 
@@ -414,7 +434,7 @@ class AlarmEngine {
     const names = this.namesOf(this.state.alarmSensors);
     // Sensorer som fortsatt er åpne, forbikobles så de ikke utløser på nytt med en gang
     const key = modeKey(this.state.mode);
-    const open = this.app.watcher.activeSensors().filter(s => this.config.sensors[s.id] && this.config.sensors[s.id][key]);
+    const open = this.app.watcher.activeSensors().filter(s => this.inMode(s.id, key));
     Object.assign(this.state, {
       phase: 'idle', phaseEndsAt: null, phaseSensor: null, bypassed: [...new Set([...this.state.bypassed, ...open.map(s => s.id)])],
     });
@@ -447,6 +467,7 @@ class AlarmEngine {
       bypassedNames: this.namesOf(this.state.bypassed),
       pending: [...this.pending.values()].map(p => ({ id: p.ev.id, name: p.ev.name, at: p.at, reason: p.ev.suspicious || 'confirm' })),
       lockedUntil: this.lockedUntil > Date.now() ? this.lockedUntil : null,
+      disabled: this.app.disabledList(),
     };
   }
 

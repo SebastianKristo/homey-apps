@@ -160,6 +160,26 @@
   </div>
 
   <div class="card">
+    <div class="hd"><div class="ttl">Brann og vann</div></div>
+    <p class="hint">Røyk-, varme-, CO- og lekkasjesensorer overvåkes hele døgnet, uansett om alarmen er av, hjemme eller borte. Varselet gjentas til noen kvitterer: her, med riktig kode + Av på tastaturet, på enhetene Brannalarm/Vannalarm eller med Flow-kortet «Kvitter varselet».</p>
+    <div class="stop hidden" id="ackBtn">Kvitter brann-/vannvarsel</div>
+    <div class="row first"><div class="l"><div class="t">Brannalarm</div><div class="d">Røyk, varme og CO</div></div><div class="tg" id="fireOn"></div></div>
+    <div class="row"><div class="l"><div class="t">Sirener ved brann</div><div class="d">Slår på det som er valgt under «Slå på ved alarm»</div></div><div class="tg" id="fireSiren"></div></div>
+    <div class="lbl">Sensorer for brann (trykk for å ta en ut)</div>
+    <div class="chips" id="fireSensors"></div>
+    <div class="row"><div class="l"><div class="t">Vannalarm</div><div class="d">Lekkasjesensorer</div></div><div class="tg" id="waterOn"></div></div>
+    <div class="row"><div class="l"><div class="t">Sirener ved lekkasje</div></div><div class="tg" id="waterSiren"></div></div>
+    <div class="lbl">Sensorer for vann (trykk for å ta en ut)</div>
+    <div class="chips" id="waterSensors"></div>
+    <div class="lbl">Steng vannet ved lekkasje</div>
+    <p class="hint">Valgte ventiler/brytere slås <b>av</b> når en lekkasje oppdages. Appen slår dem aldri på igjen. Sjekk at «av» betyr stengt på din ventil før du stoler på den.</p>
+    <input class="field search" id="valveSearch" placeholder="Søk etter ventil eller bryter">
+    <div class="chips" id="valves" style="margin-top:8px"></div>
+    <div class="lbl">Gjenta varselet hvert … minutt (0 = ikke gjenta)</div>
+    <input class="field" id="safetyRepeat" inputmode="numeric" style="max-width:120px">
+  </div>
+
+  <div class="card">
     <div class="hd"><div class="ttl">Kamera og sirener</div></div>
     <p class="hint">Stillbilde fra kamera tas når alarmen går (Flow-kortet «Kamerabilde fra alarmen er klart»). Valgte sirener/lys slås på ved alarm.</p>
     <div class="lbl">Kamera</div>
@@ -217,9 +237,10 @@
     alarmDuration: 180, openAtArming: 'bypass', dropout: { graceSeconds: 120, offlineNotifyMinutes: 10 }, confirm: { windowSeconds: 90 },
     codes: [], requireCodeToArm: false, panic: true, cameras: [], sirens: [], privacy: { cameras: {}, apiKey: '' },
     notify: { push: true, timeline: true, arming: true, alarm: true, entry: true, warnings: true, offline: true, battery: true },
+    safety: { fire: { enabled: true, exclude: [], sirens: true }, water: { enabled: true, exclude: [], sirens: false, valves: [] }, repeatMinutes: 5 },
   };
 
-  let H, cfg, devices = { sensors: [], cameras: [], switches: [], privacy: [] }, status = null, saveTimer;
+  let H, cfg, devices = { sensors: [], cameras: [], switches: [], privacy: [], safety: [], valves: [] }, status = null, saveTimer;
 
   function merge(c) {
     c = c || {};
@@ -229,6 +250,11 @@
       dropout: { ...DEFAULT.dropout, ...(c.dropout || {}) }, confirm: { ...DEFAULT.confirm, ...(c.confirm || {}) },
       notify: { ...DEFAULT.notify, ...(c.notify || {}) }, codes: c.codes || [], cameras: c.cameras || [], sirens: c.sirens || [],
       privacy: { cameras: { ...((c.privacy && c.privacy.cameras) || {}) }, apiKey: (c.privacy && c.privacy.apiKey) || '' },
+      safety: (sf => ({
+        fire: { ...DEFAULT.safety.fire, ...(sf.fire || {}), exclude: [...((sf.fire && sf.fire.exclude) || [])] },
+        water: { ...DEFAULT.safety.water, ...(sf.water || {}), exclude: [...((sf.water && sf.water.exclude) || [])], valves: [...((sf.water && sf.water.valves) || [])] },
+        repeatMinutes: Number.isFinite(Number(sf.repeatMinutes)) ? Number(sf.repeatMinutes) : DEFAULT.safety.repeatMinutes,
+      }))(c.safety || {}),
     };
   }
 
@@ -270,6 +296,13 @@
     if (s.phase === 'exit_delay') { title = `Aktiverer ${MODE_NAMES[s.mode]} …`; sub = `${left} s igjen`; }
     if (s.phase === 'entry_delay') { title = 'Inngangsforsinkelse'; sub = `${s.phaseSensor ? s.phaseSensor.name : ''} – ${left} s igjen`; }
     if (s.phase === 'alarm') { title = 'ALARM'; sub = s.phaseSensor ? s.phaseSensor.name : ''; }
+    const sf = s.safety || {};
+    const sfNames = t => (sf[t] ? sf[t].sensors.map(x => x.name).join(', ') : '');
+    if (sf.fire && sf.fire.active) { title = 'BRANNALARM'; sub = sfNames('fire'); }
+    else if (sf.water && sf.water.active && s.phase !== 'alarm') { title = 'VANNLEKKASJE'; sub = sfNames('water'); }
+    const sfActive = ['fire', 'water'].filter(t => sf[t] && sf[t].active);
+    if (sfActive.length) sh.className = 'shield alarm';
+    $('ackBtn').classList.toggle('hidden', !sfActive.some(t => !sf[t].acknowledged));
     $('stateTxt').textContent = title;
     $('subTxt').textContent = sub;
     document.querySelectorAll('.mode').forEach(m => m.classList.toggle('on', m.dataset.mode === s.mode));
@@ -277,11 +310,18 @@
     const notes = [];
     if (s.pending && s.pending.length) notes.push(`Venter på bekreftelse: ${s.pending.map(p => esc(p.name)).join(', ')}`);
     if (s.bypassedNames) notes.push(`Forbikoblet: ${esc(s.bypassedNames)}`);
+    for (const t of sfActive) notes.push(`${t === 'fire' ? 'Brann' : 'Vann'}${sf[t].acknowledged ? ' (kvittert)' : ''}: ${esc(sfNames(t))}`);
+    for (const d of (s.disabled || [])) {
+      notes.push(`${esc(d.name)} er deaktivert for ${[d.home ? 'Hjemme' : '', d.away ? 'Borte' : ''].filter(Boolean).join(' og ')} (fra en Flow). <span class="link" data-enable="${d.id}">Aktiver igjen</span>`);
+    }
     const off = (s.sensors || []).filter(x => !x.available);
     if (off.length) notes.push(`Offline: ${off.map(x => esc(x.name)).join(', ')}`);
     if (!cfg.codes.length) notes.push('Ingen koder lagt inn – tastaturet kan ikke deaktivere alarmen.');
     $('banner').innerHTML = notes.join('<br>');
     $('banner').classList.toggle('hidden', !notes.length);
+    $('banner').querySelectorAll('[data-enable]').forEach(el => el.onclick = async () => {
+      try { await api('POST', '/sensor-disabled', { id: el.dataset.enable, mode: 'both', disabled: false }); refreshStatus(); } catch (e) { toast(`Feil: ${e.message || e}`); }
+    });
     renderLog();
     renderSensorStates();
   }
@@ -438,6 +478,36 @@
     chips($('sirens'), sw, cfg.sirens);
   }
 
+  // Brann og vann: alle sensorer med riktig kapabilitet er med, unntatt de som er tatt ut
+  function renderSafety() {
+    const sf = cfg.safety;
+    const sensorChips = (el, type) => {
+      const list = (devices.safety || []).filter(d => d.safety.includes(type));
+      const ex = sf[type].exclude;
+      el.innerHTML = list.map(d => `<div class="chip ${ex.includes(d.id) ? '' : 'on'}" data-id="${d.id}">${esc(d.name)}${d.zone ? `<span>${esc(d.zone)}</span>` : ''}</div>`).join('')
+        || `<div class="empty">Fant ingen sensorer for ${type === 'fire' ? 'røyk, varme eller CO' : 'vannlekkasje'} i Homey</div>`;
+      el.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+        const id = c.dataset.id;
+        if (ex.includes(id)) ex.splice(ex.indexOf(id), 1); else ex.push(id);
+        save(); renderSafety();
+      });
+    };
+    sensorChips($('fireSensors'), 'fire');
+    sensorChips($('waterSensors'), 'water');
+    toggle($('fireOn'), sf.fire.enabled, v => { sf.fire.enabled = v; save(); });
+    toggle($('fireSiren'), sf.fire.sirens, v => { sf.fire.sirens = v; save(); });
+    toggle($('waterOn'), sf.water.enabled, v => { sf.water.enabled = v; save(); });
+    toggle($('waterSiren'), sf.water.sirens, v => { sf.water.sirens = v; save(); });
+    const q = $('valveSearch').value.trim().toLowerCase();
+    const valves = (devices.valves || []).filter(d => sf.water.valves.includes(d.id) || (q ? `${d.name} ${d.zone}`.toLowerCase().includes(q) : d.class === 'valve'));
+    chips($('valves'), valves, sf.water.valves);
+    $('safetyRepeat').value = sf.repeatMinutes;
+    $('safetyRepeat').oninput = () => {
+      const n = Number($('safetyRepeat').value.replace(/\D/g, ''));
+      sf.repeatMinutes = Number.isFinite(n) ? Math.min(120, n) : 5; save();
+    };
+  }
+
   // Kamera: Hjemme/Borte = kameraet filmer i den modusen. Ingen valgt = styres ikke av alarmen.
   function renderPrivacy() {
     const pc = cfg.privacy.cameras;
@@ -477,7 +547,7 @@
   function renderAll() {
     $('privKey').value = cfg.privacy.apiKey || '';
     $('privKey').oninput = () => { cfg.privacy.apiKey = $('privKey').value.trim(); save(); };
-    renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices(); renderPrivacy();
+    renderSensors(); renderSensorPicker(); renderTiming(); renderDropout(); renderCodes(); renderNotify(); renderDevices(); renderSafety(); renderPrivacy();
     toggle($('reqArm'), cfg.requireCodeToArm, v => { cfg.requireCodeToArm = v; save(); });
     toggle($('blockOpen'), cfg.openAtArming === 'block', v => { cfg.openAtArming = v ? 'block' : 'bypass'; save(); });
     toggle($('panic'), cfg.panic, v => { cfg.panic = v; save(); });
@@ -498,6 +568,8 @@
     $('addSensor').onclick = () => { $('sensorPicker').classList.toggle('hidden'); renderSensorPicker(); };
     $('sensorSearch').oninput = renderSensorPicker;
     $('sirenSearch').oninput = renderDevices;
+    $('valveSearch').oninput = renderSafety;
+    $('ackBtn').onclick = async () => { try { await api('POST', '/safety/ack', { type: 'any' }); refreshStatus(); } catch (e) { toast(`Feil: ${e.message || e}`); } };
     $('addCode').onclick = () => { cfg.codes.push({ name: '', pin: '' }); renderCodes(); };
     $('testBtn').onclick = async () => {
       try {

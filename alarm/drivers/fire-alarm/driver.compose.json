@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Fire alarm",
+    "no": "Brannalarm"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "alarm_generic",
+    "alarm_status_text",
+    "button"
+  ],
+  "capabilitiesOptions": {
+    "alarm_generic": {
+      "title": {
+        "en": "Fire alarm",
+        "no": "Brannalarm"
+      },
+      "insightsTitleTrue": {
+        "en": "Fire detected",
+        "no": "Brann oppdaget"
+      },
+      "insightsTitleFalse": {
+        "en": "All clear",
+        "no": "Over"
+      }
+    },
+    "button": {
+      "title": {
+        "en": "Acknowledge",
+        "no": "Kvitter"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}
