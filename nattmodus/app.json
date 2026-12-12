@@ -1,19 +1,19 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "no.kristo.nattmodus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "Night Mode",
-    "no": "Nattmodus"
+    "en": "Homey Add-ons",
+    "no": "Homey-tillegg"
   },
   "description": {
-    "en": "Night mode for the whole house: turns off lights at bedtime, on and off automatically, plus Homey system sensors",
-    "no": "Nattmodus for hele huset: slukker lyset når dere legger dere, går av og på automatisk, og gir sensorer for Homey-systemet"
+    "en": "Night mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
+    "no": "Nattmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
   },
   "category": [
     "tools"
@@ -39,7 +39,12 @@
       "sleep",
       "bedtime",
       "lights",
-      "system"
+      "system",
+      "stays",
+      "cabin",
+      "sonarr",
+      "radarr",
+      "calendar"
     ],
     "no": [
       "natt",
@@ -47,7 +52,12 @@
       "søvn",
       "leggetid",
       "lys",
-      "system"
+      "system",
+      "opphold",
+      "hytte",
+      "sonarr",
+      "radarr",
+      "kalender"
     ]
   },
   "api": {
@@ -70,6 +80,30 @@
     "getSystem": {
       "method": "GET",
       "path": "/system"
+    },
+    "getOpphold": {
+      "method": "GET",
+      "path": "/opphold"
+    },
+    "addPlan": {
+      "method": "POST",
+      "path": "/opphold/plan"
+    },
+    "removePlan": {
+      "method": "DELETE",
+      "path": "/opphold/plan/:id"
+    },
+    "removeNight": {
+      "method": "POST",
+      "path": "/opphold/natt/slett"
+    },
+    "getKalender": {
+      "method": "GET",
+      "path": "/kalender"
+    },
+    "testArr": {
+      "method": "POST",
+      "path": "/arr/test"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",

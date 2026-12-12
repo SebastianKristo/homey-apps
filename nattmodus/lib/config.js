@@ -23,6 +23,19 @@ const DEFAULTS = {
   off_actions: {
     alarm: '', // '' | 'disarmed'
   },
+  // Opphold (hvem som sover her): stedets navn (tom = Homeyens navn) og rolle ('hjem' | 'hytte' | '')
+  opphold: {
+    enabled: true,
+    sted: '',
+    rolle: '',
+  },
+  // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
+  arr: {
+    sonarr_url: '',
+    sonarr_key: '',
+    radarr_url: '',
+    radarr_key: '',
+  },
 };
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);

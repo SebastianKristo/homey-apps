@@ -1,6 +1,6 @@
-# Nattmodus (no.kristo.nattmodus)
+# Homey-tillegg (no.kristo.nattmodus)
 
-Nattmodus for hele huset, og Homey-systemet som sensorer. Brukes av KI MSH-appen (Innstillinger-toppkortet «God natt»).
+Nattmodus for hele huset, opphold (hvem som sover hvor, natt for natt), Sonarr/Radarr-kalender og Homey-systemet som sensorer. Het «Nattmodus» før 1.1.0 (samme app-ID). Brukes av KI MSH-appen (Innstillinger-toppkortet «God natt»).
 
 ## Nattmodus
 - **Automatisk på:** ved et klokkeslett (standard 23:30) og/eller når alle som er hjemme står som «Sover» i Homey.
@@ -21,3 +21,20 @@ cd nattmodus
 npm install
 npx homey app install
 ```
+
+## Opphold (1.1.0)
+
+Hver 10. minutt mellom 22 og 05 logges Homey-brukerne som er hjemme på natten (natten til = datoen kvelden før).
+Sammenhengende netter blir opphold. Planlagte opphold legges inn på innstillingssiden. Installer appen på hver Homey
+(hjemme, hytta …), så viser KI MSH → Kalender → Hytta alle stedene samlet.
+
+- `GET /api/app/no.kristo.nattmodus/opphold` → samme form som KI Hyttebesøk-sensoren (`sted`, `rolle`, `opphold`,
+  `kommende`, `her_naa`, `netter_i_aar`, `besok_i_aar`, `personer`).
+- `POST /opphold/plan` `{ person, start, slutt }`, `DELETE /opphold/plan/:id`, `POST /opphold/natt/slett` `{ dato, person }`.
+
+## Sonarr og Radarr (1.1.0)
+
+Adresse og API-nøkkel på innstillingssiden. Homey henter kalenderen på hjemmenettet; nøklene forlater ikke Homey.
+
+- `GET /kalender?start=&end=` → `{ sonarr: [...], radarr: [...], feil }` i Upcoming Media-form (`title`, `number`,
+  `episode`, `airdate` / `release_date`, `poster`, `fanart`, `summary` …). Mellomlagres i 15 min.

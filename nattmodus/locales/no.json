@@ -35,6 +35,8 @@
     "armed": "borte"
   },
   "error": {
-    "time": "Ugyldig klokkeslett"
+    "time": "Ugyldig klokkeslett",
+    "plan": "Ugyldig opphold: person, start og slutt (ÅÅÅÅ-MM-DD) må være med",
+    "arr_missing": "Adresse og API-nøkkel mangler"
   }
 }
