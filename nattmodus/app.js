@@ -9,6 +9,7 @@ const Opphold = require('./lib/Opphold');
 const Arr = require('./lib/Arr');
 const Privat = require('./lib/Privat');
 const Scener = require('./lib/Scener');
+const soppel = require('./lib/soppel');
 
 class NattmodusApp extends Homey.App {
 
@@ -133,7 +134,7 @@ class NattmodusApp extends Homey.App {
 
   getStatus() {
     const n = this.night.status();
-    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status() };
+    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status(), soppel: soppel.oversikt(this.config.soppel) };
   }
 
   async listZones() {

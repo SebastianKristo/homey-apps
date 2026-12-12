@@ -61,3 +61,7 @@ Kameraene velges på innstillingssiden (ingen valgt = alle som ikke står ute). 
 ## Romscener
 
 Innstillinger → «Lag romscener» lager Homey-stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys (stemninger som finnes fra før beholdes). KI MSH viser dem som scenefliser i Rom-popupen.
+
+## Søppeltømming
+
+Innstillinger → «Søppeltømming»: avfallstype, en kjent hentedag og intervall (ukentlig, hver 2./3./4. uke). Neste henting regnes ut og sendes til KI MSH (`/status` → `soppel`), som viser den på Hjem.

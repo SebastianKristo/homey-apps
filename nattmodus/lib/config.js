@@ -33,6 +33,8 @@ const DEFAULTS = {
   privat: {
     kameraer: [],
   },
+  // Søppeltømming: [{ navn, dato: 'YYYY-MM-DD' (en kjent hentedag), hver: dager mellom }]
+  soppel: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
   arr: {
     sonarr_url: '',

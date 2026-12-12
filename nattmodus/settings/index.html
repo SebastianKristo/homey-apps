@@ -122,6 +122,14 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Søppeltømming|Bin collection"></div>
+    <div class="hint" data-t="Avfallstype, en hentedag du vet om og hvor ofte. Neste henting regnes ut, og KI MSH viser den på Hjem.|Waste type, a collection day you know of and how often. The next collection is worked out, and KI MSH shows it on Home."></div>
+    <div id="slist"></div>
+    <div class="grid" style="margin-top:6px"><input type="text" id="sn" placeholder="Restavfall"><select id="sh"><option value="7" data-t="Ukentlig|Weekly"></option><option value="14" data-t="Hver 2. uke|Every 2 weeks"></option><option value="21" data-t="Hver 3. uke|Every 3 weeks"></option><option value="28" data-t="Hver 4. uke|Every 4 weeks"></option></select><input type="date" id="sd"><span></span></div>
+    <div class="btn" data-act="soppel" data-t="Legg til avfallstype|Add waste type"></div>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
@@ -183,6 +191,8 @@
       const v = (c.privat && c.privat.kameraer) || [];
       $('#pcams').innerHTML = K.kameraer.map((k) => `<div class="chip ${(v.length ? v.includes(k.id) : !k.ute) ? 'on' : ''}" data-cam="${esc(k.id)}">${esc(k.name)}</div>`).join('') || `<div class="hint">${t('Fant ingen UniFi Protect-kameraer|No UniFi Protect cameras found')}</div>`;
     }
+    const SO = (S.soppel && S.soppel.typer) || [], SL = c.soppel || [];
+    $('#slist').innerHTML = SL.map((x, i) => { const n = SO.find((y) => y.navn === x.navn); return `<div class="usr"><span>${esc(x.navn)}</span><span class="s">${n ? (n.dager === 0 ? t('i dag|today') : n.dager === 1 ? t('i morgen|tomorrow') : dato(n.dato.slice(0, 10))) : '–'} · ${x.hver === 7 ? t('ukentlig|weekly') : t('hver|every') + ' ' + x.hver + ' ' + t('dager|days')} <span class="x" data-sdel="${i}">×</span></span></div>`; }).join('') || `<div class="hint">–</div>`;
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
@@ -219,6 +229,8 @@
     document.addEventListener('click', async (ev) => {
       const del = ev.target.closest('[data-del]');
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
+      const sdel = ev.target.closest('[data-sdel]');
+      if (sdel && S) { const L = (S.config.soppel || []).slice(); L.splice(Number(sdel.dataset.sdel), 1); await save({ soppel: L }); return load(); }
       const cam = ev.target.closest('[data-cam]');
       if (cam && S && K) {
         const v = (S.config.privat && S.config.privat.kameraer) || [];
@@ -237,6 +249,11 @@
         const out = $('#tscener'); out.className = ''; out.textContent = '…';
         try { const r = await api('POST', '/scener', {}); out.className = 'ok'; out.textContent = '✓ ' + t('Laget|Created') + ' ' + r.laget + (r.hoppet ? ' · ' + r.hoppet + ' ' + t('fantes fra før|already existed') : ''); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
         return;
+      }
+      if (el.dataset.act === 'soppel') {
+        const navn = $('#sn').value.trim(), d = $('#sd').value, hver = Number($('#sh').value) || 7;
+        if (!navn || !d) return H.alert(t('Skriv navn og velg en hentedag|Enter a name and pick a collection day'));
+        $('#sn').value = ''; await save({ soppel: [...(S.config.soppel || []), { navn, dato: d, hver }] }); return load();
       }
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };
