@@ -1,0 +1,20 @@
+{
+  "title": {
+    "en": "Privacy mode turned off",
+    "no": "Privatmodus slo seg av"
+  },
+  "tokens": [
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": {
+        "en": "flow",
+        "no": "flow"
+      }
+    }
+  ]
+}

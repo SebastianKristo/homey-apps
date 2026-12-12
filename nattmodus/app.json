@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "no.kristo.nattmodus",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -12,15 +12,16 @@
     "no": "Homey-tillegg"
   },
   "description": {
-    "en": "Night mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
-    "no": "Nattmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
+    "en": "Night mode and privacy mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
+    "no": "Nattmodus og privatmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
   },
   "category": [
     "tools"
   ],
   "permissions": [
     "homey:manager:api",
-    "homey:app:no.kristo.alarm"
+    "homey:app:no.kristo.alarm",
+    "homey:app:no.kristo.kienergi"
   ],
   "brandColor": "#2B3A67",
   "images": {
@@ -44,7 +45,8 @@
       "cabin",
       "sonarr",
       "radarr",
-      "calendar"
+      "calendar",
+      "privacy"
     ],
     "no": [
       "natt",
@@ -57,7 +59,8 @@
       "hytte",
       "sonarr",
       "radarr",
-      "kalender"
+      "kalender",
+      "privatmodus"
     ]
   },
   "api": {
@@ -104,6 +107,18 @@
     "testArr": {
       "method": "POST",
       "path": "/arr/test"
+    },
+    "setPrivat": {
+      "method": "POST",
+      "path": "/privat"
+    },
+    "getKameraer": {
+      "method": "GET",
+      "path": "/kameraer"
+    },
+    "lagScener": {
+      "method": "POST",
+      "path": "/scener"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",
@@ -301,6 +316,48 @@
           }
         ],
         "id": "opphold_plan_start"
+      },
+      {
+        "title": {
+          "en": "Privacy mode turned off",
+          "no": "Privatmodus slo seg av"
+        },
+        "tokens": [
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": {
+              "en": "flow",
+              "no": "flow"
+            }
+          }
+        ],
+        "id": "privat_off"
+      },
+      {
+        "title": {
+          "en": "Privacy mode turned on",
+          "no": "Privatmodus slo seg på"
+        },
+        "tokens": [
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "no": "Kilde"
+            },
+            "example": {
+              "en": "flow",
+              "no": "flow"
+            }
+          }
+        ],
+        "id": "privat_on"
       }
     ],
     "conditions": [
@@ -310,6 +367,13 @@
           "no": "Nattmodus er !{{på|av}}"
         },
         "id": "is_night"
+      },
+      {
+        "title": {
+          "en": "Privacy mode is !{{on|off}}",
+          "no": "Privatmodus er !{{på|av}}"
+        },
+        "id": "is_private"
       },
       {
         "title": {
@@ -429,6 +493,50 @@
           }
         ],
         "id": "set_night"
+      },
+      {
+        "title": {
+          "en": "Turn privacy mode on or off",
+          "no": "Slå privatmodus på eller av"
+        },
+        "titleFormatted": {
+          "en": "Turn privacy mode [[state]]",
+          "no": "Slå privatmodus [[state]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State",
+              "no": "Tilstand"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "on",
+                  "no": "på"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "off",
+                  "no": "av"
+                }
+              },
+              {
+                "id": "toggle",
+                "label": {
+                  "en": "on/off (toggle)",
+                  "no": "av/på (veksle)"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_private"
       },
       {
         "title": {
@@ -573,6 +681,39 @@
         }
       ],
       "id": "opphold"
+    },
+    {
+      "name": {
+        "en": "Privacy mode",
+        "no": "Privatmodus"
+      },
+      "class": "other",
+      "capabilities": [
+        "onoff"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/privatmodus/assets/images/small.png",
+        "large": "/drivers/privatmodus/assets/images/large.png",
+        "xlarge": "/drivers/privatmodus/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "privatmodus"
     },
     {
       "name": {

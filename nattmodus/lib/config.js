@@ -29,6 +29,21 @@ const DEFAULTS = {
     sted: '',
     rolle: '',
   },
+  // Privatmodus: kameraene som slutter å ta opp (enhets-ID-er; tom = alle UniFi-kameraer som ikke står ute)
+  privat: {
+    kameraer: [],
+  },
+  // Søppeltømming: [{ navn, dato: 'YYYY-MM-DD' (en kjent hentedag), hver: dager mellom }]
+  soppel: [],
+  // Lading: batteristørrelse (kWh), laderens effekt (kW), ladegrense uten Tesla (%), og sammenligningen med diesel
+  lading: {
+    kapasitet: 75,
+    effekt: 11,
+    grense: 80,
+    kwh_per_mil: 1.8,
+    liter_per_mil: 0.6,
+    dieselpris: 21,
+  },
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
   arr: {
     sonarr_url: '',

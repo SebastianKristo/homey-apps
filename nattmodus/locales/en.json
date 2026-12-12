@@ -2,7 +2,8 @@
   "device": {
     "nattmodus": "Night mode",
     "system": "Homey system",
-    "opphold": "Stays"
+    "opphold": "Stays",
+    "privatmodus": "Privacy mode"
   },
   "source": {
     "manual": "manual",

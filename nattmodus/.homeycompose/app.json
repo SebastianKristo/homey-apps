@@ -1,6 +1,6 @@
 {
   "id": "no.kristo.nattmodus",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -11,15 +11,16 @@
     "no": "Homey-tillegg"
   },
   "description": {
-    "en": "Night mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
-    "no": "Nattmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
+    "en": "Night mode and privacy mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
+    "no": "Nattmodus og privatmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
   },
   "category": [
     "tools"
   ],
   "permissions": [
     "homey:manager:api",
-    "homey:app:no.kristo.alarm"
+    "homey:app:no.kristo.alarm",
+    "homey:app:no.kristo.kienergi"
   ],
   "brandColor": "#2B3A67",
   "images": {
@@ -43,7 +44,8 @@
       "cabin",
       "sonarr",
       "radarr",
-      "calendar"
+      "calendar",
+      "privacy"
     ],
     "no": [
       "natt",
@@ -56,7 +58,8 @@
       "hytte",
       "sonarr",
       "radarr",
-      "kalender"
+      "kalender",
+      "privatmodus"
     ]
   },
   "api": {
@@ -103,6 +106,18 @@
     "testArr": {
       "method": "POST",
       "path": "/arr/test"
+    },
+    "setPrivat": {
+      "method": "POST",
+      "path": "/privat"
+    },
+    "getKameraer": {
+      "method": "GET",
+      "path": "/kameraer"
+    },
+    "lagScener": {
+      "method": "POST",
+      "path": "/scener"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",

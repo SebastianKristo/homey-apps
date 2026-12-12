@@ -38,6 +38,7 @@
     #app .tg::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s; }
     #app .tg.on { background:var(--pri); }
     #app .tg.on::after { transform:translateX(20px); }
+    #app input[type=number] { font-size:15px; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:84px; margin:0; text-align:right; }
     #app input[type=time], #app select { font-size:15px; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:auto; margin:0; }
     #app .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
     #app .chip { padding:6px 12px; border-radius:999px; background:var(--soft); font-size:13px; cursor:pointer; user-select:none; border:1.5px solid transparent; }
@@ -115,6 +116,38 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Privatmodus|Privacy mode"></div>
+    <div class="hint" data-t="Kameraene slutter å ta opp (UniFi Protect, opptaksmodus «aldri»), og forrige modus settes tilbake når den slås av. Ingen valgt = alle kameraer som ikke står ute.|The cameras stop recording (UniFi Protect, recording mode «never»), and the previous mode is restored when it is turned off. None selected = all cameras that are not outdoors."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Privatmodus|Privacy mode"></div><div class="d" id="psub"></div></div><div class="tg" id="ptg" data-act="privat"></div></div>
+    <div class="chips" id="pcams"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Søppeltømming|Bin collection"></div>
+    <div class="hint" data-t="Avfallstype, en hentedag du vet om og hvor ofte. Neste henting regnes ut, og KI MSH viser den på Hjem.|Waste type, a collection day you know of and how often. The next collection is worked out, and KI MSH shows it on Home."></div>
+    <div id="slist"></div>
+    <div class="grid" style="margin-top:6px"><input type="text" id="sn" placeholder="Restavfall"><select id="sh"><option value="7" data-t="Ukentlig|Weekly"></option><option value="14" data-t="Hver 2. uke|Every 2 weeks"></option><option value="21" data-t="Hver 3. uke|Every 3 weeks"></option><option value="28" data-t="Hver 4. uke|Every 4 weeks"></option></select><input type="date" id="sd"><span></span></div>
+    <div class="btn" data-act="soppel" data-t="Legg til avfallstype|Add waste type"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Lading|Charging"></div>
+    <div class="hint" data-t="Laderen (Zaptec, Easee …) eller Teslaen leses hvert minutt og ganges med strømprisen fra KI Energi. KI MSH viser prisen, estimatet for neste lading og sparingen i Tesla-popupen.|The charger (Zaptec, Easee …) or the Tesla is read every minute and multiplied by the electricity price from KI Energi. KI MSH shows the price, the estimate for the next charge and the savings in the Tesla popup."></div>
+    <div class="stats" id="lstat" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0"></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Batteri|Battery"></div><div class="d">kWh</div></div><input type="number" inputmode="decimal" data-k="lading.kapasitet" min="10" max="200" step="1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Laderens effekt|Charger power"></div><div class="d">kW</div></div><input type="number" inputmode="decimal" data-k="lading.effekt" min="1" max="22" step="0.1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Strømforbruk|Consumption"></div><div class="d" data-t="kWh per mil|kWh per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.kwh_per_mil" min="0.5" max="5" step="0.1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Diesel­forbruk|Diesel consumption"></div><div class="d" data-t="liter per mil|litres per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.liter_per_mil" min="0.2" max="2" step="0.05"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Dieselpris|Diesel price"></div><div class="d" data-t="kr per liter|NOK per litre"></div></div><input type="number" inputmode="decimal" data-k="lading.dieselpris" min="5" max="50" step="0.1"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Romscener|Room scenes"></div>
+    <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
+    <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -134,7 +167,7 @@
   </div>
 </div>
 <script>
-  let H, S = null, Z = null, O = null, lang = 'no';
+  let H, S = null, Z = null, O = null, K = null, lang = 'no';
   const $ = (s) => document.querySelector(s);
   const t = (pair) => { const [no, en] = String(pair).split('|'); return lang === 'no' ? no : (en || no); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -163,6 +196,19 @@
     const y = S.system || {}, st = (v, k, u) => `<div class="stat"><div class="v">${v == null ? '–' : esc(v) + (u || '')}</div><div class="k">${t(k)}</div></div>`;
     $('#sys').innerHTML = st(y.cpu, 'CPU-last|CPU load', ' %') + st(y.memory, 'Minne brukt|Memory used', ' %') + st(y.storage, 'Lagring brukt|Storage used', ' %')
       + st(y.uptime, 'Oppetid|Uptime', ' ' + t('t|h')) + st(y.devices, 'Enheter|Devices') + st(y.offline, 'Offline|Offline') + st(y.version, 'Versjon|Version');
+    const P = S.privat || {};
+    $('#ptg').classList.toggle('on', !!P.on);
+    $('#psub').textContent = P.on ? t('På|On') + (P.siden ? ' · ' + t('siden|since') + ' ' + new Date(P.siden).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') : t('Av|Off');
+    if (K) {
+      const v = (c.privat && c.privat.kameraer) || [];
+      $('#pcams').innerHTML = K.kameraer.map((k) => `<div class="chip ${(v.length ? v.includes(k.id) : !k.ute) ? 'on' : ''}" data-cam="${esc(k.id)}">${esc(k.name)}</div>`).join('') || `<div class="hint">${t('Fant ingen UniFi Protect-kameraer|No UniFi Protect cameras found')}</div>`;
+    }
+    const SO = (S.soppel && S.soppel.typer) || [], SL = c.soppel || [];
+    $('#slist').innerHTML = SL.map((x, i) => { const n = SO.find((y) => y.navn === x.navn); return `<div class="usr"><span>${esc(x.navn)}</span><span class="s">${n ? (n.dager === 0 ? t('i dag|today') : n.dager === 1 ? t('i morgen|tomorrow') : dato(n.dato.slice(0, 10))) : '–'} · ${x.hver === 7 ? t('ukentlig|weekly') : t('hver|every') + ' ' + x.hver + ' ' + t('dager|days')} <span class="x" data-sdel="${i}">×</span></span></div>`; }).join('') || `<div class="hint">–</div>`;
+    const LD = S.lading || {}, kr = (v) => (v == null ? '–' : Math.round(v).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB') + ' kr');
+    const lst = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${t(k)}</div></div>`;
+    $('#lstat').innerHTML = lst(LD.lader ? (LD.kw || 0).toFixed(1) + ' kW' : t('Lader ikke|Not charging'), (LD.ladere && LD.ladere.length ? LD.ladere.map((x) => x.navn).join(', ') : LD.bil || 'Lader|Charger'))
+      + lst(LD.forrige ? kr(LD.forrige.kr) : '–', 'Sist lading|Last charge') + lst(LD.maaned ? kr(LD.maaned.spart) : '–', 'Spart denne måneden|Saved this month');
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
@@ -199,9 +245,32 @@
     document.addEventListener('click', async (ev) => {
       const del = ev.target.closest('[data-del]');
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
+      const sdel = ev.target.closest('[data-sdel]');
+      if (sdel && S) { const L = (S.config.soppel || []).slice(); L.splice(Number(sdel.dataset.sdel), 1); await save({ soppel: L }); return load(); }
+      const cam = ev.target.closest('[data-cam]');
+      if (cam && S && K) {
+        const v = (S.config.privat && S.config.privat.kameraer) || [];
+        const now = new Set(v.length ? v : K.kameraer.filter((k) => !k.ute).map((k) => k.id));
+        now.has(cam.dataset.cam) ? now.delete(cam.dataset.cam) : now.add(cam.dataset.cam);
+        return save({ 'privat.kameraer': [...now] });
+      }
       const el = ev.target.closest('[data-act],[data-k].tg,[data-zone],[data-excl]');
       if (!el || !S) return;
       if (el.dataset.act === 'toggle') { S = { ...S, ...(await api('POST', '/night', { on: !S.on, source: 'app' })) }; return paint(); }
+      if (el.dataset.act === 'privat') {
+        try { const r = await api('POST', '/privat', { on: !(S.privat && S.privat.on), source: 'app' }); S.privat = { ...S.privat, ...r }; paint(); if (r.feil) H.alert(t('Noen kameraer svarte ikke|Some cameras did not respond')); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
+      if (el.dataset.act === 'scener') {
+        const out = $('#tscener'); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/scener', {}); out.className = 'ok'; out.textContent = '✓ ' + t('Laget|Created') + ' ' + r.laget + (r.hoppet ? ' · ' + r.hoppet + ' ' + t('fantes fra før|already existed') : ''); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return;
+      }
+      if (el.dataset.act === 'soppel') {
+        const navn = $('#sn').value.trim(), d = $('#sd').value, hver = Number($('#sh').value) || 7;
+        if (!navn || !d) return H.alert(t('Skriv navn og velg en hentedag|Enter a name and pick a collection day'));
+        $('#sn').value = ''; await save({ soppel: [...(S.config.soppel || []), { navn, dato: d, hver }] }); return load();
+      }
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };
         try { O = await api('POST', '/opphold/plan', b); paintO(); } catch (e) { H.alert(String(e.message || e)); }
@@ -220,9 +289,9 @@
     });
     document.addEventListener('change', (ev) => {
       const el = ev.target.closest('input[data-k],select[data-k]');
-      if (el) save({ [el.dataset.k]: el.value });
+      if (el) save({ [el.dataset.k]: el.type === 'number' ? Number(el.value) : el.value });
     });
-    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);
     setInterval(loadO, 60000);
   }

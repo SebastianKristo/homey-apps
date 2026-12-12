@@ -50,3 +50,22 @@ Flow:
 - *En ny episode eller film er ute* (tittel, episode, type, lastet ned) – én gang hver; sjekkes hvert 30. min.
 - *Noen er (ikke) her*, *[person] er (ikke) her*.
 - *Planlegg opphold for [person] fra [dato] til [dato]*.
+
+## Privatmodus (1.3.0)
+
+Innendørs UniFi Protect-kameraer slutter å ta opp (opptaksmodus «never»), og forrige modus settes tilbake når den slås av.
+Kameraene velges på innstillingssiden (ingen valgt = alle som ikke står ute). Enheten **Privatmodus** (av/på), flow
+(*Privatmodus slo seg på/av*, *Privatmodus er på/av*, *Slå privatmodus på/av/veksle*) og `POST /privat { on }`,
+`GET /kameraer`. `GET /status` har `privat: { on, siden }`. KI MSH-appen bruker den som Privatmodus i Innstillinger.
+
+## Romscener
+
+Innstillinger → «Lag romscener» lager Homey-stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys (stemninger som finnes fra før beholdes). KI MSH viser dem som scenefliser i Rom-popupen.
+
+## Søppeltømming
+
+Innstillinger → «Søppeltømming»: avfallstype, en kjent hentedag og intervall (ukentlig, hver 2./3./4. uke). Neste henting regnes ut og sendes til KI MSH (`/status` → `soppel`), som viser den på Hjem.
+
+## Lading
+
+Laderen (klassen `evcharger`: Zaptec, Easee …) eller, uten lader, Teslaen (`measure_charge_power`) leses hvert minutt. Energien (øktmåleren `meter_power.current_session`, ellers effekt × tid) ganges med totalprisen fra KI Energi (`/status` → `pris.total`) og summeres per økt, måned og år. Estimatet for neste lading = (ladegrense − batteri) × batteri-kWh / 0,9 fordelt på de billigste timene det neste døgnet (`/priser`). Sparing = samme kjørelengde på diesel (kWh per mil, liter per mil, dieselpris i innstillingene). `/status` → `lading`; KI MSH viser det i Tesla-popupen (Pris for ladingen, Sist lading, Sparing).
