@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "no.kristo.nattmodus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -115,6 +115,67 @@
     "triggers": [
       {
         "title": {
+          "en": "A new episode or film is out",
+          "no": "En ny episode eller film er ute"
+        },
+        "hint": {
+          "en": "From the Sonarr and Radarr calendar, once per episode or film",
+          "no": "Fra Sonarr- og Radarr-kalenderen, én gang per episode eller film"
+        },
+        "tokens": [
+          {
+            "name": "title",
+            "type": "string",
+            "title": {
+              "en": "Title",
+              "no": "Tittel"
+            },
+            "example": {
+              "en": "The Last of Us",
+              "no": "The Last of Us"
+            }
+          },
+          {
+            "name": "episode",
+            "type": "string",
+            "title": {
+              "en": "Episode",
+              "no": "Episode"
+            },
+            "example": {
+              "en": "S02E03 · Long, Long Time",
+              "no": "S02E03 · Long, Long Time"
+            }
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "example": {
+              "en": "series",
+              "no": "serie"
+            }
+          },
+          {
+            "name": "downloaded",
+            "type": "boolean",
+            "title": {
+              "en": "Downloaded",
+              "no": "Lastet ned"
+            },
+            "example": {
+              "en": "true",
+              "no": "true"
+            }
+          }
+        ],
+        "id": "arr_released"
+      },
+      {
+        "title": {
           "en": "Night mode turned off",
           "no": "Nattmodus slo seg av"
         },
@@ -158,6 +219,88 @@
           }
         ],
         "id": "night_on"
+      },
+      {
+        "title": {
+          "en": "Someone sleeps here tonight",
+          "no": "Noen sover her i natt"
+        },
+        "hint": {
+          "en": "Once per person and night, between 22:00 and 05:00, when the Homey user is home",
+          "no": "Én gang per person og natt, mellom 22 og 05, når Homey-brukeren er hjemme"
+        },
+        "tokens": [
+          {
+            "name": "person",
+            "type": "string",
+            "title": {
+              "en": "Person",
+              "no": "Person"
+            },
+            "example": {
+              "en": "Kari",
+              "no": "Kari"
+            }
+          },
+          {
+            "name": "nights",
+            "type": "number",
+            "title": {
+              "en": "Nights in a row",
+              "no": "Netter på rad"
+            },
+            "example": {
+              "en": "3",
+              "no": "3"
+            }
+          }
+        ],
+        "id": "opphold_night"
+      },
+      {
+        "title": {
+          "en": "A planned stay starts today",
+          "no": "Et planlagt opphold starter i dag"
+        },
+        "tokens": [
+          {
+            "name": "person",
+            "type": "string",
+            "title": {
+              "en": "Person",
+              "no": "Person"
+            },
+            "example": {
+              "en": "Kari",
+              "no": "Kari"
+            }
+          },
+          {
+            "name": "nights",
+            "type": "number",
+            "title": {
+              "en": "Nights",
+              "no": "Netter"
+            },
+            "example": {
+              "en": "3",
+              "no": "3"
+            }
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "title": {
+              "en": "Ends",
+              "no": "Slutter"
+            },
+            "example": {
+              "en": "2026-12-27",
+              "no": "2026-12-27"
+            }
+          }
+        ],
+        "id": "opphold_plan_start"
       }
     ],
     "conditions": [
@@ -167,9 +310,82 @@
           "no": "Nattmodus er !{{på|av}}"
         },
         "id": "is_night"
+      },
+      {
+        "title": {
+          "en": "Someone is !{{|not }}here",
+          "no": "Noen er !{{|ikke }}her"
+        },
+        "id": "opphold_anyone"
+      },
+      {
+        "title": {
+          "en": "Person is !{{|not }}here",
+          "no": "Personen er !{{|ikke }}her"
+        },
+        "titleFormatted": {
+          "en": "[[person]] is !{{|not }}here",
+          "no": "[[person]] er !{{|ikke }}her"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "person",
+            "title": {
+              "en": "Person",
+              "no": "Person"
+            }
+          }
+        ],
+        "id": "opphold_person"
       }
     ],
     "actions": [
+      {
+        "title": {
+          "en": "Plan a stay",
+          "no": "Planlegg et opphold"
+        },
+        "titleFormatted": {
+          "en": "Plan a stay for [[person]] from [[start]] to [[end]]",
+          "no": "Planlegg opphold for [[person]] fra [[start]] til [[end]]"
+        },
+        "hint": {
+          "en": "End = the morning they leave",
+          "no": "Slutt = morgenen de reiser"
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "person",
+            "title": {
+              "en": "Person",
+              "no": "Person"
+            },
+            "placeholder": {
+              "en": "Kari",
+              "no": "Kari"
+            }
+          },
+          {
+            "type": "date",
+            "name": "start",
+            "title": {
+              "en": "From",
+              "no": "Fra"
+            }
+          },
+          {
+            "type": "date",
+            "name": "end",
+            "title": {
+              "en": "To",
+              "no": "Til"
+            }
+          }
+        ],
+        "id": "opphold_plan"
+      },
       {
         "title": {
           "en": "Set night mode",
@@ -322,6 +538,44 @@
     },
     {
       "name": {
+        "en": "Stays",
+        "no": "Opphold"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "opphold_her",
+        "opphold_hvem",
+        "opphold_netter",
+        "opphold_besok",
+        "opphold_neste",
+        "arr_neste"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/opphold/assets/images/small.png",
+        "large": "/drivers/opphold/assets/images/large.png",
+        "xlarge": "/drivers/opphold/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "opphold"
+    },
+    {
+      "name": {
         "en": "Homey system",
         "no": "Homey-system"
       },
@@ -361,6 +615,17 @@
     }
   ],
   "capabilities": {
+    "arr_neste": {
+      "type": "string",
+      "title": {
+        "en": "Next episode or film",
+        "no": "Neste episode eller film"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/tv.svg"
+    },
     "nattmodus_status": {
       "type": "string",
       "title": {
@@ -382,6 +647,77 @@
       "setable": false,
       "uiComponent": "sensor",
       "icon": "/assets/alarm.svg"
+    },
+    "opphold_besok": {
+      "type": "number",
+      "title": {
+        "en": "Stays this year",
+        "no": "Opphold i år"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/bed.svg",
+      "decimals": 0,
+      "min": 0
+    },
+    "opphold_her": {
+      "type": "number",
+      "title": {
+        "en": "People here",
+        "no": "Her nå"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/home.svg",
+      "decimals": 0,
+      "min": 0,
+      "units": {
+        "en": "people",
+        "no": "personer"
+      },
+      "insights": true
+    },
+    "opphold_hvem": {
+      "type": "string",
+      "title": {
+        "en": "Who is here",
+        "no": "Hvem er her"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/home.svg"
+    },
+    "opphold_neste": {
+      "type": "string",
+      "title": {
+        "en": "Next planned stay",
+        "no": "Neste opphold"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/calendar.svg"
+    },
+    "opphold_netter": {
+      "type": "number",
+      "title": {
+        "en": "Nights this year",
+        "no": "Netter i år"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/bed.svg",
+      "decimals": 0,
+      "min": 0,
+      "units": {
+        "en": "nights",
+        "no": "netter"
+      },
+      "insights": true
     },
     "system_cpu": {
       "type": "number",

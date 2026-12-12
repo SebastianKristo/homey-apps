@@ -38,3 +38,15 @@ Adresse og API-nøkkel på innstillingssiden. Homey henter kalenderen på hjemme
 
 - `GET /kalender?start=&end=` → `{ sonarr: [...], radarr: [...], feil }` i Upcoming Media-form (`title`, `number`,
   `episode`, `airdate` / `release_date`, `poster`, `fanart`, `summary` …). Mellomlagres i 15 min.
+
+## Opphold-enheten og flow (1.2.0)
+
+Legg til enheten **Opphold**: her nå (antall), hvem er her, netter og opphold i år, neste planlagte opphold og neste
+episode/film fra Sonarr/Radarr.
+
+Flow:
+- *Noen sover her i natt* (person, netter på rad) – én gang per person og natt.
+- *Et planlagt opphold starter i dag* (person, netter, slutter).
+- *En ny episode eller film er ute* (tittel, episode, type, lastet ned) – én gang hver; sjekkes hvert 30. min.
+- *Noen er (ikke) her*, *[person] er (ikke) her*.
+- *Planlegg opphold for [person] fra [dato] til [dato]*.

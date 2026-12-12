@@ -1,0 +1,44 @@
+{
+  "title": {
+    "en": "Plan a stay",
+    "no": "Planlegg et opphold"
+  },
+  "titleFormatted": {
+    "en": "Plan a stay for [[person]] from [[start]] to [[end]]",
+    "no": "Planlegg opphold for [[person]] fra [[start]] til [[end]]"
+  },
+  "hint": {
+    "en": "End = the morning they leave",
+    "no": "Slutt = morgenen de reiser"
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "person",
+      "title": {
+        "en": "Person",
+        "no": "Person"
+      },
+      "placeholder": {
+        "en": "Kari",
+        "no": "Kari"
+      }
+    },
+    {
+      "type": "date",
+      "name": "start",
+      "title": {
+        "en": "From",
+        "no": "Fra"
+      }
+    },
+    {
+      "type": "date",
+      "name": "end",
+      "title": {
+        "en": "To",
+        "no": "Til"
+      }
+    }
+  ]
+}

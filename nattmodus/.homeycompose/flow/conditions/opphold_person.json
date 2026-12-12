@@ -1,0 +1,20 @@
+{
+  "title": {
+    "en": "Person is !{{|not }}here",
+    "no": "Personen er !{{|ikke }}her"
+  },
+  "titleFormatted": {
+    "en": "[[person]] is !{{|not }}here",
+    "no": "[[person]] er !{{|ikke }}her"
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "person",
+      "title": {
+        "en": "Person",
+        "no": "Person"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Next planned stay",
+    "no": "Neste opphold"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/calendar.svg"
+}

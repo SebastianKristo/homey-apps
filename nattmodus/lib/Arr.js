@@ -118,6 +118,30 @@ class Arr {
 
   clear() { this.cache = {}; }
 
+  // Flow (1.2.0): episoder/filmer som har kommet ut siden sist (én gang hver). Første kjøring merker alt som sett,
+  // så kortet ikke fyrer for hele kalenderen på en gang. Husket i innstillingen «arr_sett».
+  async released(now = new Date()) {
+    const c = this.cfg();
+    if (!(c.sonarr_url && c.sonarr_key) && !(c.radarr_url && c.radarr_key)) return [];
+    const start = new Date(now.getTime() - 3 * DAY), end = new Date(now.getTime() + 14 * DAY);
+    const v = { sonarr: null, radarr: null };
+    await Promise.all(['sonarr', 'radarr'].map(async (k) => { try { v[k] = await this[k](start, end); } catch (e) { /* neste gang */ } }));
+    const today = now.toISOString().slice(0, 10);
+    const all = [
+      ...(v.sonarr || []).map((x) => ({ key: `s|${x.title}|${x.number}`, at: x.airdate, ute: x.airdate && Date.parse(x.airdate) <= now.getTime(), title: x.title, episode: `${x.number}${x.episode ? ' · ' + x.episode : ''}`, type: 'series', downloaded: x.downloaded })),
+      ...(v.radarr || []).map((x) => ({ key: `r|${x.title}|${x.release_date}`, at: x.release_date, ute: x.release_date && x.release_date <= today, title: x.title, episode: x.release || '', type: 'film', downloaded: x.downloaded })),
+    ];
+    // neste (for Opphold-enheten): første som ikke er ute ennå
+    const nx = all.filter((x) => !x.ute && x.at).sort((a, b) => String(a.at).localeCompare(String(b.at)))[0];
+    this.next = nx ? `${nx.title}${nx.type === 'series' ? ' ' + nx.episode.split(' · ')[0] : ''} · ${Number(String(nx.at).slice(8, 10))}.${Number(String(nx.at).slice(5, 7))}.` : '–';
+    const S = this.app.homey.settings.get('arr_sett') || {};
+    const seen = new Set(Array.isArray(S.keys) ? S.keys : []);
+    const nye = all.filter((x) => x.ute && !seen.has(x.key));
+    nye.forEach((x) => seen.add(x.key));
+    if (nye.length || !S.init) this.app.homey.settings.set('arr_sett', { init: true, keys: [...seen].slice(-300) });
+    return S.init ? nye : [];
+  }
+
 }
 
 module.exports = Arr;

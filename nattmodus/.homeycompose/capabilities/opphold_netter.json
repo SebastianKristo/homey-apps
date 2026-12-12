@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Nights this year",
+    "no": "Netter i år"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/bed.svg",
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "nights",
+    "no": "netter"
+  },
+  "insights": true
+}

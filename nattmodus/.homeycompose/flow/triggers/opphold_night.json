@@ -1,0 +1,36 @@
+{
+  "title": {
+    "en": "Someone sleeps here tonight",
+    "no": "Noen sover her i natt"
+  },
+  "hint": {
+    "en": "Once per person and night, between 22:00 and 05:00, when the Homey user is home",
+    "no": "Én gang per person og natt, mellom 22 og 05, når Homey-brukeren er hjemme"
+  },
+  "tokens": [
+    {
+      "name": "person",
+      "type": "string",
+      "title": {
+        "en": "Person",
+        "no": "Person"
+      },
+      "example": {
+        "en": "Kari",
+        "no": "Kari"
+      }
+    },
+    {
+      "name": "nights",
+      "type": "number",
+      "title": {
+        "en": "Nights in a row",
+        "no": "Netter på rad"
+      },
+      "example": {
+        "en": "3",
+        "no": "3"
+      }
+    }
+  ]
+}

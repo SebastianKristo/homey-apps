@@ -1,0 +1,44 @@
+{
+  "title": {
+    "en": "A planned stay starts today",
+    "no": "Et planlagt opphold starter i dag"
+  },
+  "tokens": [
+    {
+      "name": "person",
+      "type": "string",
+      "title": {
+        "en": "Person",
+        "no": "Person"
+      },
+      "example": {
+        "en": "Kari",
+        "no": "Kari"
+      }
+    },
+    {
+      "name": "nights",
+      "type": "number",
+      "title": {
+        "en": "Nights",
+        "no": "Netter"
+      },
+      "example": {
+        "en": "3",
+        "no": "3"
+      }
+    },
+    {
+      "name": "end",
+      "type": "string",
+      "title": {
+        "en": "Ends",
+        "no": "Slutter"
+      },
+      "example": {
+        "en": "2026-12-27",
+        "no": "2026-12-27"
+      }
+    }
+  ]
+}
