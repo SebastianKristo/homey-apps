@@ -44,6 +44,8 @@ const DEFAULTS = {
     liter_per_mil: 0.6,
     dieselpris: 21,
   },
+  // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
+  kalendere: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
   arr: {
     sonarr_url: '',

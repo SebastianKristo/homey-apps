@@ -148,6 +148,14 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Kalendere|Calendars"></div>
+    <div class="hint" data-t="Lim inn en iCal-lenke (iCloud: Del kalender → Offentlig kalender, Google: Innstillinger → Hemmelig adresse i iCal-format, Outlook: Publiser kalender → ICS). KI MSH viser hendelsene under Kalender. Lenken blir på Homey.|Paste an iCal link (iCloud: Share calendar → Public calendar, Google: Settings → Secret address in iCal format, Outlook: Publish calendar → ICS). KI MSH shows the events under Calendar. The link stays on Homey."></div>
+    <div id="klist"></div>
+    <div class="grid" style="margin-top:6px;grid-template-columns:1fr 2fr auto"><input type="text" id="kn" placeholder="Familie"><input type="url" id="ku" placeholder="webcal://…"><input type="color" id="kf" value="#73b9f2" style="width:44px;padding:0"></div>
+    <div class="btn" data-act="kal" data-t="Legg til kalender|Add calendar"></div><span id="tkal"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -205,6 +213,7 @@
     }
     const SO = (S.soppel && S.soppel.typer) || [], SL = c.soppel || [];
     $('#slist').innerHTML = SL.map((x, i) => { const n = SO.find((y) => y.navn === x.navn); return `<div class="usr"><span>${esc(x.navn)}</span><span class="s">${n ? (n.dager === 0 ? t('i dag|today') : n.dager === 1 ? t('i morgen|tomorrow') : dato(n.dato.slice(0, 10))) : '–'} · ${x.hver === 7 ? t('ukentlig|weekly') : t('hver|every') + ' ' + x.hver + ' ' + t('dager|days')} <span class="x" data-sdel="${i}">×</span></span></div>`; }).join('') || `<div class="hint">–</div>`;
+    $('#klist').innerHTML = (c.kalendere || []).map((k) => `<div class="usr"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${esc(k.farge || '#73b9f2')}"></span>${esc(k.navn || '–')}</span><span class="s">${esc(k.vert || '')} <span class="x" data-ktest="${esc(k.id)}">↻</span> <span class="x" data-kdel="${esc(k.id)}">×</span></span></div>`).join('') || `<div class="hint">–</div>`;
     const LD = S.lading || {}, kr = (v) => (v == null ? '–' : Math.round(v).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB') + ' kr');
     const lst = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${t(k)}</div></div>`;
     $('#lstat').innerHTML = lst(LD.lader ? (LD.kw || 0).toFixed(1) + ' kW' : t('Lader ikke|Not charging'), (LD.ladere && LD.ladere.length ? LD.ladere.map((x) => x.navn).join(', ') : LD.bil || 'Lader|Charger'))
@@ -247,6 +256,14 @@
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
       const sdel = ev.target.closest('[data-sdel]');
       if (sdel && S) { const L = (S.config.soppel || []).slice(); L.splice(Number(sdel.dataset.sdel), 1); await save({ soppel: L }); return load(); }
+      const kdel = ev.target.closest('[data-kdel]');
+      if (kdel && S) { await save({ kalendere: (S.config.kalendere || []).filter((k) => k.id !== kdel.dataset.kdel) }); return load(); }
+      const ktest = ev.target.closest('[data-ktest]');
+      if (ktest) {
+        const out = $('#tkal'); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/ical/test', { id: ktest.dataset.ktest }); out.className = 'ok'; out.textContent = '✓ ' + r.hendelser + ' ' + t('hendelser|events'); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return;
+      }
       const cam = ev.target.closest('[data-cam]');
       if (cam && S && K) {
         const v = (S.config.privat && S.config.privat.kameraer) || [];
@@ -270,6 +287,18 @@
         const navn = $('#sn').value.trim(), d = $('#sd').value, hver = Number($('#sh').value) || 7;
         if (!navn || !d) return H.alert(t('Skriv navn og velg en hentedag|Enter a name and pick a collection day'));
         $('#sn').value = ''; await save({ soppel: [...(S.config.soppel || []), { navn, dato: d, hver }] }); return load();
+      }
+      if (el.dataset.act === 'kal') {
+        const url = $('#ku').value.trim(), out = $('#tkal');
+        if (!url) return H.alert(t('Lim inn en iCal-lenke|Paste an iCal link'));
+        out.className = ''; out.textContent = '…';
+        try {
+          const r = await api('POST', '/ical/test', { url });
+          const navn = $('#kn').value.trim() || r.navn || t('Kalender|Calendar');
+          await save({ kalendere: [...(S.config.kalendere || []), { id: 'k' + Date.now().toString(36), navn, url, farge: $('#kf').value }] });
+          $('#kn').value = ''; $('#ku').value = ''; out.className = 'ok'; out.textContent = '✓ ' + navn + ' · ' + r.hendelser + ' ' + t('hendelser|events');
+        } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return load();
       }
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };

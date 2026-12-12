@@ -32,6 +32,13 @@ Sammenhengende netter blir opphold. Planlagte opphold legges inn på innstilling
   `kommende`, `her_naa`, `netter_i_aar`, `besok_i_aar`, `personer`).
 - `POST /opphold/plan` `{ person, start, slutt }`, `DELETE /opphold/plan/:id`, `POST /opphold/natt/slett` `{ dato, person }`.
 
+## Kalendere (1.4.0)
+
+iCal-lenker (iCloud, Google, Outlook, skole, idrettslag …) legges inn i innstillingene. Homey henter dem hvert 15. min og
+`GET /kalender` gir hendelsene under `ical: [{ id, navn, farge, events }]` (gjentakelser, unntak og tidssoner er regnet ut).
+Lenkene er hemmelige og går aldri ut av Homey – innstillingene viser bare vertsnavnet. KI MSH viser dem som
+`calendar.<navn>` under Kalender.
+
 ## Sonarr og Radarr (1.1.0)
 
 Adresse og API-nøkkel på innstillingssiden. Homey henter kalenderen på hjemmenettet; nøklene forlater ikke Homey.

@@ -39,7 +39,9 @@
   "error": {
     "time": "Invalid time",
     "plan": "Invalid stay: person, start and end (YYYY-MM-DD) are required",
-    "arr_missing": "Address and API key are missing"
+    "arr_missing": "Address and API key are missing",
+    "ical_url": "The link must start with https:// or webcal://",
+    "ical_format": "This is not an iCal calendar"
   },
   "arr": {
     "series": "series",
