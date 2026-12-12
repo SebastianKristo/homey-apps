@@ -15,6 +15,9 @@ class NattmodusApp extends Homey.App {
     this.triggers = {
       on: this.homey.flow.getTriggerCard('night_on'),
       off: this.homey.flow.getTriggerCard('night_off'),
+      natt: this.homey.flow.getTriggerCard('opphold_night'),
+      plan: this.homey.flow.getTriggerCard('opphold_plan_start'),
+      arr: this.homey.flow.getTriggerCard('arr_released'),
     };
     this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
     this.night = new Night(this);
@@ -30,6 +33,9 @@ class NattmodusApp extends Homey.App {
     this.night.start();
     this.system.start();
     this.opphold.start();
+    // Sonarr/Radarr: ny episode/film → flow, og «neste» på Opphold-enheten (hvert 30. min)
+    this.homey.setTimeout(() => this.checkArr(), 60000);
+    this.homey.setInterval(() => this.checkArr(), 30 * 60000);
     this.log('Homey-tillegg startet');
   }
 
@@ -46,6 +52,38 @@ class NattmodusApp extends Homey.App {
       if (days !== 'weekday') c.auto_off.weekend = time;
       this.saveConfig(c);
     });
+    // Opphold (1.2.0)
+    const dmy = (s) => { const m = String(s || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(s || '').slice(0, 10); };
+    this.homey.flow.getConditionCard('opphold_anyone').registerRunListener(async () => Object.keys(this.opphold.data.her).length > 0);
+    const person = this.homey.flow.getConditionCard('opphold_person');
+    person.registerRunListener(async ({ person: p }) => this.opphold.isHere(p && p.name));
+    person.registerArgumentAutocompleteListener('person', async (q) => {
+      const names = this.opphold.oversikt().personer.map((x) => x.navn);
+      const s = String(q || '').toLowerCase();
+      return names.filter((n) => n.toLowerCase().includes(s)).map((n) => ({ name: n }));
+    });
+    this.homey.flow.getActionCard('opphold_plan').registerRunListener(async ({ person: p, start, end }) => {
+      this.opphold.addPlan({ person: p, start: dmy(start), slutt: dmy(end) });
+    });
+  }
+
+  // Fra Opphold.tick(): nye netter og planlagte opphold som starter i dag → flow
+  async oppholdEvents({ netter, planer }) {
+    for (const n of netter) await this.triggers.natt.trigger({ person: n.person, nights: this.opphold.streak(n.person, n.natt) }).catch(this.error);
+    for (const p of planer) await this.triggers.plan.trigger({ person: p.person, nights: p.netter, end: p.slutt }).catch(this.error);
+    this.refresh();
+  }
+
+  async checkArr() {
+    try {
+      const nye = await this.arr.released(new Date());
+      for (const x of nye) await this.triggers.arr.trigger({ title: x.title, episode: x.episode, type: this.homey.__('arr.' + x.type), downloaded: !!x.downloaded }).catch(this.error);
+      this.refresh();
+    } catch (e) { this.error(e); }
+  }
+
+  oppholdStatus() {
+    return { ...this.opphold.status(), arr: this.arr.next || '–' };
   }
 
   saveConfig(c) {
@@ -60,6 +98,7 @@ class NattmodusApp extends Homey.App {
     const drv = (id) => { try { return this.homey.drivers.getDriver(id).getDevices(); } catch (e) { return []; } };
     for (const d of drv('nattmodus')) d.update(this.night.status()).catch(this.error);
     for (const d of drv('system')) d.update(this.system.data).catch(this.error);
+    if (this.opphold && this.arr) for (const d of drv('opphold')) d.update(this.oppholdStatus()).catch(this.error);
   }
 
   // Nøklene til Sonarr/Radarr går aldri ut av Homey: bare om de er satt

@@ -29,13 +29,14 @@ class Opphold {
 
   load() {
     const d = this.homey.settings.get(KEY) || {};
-    return { netter: d.netter || {}, her: d.her || {}, plan: Array.isArray(d.plan) ? d.plan : [] };
+    return { netter: d.netter || {}, her: d.her || {}, plan: Array.isArray(d.plan) ? d.plan : [], varslet: Array.isArray(d.varslet) ? d.varslet : [] };
   }
 
   save() {
     const keys = Object.keys(this.data.netter).sort();
     for (const k of keys.slice(0, Math.max(0, keys.length - MAX_NETTER))) delete this.data.netter[k];
     this.homey.settings.set(KEY, this.data);
+    if (this.app.refresh) this.app.refresh();
   }
 
   // Dato og time i Homeys tidssone
@@ -63,7 +64,44 @@ class Opphold {
     const list = Object.values(await api.users.getUsers());
     this.users = list.filter((u) => u && u.enabled !== false && u.present !== undefined)
       .map((u) => ({ id: u.id, name: u.name, present: u.present === true }));
-    this.update(this.users, new Date());
+    const now = new Date();
+    this.update(this.users, now);
+    // Flow (1.2.0): nye netter og planlagte opphold som starter i dag
+    const ev = { netter: this.nye || [], planer: this.planStarts(this.local(now).date) };
+    this.nye = [];
+    if (this.app.oppholdEvents) await this.app.oppholdEvents(ev);
+  }
+
+  // Netter på rad for en person, bakover fra natten (inkludert)
+  streak(person, natt) {
+    let n = 0, d = natt;
+    while ((this.data.netter[d] || []).includes(person)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  // Planlagte opphold som starter i dag og ikke er varslet før (markeres som varslet)
+  planStarts(date) {
+    const L = this.data.plan.filter((p) => p.start === date && !this.data.varslet.includes(p.id));
+    if (!L.length) return [];
+    this.data.varslet = [...this.data.varslet, ...L.map((p) => p.id)].slice(-100);
+    this.save();
+    return L.map((p) => ({ person: p.person, netter: Math.max(1, diffDays(p.start, p.slutt)), slutt: p.slutt }));
+  }
+
+  isHere(person) { return !!this.data.her[person]; }
+
+  // Kort status for Opphold-enheten
+  status(now = new Date()) {
+    const o = this.oversikt(now);
+    const k = o.kommende.find((p) => p.start >= this.local(now).date) || o.kommende[0];
+    const dm = (s) => `${Number(s.slice(8, 10))}.${Number(s.slice(5, 7))}.`;
+    return {
+      her: o.her_naa.length,
+      hvem: o.her_naa.map((x) => x.navn).join(', ') || '–',
+      netter: o.netter_i_aar,
+      besok: o.besok_i_aar,
+      neste: k ? `${k.person} ${dm(k.start)}–${dm(k.slutt)}` : '–',
+    };
   }
 
   // Egen metode, så den kan testes uten Homey
@@ -79,7 +117,7 @@ class Opphold {
     if (hour >= 22 || hour < 5) {
       const natt = hour < 5 ? addDays(date, -1) : date;
       const har = new Set(this.data.netter[natt] || []);
-      for (const u of users) if (u.present && !har.has(u.name)) { har.add(u.name); endret = true; }
+      for (const u of users) if (u.present && !har.has(u.name)) { har.add(u.name); endret = true; (this.nye = this.nye || []).push({ person: u.name, natt }); }
       if (har.size) this.data.netter[natt] = [...har].sort();
     }
     if (endret) this.save();

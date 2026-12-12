@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Who is here",
+    "no": "Hvem er her"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/home.svg"
+}

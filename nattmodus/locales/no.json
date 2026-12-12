@@ -1,7 +1,8 @@
 {
   "device": {
     "nattmodus": "Nattmodus",
-    "system": "Homey-system"
+    "system": "Homey-system",
+    "opphold": "Opphold"
   },
   "source": {
     "manual": "manuelt",
@@ -38,5 +39,9 @@
     "time": "Ugyldig klokkeslett",
     "plan": "Ugyldig opphold: person, start og slutt (ÅÅÅÅ-MM-DD) må være med",
     "arr_missing": "Adresse og API-nøkkel mangler"
+  },
+  "arr": {
+    "series": "serie",
+    "film": "film"
   }
 }

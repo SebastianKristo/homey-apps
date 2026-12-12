@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "People here",
+    "no": "Her nå"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/home.svg",
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "people",
+    "no": "personer"
+  },
+  "insights": true
+}

@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Stays this year",
+    "no": "Opphold i år"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/bed.svg",
+  "decimals": 0,
+  "min": 0
+}

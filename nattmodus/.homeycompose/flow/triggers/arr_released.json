@@ -1,0 +1,60 @@
+{
+  "title": {
+    "en": "A new episode or film is out",
+    "no": "En ny episode eller film er ute"
+  },
+  "hint": {
+    "en": "From the Sonarr and Radarr calendar, once per episode or film",
+    "no": "Fra Sonarr- og Radarr-kalenderen, én gang per episode eller film"
+  },
+  "tokens": [
+    {
+      "name": "title",
+      "type": "string",
+      "title": {
+        "en": "Title",
+        "no": "Tittel"
+      },
+      "example": {
+        "en": "The Last of Us",
+        "no": "The Last of Us"
+      }
+    },
+    {
+      "name": "episode",
+      "type": "string",
+      "title": {
+        "en": "Episode",
+        "no": "Episode"
+      },
+      "example": {
+        "en": "S02E03 · Long, Long Time",
+        "no": "S02E03 · Long, Long Time"
+      }
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "example": {
+        "en": "series",
+        "no": "serie"
+      }
+    },
+    {
+      "name": "downloaded",
+      "type": "boolean",
+      "title": {
+        "en": "Downloaded",
+        "no": "Lastet ned"
+      },
+      "example": {
+        "en": "true",
+        "no": "true"
+      }
+    }
+  ]
+}

@@ -6,5 +6,9 @@
   "1.1.0": {
     "en": "Now called Homey Add-ons. New: stays (who sleeps here, night by night, from the users' presence, plus planned stays) and the Sonarr/Radarr calendar, both shown in the KI MSH app's calendar.",
     "no": "Heter nå Homey-tillegg. Nytt: opphold (hvem som sover her, natt for natt, fra brukernes tilstedeværelse, pluss planlagte opphold) og Sonarr/Radarr-kalenderen, begge vist i kalenderen i KI MSH-appen."
+  },
+  "1.2.0": {
+    "en": "New Stays device (who is here, nights and stays this year, next planned stay, next episode or film). Flow: someone sleeps here tonight, a planned stay starts today, a new episode or film is out, someone/a person is here, plan a stay.",
+    "no": "Ny Opphold-enhet (hvem er her, netter og opphold i år, neste planlagte opphold, neste episode eller film). Flow: noen sover her i natt, et planlagt opphold starter i dag, en ny episode eller film er ute, noen/en person er her, planlegg et opphold."
   }
 }
