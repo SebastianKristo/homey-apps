@@ -2,5 +2,9 @@
   "1.0.0": {
     "en": "First release: night mode with automatic on/off (time, everyone asleep, wake time, someone wakes up, everyone away), lights and music off at bedtime, Home Alarm integration and Homey system sensors.",
     "no": "Første versjon: nattmodus med automatisk av/på (klokkeslett, alle sover, vekketid, noen våkner, alle borte), lys og musikk av ved leggetid, Hjemmealarm-integrasjon og sensorer for Homey-systemet."
+  },
+  "1.1.0": {
+    "en": "Now called Homey Add-ons. New: stays (who sleeps here, night by night, from the users' presence, plus planned stays) and the Sonarr/Radarr calendar, both shown in the KI MSH app's calendar.",
+    "no": "Heter nå Homey-tillegg. Nytt: opphold (hvem som sover her, natt for natt, fra brukernes tilstedeværelse, pluss planlagte opphold) og Sonarr/Radarr-kalenderen, begge vist i kalenderen i KI MSH-appen."
   }
 }
