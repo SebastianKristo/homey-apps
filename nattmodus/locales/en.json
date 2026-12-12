@@ -35,6 +35,8 @@
     "armed": "away"
   },
   "error": {
-    "time": "Invalid time"
+    "time": "Invalid time",
+    "plan": "Invalid stay: person, start and end (YYYY-MM-DD) are required",
+    "arr_missing": "Address and API key are missing"
   }
 }

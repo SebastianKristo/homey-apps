@@ -1,35 +1,113 @@
 {
   "id": "no.kristo.nattmodus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
-  "platforms": ["local"],
-  "name": { "en": "Night Mode", "no": "Nattmodus" },
-  "description": {
-    "en": "Night mode for the whole house: turns off lights at bedtime, on and off automatically, plus Homey system sensors",
-    "no": "Nattmodus for hele huset: slukker lyset når dere legger dere, går av og på automatisk, og gir sensorer for Homey-systemet"
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Homey Add-ons",
+    "no": "Homey-tillegg"
   },
-  "category": ["tools"],
-  "permissions": ["homey:manager:api", "homey:app:no.kristo.alarm"],
+  "description": {
+    "en": "Night mode for the whole house, who stays where night by night, Sonarr and Radarr calendar, and Homey system sensors",
+    "no": "Nattmodus for hele huset, hvem som sover hvor natt for natt, Sonarr- og Radarr-kalender, og sensorer for Homey-systemet"
+  },
+  "category": [
+    "tools"
+  ],
+  "permissions": [
+    "homey:manager:api",
+    "homey:app:no.kristo.alarm"
+  ],
   "brandColor": "#2B3A67",
   "images": {
     "small": "/assets/images/small.png",
     "large": "/assets/images/large.png",
     "xlarge": "/assets/images/xlarge.png"
   },
-  "author": { "name": "Sebastian Kristo Jemtland", "email": "sebastian@kristo.no" },
+  "author": {
+    "name": "Sebastian Kristo Jemtland",
+    "email": "sebastian@kristo.no"
+  },
   "tags": {
-    "en": ["night", "night mode", "sleep", "bedtime", "lights", "system"],
-    "no": ["natt", "nattmodus", "søvn", "leggetid", "lys", "system"]
+    "en": [
+      "night",
+      "night mode",
+      "sleep",
+      "bedtime",
+      "lights",
+      "system",
+      "stays",
+      "cabin",
+      "sonarr",
+      "radarr",
+      "calendar"
+    ],
+    "no": [
+      "natt",
+      "nattmodus",
+      "søvn",
+      "leggetid",
+      "lys",
+      "system",
+      "opphold",
+      "hytte",
+      "sonarr",
+      "radarr",
+      "kalender"
+    ]
   },
   "api": {
-    "getStatus": { "method": "GET", "path": "/status" },
-    "setNight": { "method": "POST", "path": "/night" },
-    "setConfig": { "method": "POST", "path": "/config" },
-    "getZones": { "method": "GET", "path": "/zones" },
-    "getSystem": { "method": "GET", "path": "/system" }
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "setNight": {
+      "method": "POST",
+      "path": "/night"
+    },
+    "setConfig": {
+      "method": "POST",
+      "path": "/config"
+    },
+    "getZones": {
+      "method": "GET",
+      "path": "/zones"
+    },
+    "getSystem": {
+      "method": "GET",
+      "path": "/system"
+    },
+    "getOpphold": {
+      "method": "GET",
+      "path": "/opphold"
+    },
+    "addPlan": {
+      "method": "POST",
+      "path": "/opphold/plan"
+    },
+    "removePlan": {
+      "method": "DELETE",
+      "path": "/opphold/plan/:id"
+    },
+    "removeNight": {
+      "method": "POST",
+      "path": "/opphold/natt/slett"
+    },
+    "getKalender": {
+      "method": "GET",
+      "path": "/kalender"
+    },
+    "testArr": {
+      "method": "POST",
+      "path": "/arr/test"
+    }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",
-  "bugs": { "url": "https://github.com/SebastianKristo/homey-apps/issues" },
+  "bugs": {
+    "url": "https://github.com/SebastianKristo/homey-apps/issues"
+  },
   "support": "https://github.com/SebastianKristo/homey-apps/issues"
 }

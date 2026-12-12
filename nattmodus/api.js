@@ -8,8 +8,16 @@ module.exports = {
     return homey.app.night.set(on, b.source || 'app');
   },
   async setConfig({ homey, body }) {
-    return homey.app.saveConfig({ ...homey.app.config, ...((body && body.config) || {}) });
+    return homey.app.saveConfigPatch((body && body.config) || {});
   },
+  // Opphold i KI Hyttebesøk-form (KI MSH → Kalender → Hytta)
+  async getOpphold({ homey }) { return homey.app.opphold.oversikt(); },
+  async addPlan({ homey, body }) { return homey.app.opphold.addPlan(body || {}); },
+  async removePlan({ homey, params }) { return homey.app.opphold.removePlan(params.id); },
+  async removeNight({ homey, body }) { return homey.app.opphold.removeNight(String((body || {}).dato || ''), String((body || {}).person || '')); },
+  // Sonarr/Radarr-kalenderen (KI MSH → Kalender → Framover)
+  async getKalender({ homey, query }) { return homey.app.arr.kalender((query || {}).start, (query || {}).end); },
+  async testArr({ homey, body }) { return homey.app.arr.test((body || {}).kind === 'radarr' ? 'radarr' : 'sonarr'); },
   async getZones({ homey }) { return homey.app.listZones(); },
   async getSystem({ homey }) { return homey.app.system.data; },
 };

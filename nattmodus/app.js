@@ -5,6 +5,8 @@ const { HomeyAPI } = require('homey-api');
 const { merge, minOf } = require('./lib/config');
 const Night = require('./lib/Night');
 const System = require('./lib/System');
+const Opphold = require('./lib/Opphold');
+const Arr = require('./lib/Arr');
 
 class NattmodusApp extends Homey.App {
 
@@ -17,15 +19,18 @@ class NattmodusApp extends Homey.App {
     this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
     this.night = new Night(this);
     this.system = new System(this);
+    this.opphold = new Opphold(this);
+    this.arr = new Arr(this);
     this.registerFlowCards();
 
     this.homey.settings.on('set', (key) => {
-      if (key === 'config') { this.config = merge(this.homey.settings.get('config')); this.refresh(); }
+      if (key === 'config') { this.config = merge(this.homey.settings.get('config')); this.arr.clear(); this.refresh(); }
     });
 
     this.night.start();
     this.system.start();
-    this.log('Nattmodus startet');
+    this.opphold.start();
+    this.log('Homey-tillegg startet');
   }
 
   registerFlowCards() {
@@ -57,8 +62,22 @@ class NattmodusApp extends Homey.App {
     for (const d of drv('system')) d.update(this.system.data).catch(this.error);
   }
 
+  // Nøklene til Sonarr/Radarr går aldri ut av Homey: bare om de er satt
+  publicConfig(c = this.config) {
+    const a = c.arr || {};
+    return { ...c, arr: { sonarr_url: a.sonarr_url, radarr_url: a.radarr_url, sonarr_key: a.sonarr_key ? '••••' : '', radarr_key: a.radarr_key ? '••••' : '' } };
+  }
+
+  // '••••' fra innstillingssiden betyr «behold nøkkelen»
+  saveConfigPatch(patch) {
+    const c = merge({ ...this.config, ...(patch || {}) });
+    for (const k of ['sonarr_key', 'radarr_key']) if (c.arr[k] === '••••') c.arr[k] = this.config.arr[k];
+    return this.publicConfig(this.saveConfig(c));
+  }
+
   getStatus() {
-    return { ...this.night.status(), system: this.system.data };
+    const n = this.night.status();
+    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data };
   }
 
   async listZones() {

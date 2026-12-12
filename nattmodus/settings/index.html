@@ -51,6 +51,10 @@
     #app .stat .k { color:var(--mut); font-size:12px; }
     #app .usr { display:flex; justify-content:space-between; font-size:14px; padding:4px 0; }
     #app .usr .s { color:var(--mut); }
+    #app input[type=text], #app input[type=url], #app input[type=password], #app input[type=date] { font-size:15px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:100%; margin:6px 0 0; }
+    #app .btn { display:inline-block; padding:8px 14px; border-radius:12px; background:var(--priSoft); color:var(--pri); font-weight:600; font-size:14px; cursor:pointer; user-select:none; margin:8px 8px 0 0; }
+    #app .x { color:var(--mut); cursor:pointer; padding:0 4px; font-size:18px; }
+    #app .ok { color:#1f9d55; font-size:13px; } #app .bad { color:#d64545; font-size:13px; }
   </style>
 </head>
 <body>
@@ -96,6 +100,30 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Opphold|Stays"></div>
+    <div class="hint" data-t="Hvem som sover her, natt for natt, fra Homey-brukernes tilstedeværelse (22–05). Vises i KI MSH → Kalender → Hytta for alle Homeyene dine.|Who sleeps here, night by night, from the Homey users' presence (22–05). Shown in KI MSH → Calendar → Cabin for all your Homeys."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Logg opphold|Log stays"></div></div><div class="tg" data-k="opphold.enabled"></div></div>
+    <div class="row"><div class="l"><div class="t" data-t="Stedets navn|Place name"></div><div class="d" data-t="Tom = Homeyens navn|Empty = the Homey's name"></div><input type="text" data-k="opphold.sted" maxlength="40"></div></div>
+    <div class="row"><div class="l"><div class="t" data-t="Rolle|Role"></div></div>
+      <select data-k="opphold.rolle"><option value="" data-t="Annet|Other"></option><option value="hjem" data-t="Hjem|Home"></option><option value="hytte" data-t="Hytte|Cabin"></option></select></div>
+    <div class="grid" id="ostat" style="margin-top:8px"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Her nå|Here now"></div></div></div><div id="ohere"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Planlagt|Planned"></div></div></div><div id="oplan"></div>
+    <div class="grid" style="margin-top:6px"><select id="pp" style="width:100%"></select><span></span><input type="date" id="ps"><input type="date" id="pe"></div>
+    <div class="btn" data-act="plan" data-t="Legg til planlagt opphold|Add planned stay"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Siste opphold|Recent stays"></div></div></div><div id="olist"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
+    <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
+    <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
+    <div class="btn" data-act="test" data-kind="sonarr" data-t="Test Sonarr|Test Sonarr"></div><span id="tsonarr"></span>
+    <div class="row"><div class="l"><div class="t">Radarr</div><input type="url" data-k="arr.radarr_url" placeholder="http://192.168.1.20:7878"><input type="password" data-k="arr.radarr_key" placeholder="API-nøkkel / API key"></div></div>
+    <div class="btn" data-act="test" data-kind="radarr" data-t="Test Radarr|Test Radarr"></div><span id="tradarr"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Homey-systemet|Homey system"></div>
     <div class="grid" id="sys"></div>
   </div>
@@ -106,7 +134,7 @@
   </div>
 </div>
 <script>
-  let H, S = null, Z = null, lang = 'no';
+  let H, S = null, Z = null, O = null, lang = 'no';
   const $ = (s) => document.querySelector(s);
   const t = (pair) => { const [no, en] = String(pair).split('|'); return lang === 'no' ? no : (en || no); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -138,6 +166,18 @@
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
+  const dato = (d) => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: 'numeric', month: 'short' });
+  function paintO() {
+    if (!O) return;
+    const st = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${t(k)}</div></div>`;
+    $('#ostat').innerHTML = st(O.netter_i_aar, 'Netter i år|Nights this year') + st(O.besok_i_aar, 'Besøk i år|Visits this year');
+    $('#ohere').innerHTML = (O.her_naa || []).map((p) => `<div class="usr"><span>${esc(p.navn)}</span><span class="s">${t('siden|since')} ${dato(p.siden)}</span></div>`).join('') || `<div class="hint">${t('Ingen|Nobody')}</div>`;
+    $('#oplan').innerHTML = (O.kommende || []).map((p) => `<div class="usr"><span>${esc(p.person)}</span><span class="s">${dato(p.start)} – ${dato(p.slutt)} <span class="x" data-del="${esc(p.id)}">×</span></span></div>`).join('') || `<div class="hint">–</div>`;
+    $('#olist').innerHTML = (O.opphold || []).slice(0, 12).map((o) => `<div class="usr"><span>${esc(o.person)}</span><span class="s">${dato(o.start)} – ${dato(o.slutt)} · ${o.netter} ${t(o.netter === 1 ? 'natt|night' : 'netter|nights')}</span></div>`).join('') || `<div class="hint">${t('Ingen ennå – første natt logges i kveld|None yet – the first night is logged tonight')}</div>`;
+    const pp = $('#pp'); if (pp && !pp.options.length) pp.innerHTML = (O.personer || []).map((p) => `<option>${esc(p.navn)}</option>`).join('');
+  }
+  async function loadO() { try { O = await api('GET', '/opphold'); paintO(); } catch (e) { /* */ } }
+
   async function save(patch) {
     const c = JSON.parse(JSON.stringify(S.config));
     for (const [k, v] of Object.entries(patch)) { const p = k.split('.'); let o = c; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; }
@@ -157,9 +197,21 @@
     if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) $('#app').classList.add('dark');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.addEventListener('click', async (ev) => {
+      const del = ev.target.closest('[data-del]');
+      if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
       const el = ev.target.closest('[data-act],[data-k].tg,[data-zone],[data-excl]');
       if (!el || !S) return;
       if (el.dataset.act === 'toggle') { S = { ...S, ...(await api('POST', '/night', { on: !S.on, source: 'app' })) }; return paint(); }
+      if (el.dataset.act === 'plan') {
+        const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };
+        try { O = await api('POST', '/opphold/plan', b); paintO(); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
+      if (el.dataset.act === 'test') {
+        const k = el.dataset.kind, out = $('#t' + k); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/arr/test', { kind: k }); out.className = 'ok'; out.textContent = '✓ ' + (r.version || 'OK'); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return;
+      }
       if (el.classList.contains('tg')) return save({ [el.dataset.k]: !get(S.config, el.dataset.k) });
       const k = el.dataset.zone ? 'zones' : 'exclude', id = el.dataset.zone || el.dataset.excl;
       const list = new Set(S.config.on_actions[k] || []);
@@ -170,8 +222,9 @@
       const el = ev.target.closest('input[data-k],select[data-k]');
       if (el) save({ [el.dataset.k]: el.value });
     });
-    Promise.all([load(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);
+    setInterval(loadO, 60000);
   }
 </script>
 </body>
