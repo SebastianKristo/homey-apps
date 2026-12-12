@@ -18,5 +18,9 @@
   "1.0.5": {
     "en": "UniFi Protect cameras: privacy mode (black image) is turned off when the alarm is armed and back on when it is disarmed.",
     "no": "UniFi Protect-kamera: personvernmodus (svart bilde) slås av når alarmen aktiveres og på igjen når den deaktiveres."
+  },
+  "1.0.6": {
+    "en": "Camera privacy: Homey does not let apps run other apps' cards, so privacy now uses a Homey API key with Flow access, or the new card \"[camera] should show [black/normal image]\" in your own Flows.",
+    "no": "Personvern på kamera: Homey lar ikke apper kjøre andre apper sine kort, så personvern bruker nå en API-nøkkel med Flow-tilgang, eller det nye kortet «[kamera] skal vise [svart/vanlig bilde]» i egne Flows."
   }
 }
