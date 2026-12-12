@@ -38,6 +38,7 @@
     #app .tg::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s; }
     #app .tg.on { background:var(--pri); }
     #app .tg.on::after { transform:translateX(20px); }
+    #app input[type=number] { font-size:15px; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:84px; margin:0; text-align:right; }
     #app input[type=time], #app select { font-size:15px; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:auto; margin:0; }
     #app .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
     #app .chip { padding:6px 12px; border-radius:999px; background:var(--soft); font-size:13px; cursor:pointer; user-select:none; border:1.5px solid transparent; }
@@ -130,6 +131,17 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Lading|Charging"></div>
+    <div class="hint" data-t="Laderen (Zaptec, Easee …) eller Teslaen leses hvert minutt og ganges med strømprisen fra KI Energi. KI MSH viser prisen, estimatet for neste lading og sparingen i Tesla-popupen.|The charger (Zaptec, Easee …) or the Tesla is read every minute and multiplied by the electricity price from KI Energi. KI MSH shows the price, the estimate for the next charge and the savings in the Tesla popup."></div>
+    <div class="stats" id="lstat" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0"></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Batteri|Battery"></div><div class="d">kWh</div></div><input type="number" inputmode="decimal" data-k="lading.kapasitet" min="10" max="200" step="1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Laderens effekt|Charger power"></div><div class="d">kW</div></div><input type="number" inputmode="decimal" data-k="lading.effekt" min="1" max="22" step="0.1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Strømforbruk|Consumption"></div><div class="d" data-t="kWh per mil|kWh per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.kwh_per_mil" min="0.5" max="5" step="0.1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Diesel­forbruk|Diesel consumption"></div><div class="d" data-t="liter per mil|litres per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.liter_per_mil" min="0.2" max="2" step="0.05"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Dieselpris|Diesel price"></div><div class="d" data-t="kr per liter|NOK per litre"></div></div><input type="number" inputmode="decimal" data-k="lading.dieselpris" min="5" max="50" step="0.1"></div>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
@@ -193,6 +205,10 @@
     }
     const SO = (S.soppel && S.soppel.typer) || [], SL = c.soppel || [];
     $('#slist').innerHTML = SL.map((x, i) => { const n = SO.find((y) => y.navn === x.navn); return `<div class="usr"><span>${esc(x.navn)}</span><span class="s">${n ? (n.dager === 0 ? t('i dag|today') : n.dager === 1 ? t('i morgen|tomorrow') : dato(n.dato.slice(0, 10))) : '–'} · ${x.hver === 7 ? t('ukentlig|weekly') : t('hver|every') + ' ' + x.hver + ' ' + t('dager|days')} <span class="x" data-sdel="${i}">×</span></span></div>`; }).join('') || `<div class="hint">–</div>`;
+    const LD = S.lading || {}, kr = (v) => (v == null ? '–' : Math.round(v).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB') + ' kr');
+    const lst = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${t(k)}</div></div>`;
+    $('#lstat').innerHTML = lst(LD.lader ? (LD.kw || 0).toFixed(1) + ' kW' : t('Lader ikke|Not charging'), (LD.ladere && LD.ladere.length ? LD.ladere.map((x) => x.navn).join(', ') : LD.bil || 'Lader|Charger'))
+      + lst(LD.forrige ? kr(LD.forrige.kr) : '–', 'Sist lading|Last charge') + lst(LD.maaned ? kr(LD.maaned.spart) : '–', 'Spart denne måneden|Saved this month');
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
@@ -273,7 +289,7 @@
     });
     document.addEventListener('change', (ev) => {
       const el = ev.target.closest('input[data-k],select[data-k]');
-      if (el) save({ [el.dataset.k]: el.value });
+      if (el) save({ [el.dataset.k]: el.type === 'number' ? Number(el.value) : el.value });
     });
     Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);

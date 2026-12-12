@@ -20,7 +20,8 @@
   ],
   "permissions": [
     "homey:manager:api",
-    "homey:app:no.kristo.alarm"
+    "homey:app:no.kristo.alarm",
+    "homey:app:no.kristo.kienergi"
   ],
   "brandColor": "#2B3A67",
   "images": {

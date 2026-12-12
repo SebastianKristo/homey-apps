@@ -10,6 +10,7 @@ const Arr = require('./lib/Arr');
 const Privat = require('./lib/Privat');
 const Scener = require('./lib/Scener');
 const soppel = require('./lib/soppel');
+const Lading = require('./lib/Lading');
 
 class NattmodusApp extends Homey.App {
 
@@ -31,6 +32,7 @@ class NattmodusApp extends Homey.App {
     this.arr = new Arr(this);
     this.privat = new Privat(this);
     this.scener = new Scener(this);
+    this.lading = new Lading(this);
     this.registerFlowCards();
 
     this.homey.settings.on('set', (key) => {
@@ -40,6 +42,7 @@ class NattmodusApp extends Homey.App {
     this.night.start();
     this.system.start();
     this.opphold.start();
+    this.lading.start();
     // Sonarr/Radarr: ny episode/film → flow, og «neste» på Opphold-enheten (hvert 30. min)
     this.homey.setTimeout(() => this.checkArr(), 60000);
     this.homey.setInterval(() => this.checkArr(), 30 * 60000);
@@ -134,7 +137,7 @@ class NattmodusApp extends Homey.App {
 
   getStatus() {
     const n = this.night.status();
-    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status(), soppel: soppel.oversikt(this.config.soppel) };
+    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status(), soppel: soppel.oversikt(this.config.soppel), lading: this.lading.status() };
   }
 
   async listZones() {

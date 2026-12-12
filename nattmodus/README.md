@@ -65,3 +65,7 @@ Innstillinger → «Lag romscener» lager Homey-stemningene «Maks lys», «Komf
 ## Søppeltømming
 
 Innstillinger → «Søppeltømming»: avfallstype, en kjent hentedag og intervall (ukentlig, hver 2./3./4. uke). Neste henting regnes ut og sendes til KI MSH (`/status` → `soppel`), som viser den på Hjem.
+
+## Lading
+
+Laderen (klassen `evcharger`: Zaptec, Easee …) eller, uten lader, Teslaen (`measure_charge_power`) leses hvert minutt. Energien (øktmåleren `meter_power.current_session`, ellers effekt × tid) ganges med totalprisen fra KI Energi (`/status` → `pris.total`) og summeres per økt, måned og år. Estimatet for neste lading = (ladegrense − batteri) × batteri-kWh / 0,9 fordelt på de billigste timene det neste døgnet (`/priser`). Sparing = samme kjørelengde på diesel (kWh per mil, liter per mil, dieselpris i innstillingene). `/status` → `lading`; KI MSH viser det i Tesla-popupen (Pris for ladingen, Sist lading, Sparing).
