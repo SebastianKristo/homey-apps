@@ -3,8 +3,8 @@
 // Standardoppsett. Lagres i appens innstillinger under «config»; merge() fyller inn manglende felter.
 const DEFAULTS = {
   auto_on: {
-    time: '23:30', // på ved klokkeslett ('' = av)
-    sleep: true, // på når alle som er hjemme sover (Homey-brukernes Våken/Sover)
+    time: '', // på ved klokkeslett ('' = av) – av til brukeren velger selv
+    sleep: false, // på når alle som er hjemme sover (Homey-brukernes Våken/Sover)
   },
   auto_off: {
     weekday: '06:30', // av ved vekketid man–fre ('' = av)
@@ -14,10 +14,10 @@ const DEFAULTS = {
     away: true, // av når alle har dratt
   },
   on_actions: {
-    lights: true, // slukk lys
+    lights: false, // slukk lys (bare når brukeren har slått det på)
     zones: [], // tom = hele huset
     exclude: [], // enhets-ID-er som får stå på (nattlys o.l.)
-    media: true, // pause musikk/TV som spiller
+    media: false, // pause musikk/TV som spiller
     alarm: '', // '' | 'partially_armed' | 'armed' (Hjemmealarm-appen)
   },
   off_actions: {
@@ -53,10 +53,27 @@ const DEFAULTS = {
   },
 };
 
+// Versjon 2 (1.3.1): nattmodus gjør ingenting før brukeren har valgt det. Eldre oppsett der
+// nattmodus-valgene står urørt på de gamle standardene (23:30 / alle sover / slukk alt lys / pause alt)
+// skrus av, siden de ble lagret med resten av innstillingene uten at brukeren valgte dem.
+function migrate(raw) {
+  if (!isObj(raw) || raw.v >= 2) return raw;
+  const cfg = { ...raw, v: 2 };
+  const on = raw.auto_on, act = raw.on_actions;
+  if (!isObj(on) || ((on.time === undefined || on.time === '23:30') && (on.sleep === undefined || on.sleep === true))) {
+    cfg.auto_on = { ...(isObj(on) ? on : {}), time: '', sleep: false };
+  }
+  const empty = (a) => !Array.isArray(a) || !a.length;
+  if (!isObj(act) || ((act.lights === undefined || act.lights === true) && (act.media === undefined || act.media === true) && empty(act.zones) && empty(act.exclude))) {
+    cfg.on_actions = { ...(isObj(act) ? act : {}), lights: false, media: false };
+  }
+  return cfg;
+}
+
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 
 function merge(cfg, base = DEFAULTS) {
-  const out = {};
+  const out = base === DEFAULTS ? { v: 2 } : {};
   for (const [k, v] of Object.entries(base)) {
     const c = cfg && cfg[k];
     if (isObj(v)) out[k] = merge(isObj(c) ? c : {}, v);
@@ -76,4 +93,4 @@ function minOf(t) {
 
 const hhmm = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
-module.exports = { DEFAULTS, merge, minOf, hhmm };
+module.exports = { DEFAULTS, merge, migrate, minOf, hhmm };

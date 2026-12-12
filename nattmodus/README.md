@@ -3,7 +3,7 @@
 Nattmodus for hele huset, opphold (hvem som sover hvor, natt for natt), Sonarr/Radarr-kalender og Homey-systemet som sensorer. Het «Nattmodus» før 1.1.0 (samme app-ID). Brukes av KI MSH-appen (Innstillinger-toppkortet «God natt»).
 
 ## Nattmodus
-- **Automatisk på:** ved et klokkeslett (standard 23:30) og/eller når alle som er hjemme står som «Sover» i Homey.
+- **Automatisk på:** ved et klokkeslett og/eller når alle som er hjemme står som «Sover» i Homey. Alt er av til du slår det på.
 - **Automatisk av:** ved vekketid (hverdag/helg hver for seg), når noen som er hjemme våkner (etter et tidligst-klokkeslett), eller når alle har dratt.
 - **Ved leggetid:** slukker lyset (hele huset eller valgte soner, unntatt valgte lys), pauser musikk/TV og kan sette Hjemmealarm til «Hjemme» eller «Borte».
 - **Om morgenen:** kan slå Hjemmealarm av.
