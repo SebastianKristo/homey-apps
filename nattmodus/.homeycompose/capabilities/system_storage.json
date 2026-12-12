@@ -1,0 +1,19 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Storage used",
+    "no": "Lagring brukt"
+  },
+  "units": {
+    "en": "%",
+    "no": "%"
+  },
+  "decimals": 0,
+  "min": 0,
+  "max": 100,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/storage.svg"
+}

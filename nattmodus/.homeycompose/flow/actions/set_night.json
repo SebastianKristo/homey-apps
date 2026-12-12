@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "Set night mode",
+    "no": "Sett nattmodus"
+  },
+  "titleFormatted": {
+    "en": "Turn night mode [[state]]",
+    "no": "Slå nattmodus [[state]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "state",
+      "title": {
+        "en": "State",
+        "no": "Tilstand"
+      },
+      "values": [
+        {
+          "id": "on",
+          "label": {
+            "en": "on",
+            "no": "på"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "off",
+            "no": "av"
+          }
+        },
+        {
+          "id": "toggle",
+          "label": {
+            "en": "on/off (toggle)",
+            "no": "av/på (veksle)"
+          }
+        }
+      ]
+    }
+  ]
+}

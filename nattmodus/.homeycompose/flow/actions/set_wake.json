@@ -1,0 +1,51 @@
+{
+  "title": {
+    "en": "Set wake-up time",
+    "no": "Sett vekketid"
+  },
+  "titleFormatted": {
+    "en": "Set wake-up time for [[days]] to [[time]]",
+    "no": "Sett vekketid for [[days]] til [[time]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "days",
+      "title": {
+        "en": "Days",
+        "no": "Dager"
+      },
+      "values": [
+        {
+          "id": "weekday",
+          "label": {
+            "en": "weekdays",
+            "no": "hverdager"
+          }
+        },
+        {
+          "id": "weekend",
+          "label": {
+            "en": "weekends",
+            "no": "helg"
+          }
+        },
+        {
+          "id": "both",
+          "label": {
+            "en": "all days",
+            "no": "alle dager"
+          }
+        }
+      ]
+    },
+    {
+      "type": "time",
+      "name": "time",
+      "title": {
+        "en": "Time",
+        "no": "Klokkeslett"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+'use strict';
+
+// Standardoppsett. Lagres i appens innstillinger under «config»; merge() fyller inn manglende felter.
+const DEFAULTS = {
+  auto_on: {
+    time: '23:30', // på ved klokkeslett ('' = av)
+    sleep: true, // på når alle som er hjemme sover (Homey-brukernes Våken/Sover)
+  },
+  auto_off: {
+    weekday: '06:30', // av ved vekketid man–fre ('' = av)
+    weekend: '08:30', // av ved vekketid lør–søn ('' = av)
+    wake: true, // av når noen som er hjemme våkner (etter «earliest»)
+    earliest: '05:00',
+    away: true, // av når alle har dratt
+  },
+  on_actions: {
+    lights: true, // slukk lys
+    zones: [], // tom = hele huset
+    exclude: [], // enhets-ID-er som får stå på (nattlys o.l.)
+    media: true, // pause musikk/TV som spiller
+    alarm: '', // '' | 'partially_armed' | 'armed' (Hjemmealarm-appen)
+  },
+  off_actions: {
+    alarm: '', // '' | 'disarmed'
+  },
+};
+
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+
+function merge(cfg, base = DEFAULTS) {
+  const out = {};
+  for (const [k, v] of Object.entries(base)) {
+    const c = cfg && cfg[k];
+    if (isObj(v)) out[k] = merge(isObj(c) ? c : {}, v);
+    else if (Array.isArray(v)) out[k] = Array.isArray(c) ? c.slice() : v.slice();
+    else out[k] = c === undefined ? v : c;
+  }
+  return out;
+}
+
+// «HH:MM» → minutter etter midnatt, null hvis tom/ugyldig
+function minOf(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+  if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]);
+  return h < 24 && mi < 60 ? h * 60 + mi : null;
+}
+
+const hhmm = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+module.exports = { DEFAULTS, merge, minOf, hhmm };

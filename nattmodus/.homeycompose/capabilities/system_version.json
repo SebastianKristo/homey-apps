@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Homey version",
+    "no": "Homey-versjon"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg"
+}

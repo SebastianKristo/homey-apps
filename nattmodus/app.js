@@ -1,0 +1,75 @@
+'use strict';
+
+const Homey = require('homey');
+const { HomeyAPI } = require('homey-api');
+const { merge, minOf } = require('./lib/config');
+const Night = require('./lib/Night');
+const System = require('./lib/System');
+
+class NattmodusApp extends Homey.App {
+
+  async onInit() {
+    this.config = merge(this.homey.settings.get('config'));
+    this.triggers = {
+      on: this.homey.flow.getTriggerCard('night_on'),
+      off: this.homey.flow.getTriggerCard('night_off'),
+    };
+    this.api = await HomeyAPI.createAppAPI({ homey: this.homey });
+    this.night = new Night(this);
+    this.system = new System(this);
+    this.registerFlowCards();
+
+    this.homey.settings.on('set', (key) => {
+      if (key === 'config') { this.config = merge(this.homey.settings.get('config')); this.refresh(); }
+    });
+
+    this.night.start();
+    this.system.start();
+    this.log('Nattmodus startet');
+  }
+
+  registerFlowCards() {
+    this.homey.flow.getConditionCard('is_night').registerRunListener(async () => this.night.state.on);
+    this.homey.flow.getActionCard('set_night').registerRunListener(async ({ state }) => {
+      const on = state === 'toggle' ? !this.night.state.on : state === 'on';
+      await this.night.set(on, 'flow');
+    });
+    this.homey.flow.getActionCard('set_wake').registerRunListener(async ({ days, time }) => {
+      if (minOf(time) == null) throw new Error(this.homey.__('error.time'));
+      const c = merge(this.config);
+      if (days !== 'weekend') c.auto_off.weekday = time;
+      if (days !== 'weekday') c.auto_off.weekend = time;
+      this.saveConfig(c);
+    });
+  }
+
+  saveConfig(c) {
+    this.config = merge(c);
+    this.homey.settings.set('config', this.config);
+    this.refresh();
+    return this.config;
+  }
+
+  // Oppdaterer enhetene (nattmodus + system) etter enhver endring
+  refresh() {
+    const drv = (id) => { try { return this.homey.drivers.getDriver(id).getDevices(); } catch (e) { return []; } };
+    for (const d of drv('nattmodus')) d.update(this.night.status()).catch(this.error);
+    for (const d of drv('system')) d.update(this.system.data).catch(this.error);
+  }
+
+  getStatus() {
+    return { ...this.night.status(), system: this.system.data };
+  }
+
+  async listZones() {
+    const [zones, devices] = await Promise.all([this.api.zones.getZones(), this.api.devices.getDevices()]);
+    return {
+      zones: Object.values(zones).map((z) => ({ id: z.id, name: z.name, parent: z.parent || null })),
+      lights: Object.values(devices).filter((d) => d && (d.class === 'light' || d.virtualClass === 'light'))
+        .map((d) => ({ id: d.id, name: d.name, zone: d.zone })).sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
+
+}
+
+module.exports = NattmodusApp;

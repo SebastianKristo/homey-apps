@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    /* Alt ligger under #app og bruker div-er, slik at Homeys eget stilark ikke tar over (samme stil som Hjemmealarm). */
+    #app {
+      --bg:#f4f6fb; --card:#ffffff; --soft:#f1f4fa; --line:#e4e9f2; --txt:#16203a; --mut:#6c7893;
+      --pri:#3b5bd6; --priSoft:#e9efff; --night:#2b3a67; --nightSoft:#dfe5f7;
+    }
+    #app.dark {
+      --bg:#0f1422; --card:#181f33; --soft:#20293f; --line:#2a3550; --txt:#eef2fb; --mut:#94a0bd;
+      --priSoft:#1f2d5a; --nightSoft:#26335c;
+    }
+    html, body { margin:0 !important; padding:0 !important; background:var(--page-bg, #f4f6fb) !important; }
+    #app { background:var(--bg); color:var(--txt); min-height:100vh; padding:14px 14px 40px; box-sizing:border-box;
+      font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color:transparent; }
+    #app * { box-sizing:border-box; text-transform:none; letter-spacing:normal; font-family:inherit; }
+    #app .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin:0 0 12px; }
+    #app .ttl { font-size:16px; font-weight:700; margin:0 0 4px; }
+    #app .hint { color:var(--mut); font-size:13px; margin:0 0 10px; }
+    #app .hero { display:flex; align-items:center; gap:14px; }
+    #app .moon { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; background:var(--soft); color:var(--mut); flex:none; transition:.3s; }
+    #app .moon svg { width:30px; height:30px; fill:currentColor; }
+    #app .moon.on { background:var(--night); color:#fff; box-shadow:0 0 0 6px var(--nightSoft); }
+    #app .h1 { font-size:20px; font-weight:700; line-height:1.2; }
+    #app .sub { color:var(--mut); font-size:13px; margin-top:2px; }
+    #app .big { margin-top:14px; text-align:center; border-radius:14px; padding:12px; font-weight:700; cursor:pointer; user-select:none; background:var(--night); color:#fff; }
+    #app .big.off { background:var(--soft); color:var(--txt); }
+    #app .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+    #app .row.first { border-top:0; padding-top:4px; }
+    #app .row .l { flex:1; min-width:0; }
+    #app .row .l .t { font-weight:600; }
+    #app .row .l .d { color:var(--mut); font-size:13px; }
+    #app .tg { position:relative; width:50px; height:30px; border-radius:15px; background:var(--line); cursor:pointer; flex:none; transition:background .2s; }
+    #app .tg::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s; }
+    #app .tg.on { background:var(--pri); }
+    #app .tg.on::after { transform:translateX(20px); }
+    #app input[type=time], #app select { font-size:15px; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--txt); height:auto; width:auto; margin:0; }
+    #app .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    #app .chip { padding:6px 12px; border-radius:999px; background:var(--soft); font-size:13px; cursor:pointer; user-select:none; border:1.5px solid transparent; }
+    #app .chip.on { background:var(--priSoft); color:var(--pri); border-color:var(--pri); font-weight:600; }
+    #app .log { font-size:13px; padding:6px 0; border-top:1px solid var(--line); display:flex; gap:10px; }
+    #app .log:first-child { border-top:0; }
+    #app .log .tm { color:var(--mut); flex:none; width:92px; }
+    #app .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    #app .stat { background:var(--soft); border-radius:14px; padding:10px 12px; }
+    #app .stat .v { font-size:18px; font-weight:700; }
+    #app .stat .k { color:var(--mut); font-size:12px; }
+    #app .usr { display:flex; justify-content:space-between; font-size:14px; padding:4px 0; }
+    #app .usr .s { color:var(--mut); }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="card">
+    <div class="hero">
+      <div class="moon" id="moon"><svg viewBox="0 0 24 24"><path d="M12.1 22c5.5 0 9.9-4.5 9.9-10 0-.5 0-1-.1-1.4-1.1 1.6-3 2.6-5.1 2.6-3.4 0-6.1-2.7-6.1-6.1 0-2.1 1.1-4 2.7-5.1-.4 0-.9-.1-1.3-.1C6.5 2 2 6.5 2 12s4.5 10 10.1 10z"/></svg></div>
+      <div><div class="h1" id="h1">–</div><div class="sub" id="sub"></div></div>
+    </div>
+    <div class="big" id="big" data-act="toggle">–</div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Automatisk på|Automatic on"></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Klokkeslett|Time"></div><div class="d" data-t="Tom = av|Empty = off"></div></div><input type="time" data-k="auto_on.time"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Når alle sover|When everyone is asleep"></div><div class="d" data-t="Alle som er hjemme står som «Sover» i Homey|Everyone at home is set to «Asleep» in Homey"></div></div><div class="tg" data-k="auto_on.sleep"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Automatisk av|Automatic off"></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Vekketid hverdager|Wake-up weekdays"></div></div><input type="time" data-k="auto_off.weekday"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Vekketid helg|Wake-up weekends"></div></div><input type="time" data-k="auto_off.weekend"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Når noen våkner|When someone wakes up"></div><div class="d" data-t="Tidligst|Earliest"></div></div><div class="tg" data-k="auto_off.wake"></div><input type="time" data-k="auto_off.earliest"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Når alle har dratt|When everyone has left"></div></div><div class="tg" data-k="auto_off.away"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Ved leggetid|At bedtime"></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Slukk lyset|Turn off the lights"></div><div class="d" data-t="Velg soner (ingen = hele huset)|Choose zones (none = the whole house)"></div></div><div class="tg" data-k="on_actions.lights"></div></div>
+    <div class="chips" id="zones"></div>
+    <div class="row"><div class="l"><div class="t" data-t="La disse stå på|Leave these on"></div><div class="d" data-t="Nattlys o.l.|Night lights etc."></div></div></div>
+    <div class="chips" id="excl"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Pause musikk og TV|Pause music and TV"></div></div><div class="tg" data-k="on_actions.media"></div></div>
+    <div class="row"><div class="l"><div class="t" data-t="Hjemmealarm ved leggetid|Home Alarm at bedtime"></div></div>
+      <select data-k="on_actions.alarm"><option value="" data-t="Ikke endre|Don't change"></option><option value="partially_armed" data-t="Hjemme|Home"></option><option value="armed" data-t="Borte|Away"></option></select></div>
+    <div class="row"><div class="l"><div class="t" data-t="Hjemmealarm om morgenen|Home Alarm in the morning"></div></div>
+      <select data-k="off_actions.alarm"><option value="" data-t="Ikke endre|Don't change"></option><option value="disarmed" data-t="Av|Off"></option></select></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Hvem er hjemme|Who is home"></div>
+    <div id="users"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Homey-systemet|Homey system"></div>
+    <div class="grid" id="sys"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Logg|Log"></div>
+    <div id="log"></div>
+  </div>
+</div>
+<script>
+  let H, S = null, Z = null, lang = 'no';
+  const $ = (s) => document.querySelector(s);
+  const t = (pair) => { const [no, en] = String(pair).split('|'); return lang === 'no' ? no : (en || no); };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const get = (o, k) => k.split('.').reduce((a, p) => (a ? a[p] : undefined), o);
+  const api = (m, p, b) => new Promise((res, rej) => H.api(m, p, b || {}, (e, r) => (e ? rej(e) : res(r))));
+
+  function paint() {
+    if (!S) return;
+    const c = S.config;
+    $('#moon').classList.toggle('on', S.on);
+    $('#h1').textContent = S.on ? t('Nattmodus er på|Night mode is on') : t('Nattmodus er av|Night mode is off');
+    $('#sub').textContent = [S.text, S.wake ? t('Vekking|Wake-up') + ' ' + S.wake.time + (S.wake.day === 'tomorrow' ? ' ' + t('i morgen|tomorrow') : '') : ''].filter(Boolean).join(' · ');
+    $('#big').textContent = S.on ? t('Slå av nattmodus|Turn off night mode') : t('Slå på nattmodus|Turn on night mode');
+    $('#big').classList.toggle('off', S.on);
+    document.querySelectorAll('[data-k]').forEach((el) => {
+      const v = get(c, el.dataset.k);
+      if (el.classList.contains('tg')) el.classList.toggle('on', !!v);
+      else if (document.activeElement !== el) el.value = v || '';
+    });
+    if (Z) {
+      const zs = c.on_actions.zones || [], ex = c.on_actions.exclude || [];
+      $('#zones').innerHTML = Z.zones.filter((z) => z.parent).map((z) => `<div class="chip ${zs.includes(z.id) ? 'on' : ''}" data-zone="${esc(z.id)}">${esc(z.name)}</div>`).join('');
+      $('#excl').innerHTML = Z.lights.map((d) => `<div class="chip ${ex.includes(d.id) ? 'on' : ''}" data-excl="${esc(d.id)}">${esc(d.name)}</div>`).join('') || `<div class="hint">${t('Ingen lys funnet|No lights found')}</div>`;
+    }
+    $('#users').innerHTML = (S.users || []).map((u) => `<div class="usr"><span>${esc(u.name)}</span><span class="s">${u.present ? (u.asleep ? t('Sover|Asleep') : t('Hjemme|Home')) : t('Borte|Away')}</span></div>`).join('') || `<div class="hint">${t('Ingen brukere med tilstedeværelse|No users with presence')}</div>`;
+    const y = S.system || {}, st = (v, k, u) => `<div class="stat"><div class="v">${v == null ? '–' : esc(v) + (u || '')}</div><div class="k">${t(k)}</div></div>`;
+    $('#sys').innerHTML = st(y.cpu, 'CPU-last|CPU load', ' %') + st(y.memory, 'Minne brukt|Memory used', ' %') + st(y.storage, 'Lagring brukt|Storage used', ' %')
+      + st(y.uptime, 'Oppetid|Uptime', ' ' + t('t|h')) + st(y.devices, 'Enheter|Devices') + st(y.offline, 'Offline|Offline') + st(y.version, 'Versjon|Version');
+    $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
+  }
+
+  async function save(patch) {
+    const c = JSON.parse(JSON.stringify(S.config));
+    for (const [k, v] of Object.entries(patch)) { const p = k.split('.'); let o = c; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; }
+    S.config = c; paint();
+    try { S.config = await api('POST', '/config', { config: c }); } catch (e) { H.alert(String(e.message || e)); }
+    paint();
+  }
+
+  async function load() {
+    try { S = await api('GET', '/status'); } catch (e) { H.alert(String(e.message || e)); }
+    paint();
+  }
+
+  function onHomeyReady(Homey) {
+    H = Homey;
+    lang = /^(no|nb|nn)/i.test(navigator.language || 'no') ? 'no' : 'en';
+    if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) $('#app').classList.add('dark');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+    document.addEventListener('click', async (ev) => {
+      const el = ev.target.closest('[data-act],[data-k].tg,[data-zone],[data-excl]');
+      if (!el || !S) return;
+      if (el.dataset.act === 'toggle') { S = { ...S, ...(await api('POST', '/night', { on: !S.on, source: 'app' })) }; return paint(); }
+      if (el.classList.contains('tg')) return save({ [el.dataset.k]: !get(S.config, el.dataset.k) });
+      const k = el.dataset.zone ? 'zones' : 'exclude', id = el.dataset.zone || el.dataset.excl;
+      const list = new Set(S.config.on_actions[k] || []);
+      list.has(id) ? list.delete(id) : list.add(id);
+      save({ ['on_actions.' + k]: [...list] });
+    });
+    document.addEventListener('change', (ev) => {
+      const el = ev.target.closest('input[data-k],select[data-k]');
+      if (el) save({ [el.dataset.k]: el.value });
+    });
+    Promise.all([load(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    setInterval(load, 15000);
+  }
+</script>
+</body>
+</html>

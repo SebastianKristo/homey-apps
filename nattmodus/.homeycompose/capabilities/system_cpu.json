@@ -1,0 +1,19 @@
+{
+  "type": "number",
+  "title": {
+    "en": "CPU load",
+    "no": "CPU-last"
+  },
+  "units": {
+    "en": "%",
+    "no": "%"
+  },
+  "decimals": 0,
+  "min": 0,
+  "max": 100,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/cpu.svg"
+}

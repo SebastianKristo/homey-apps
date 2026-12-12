@@ -1,0 +1,35 @@
+{
+  "id": "no.kristo.nattmodus",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "sdk": 3,
+  "platforms": ["local"],
+  "name": { "en": "Night Mode", "no": "Nattmodus" },
+  "description": {
+    "en": "Night mode for the whole house: turns off lights at bedtime, on and off automatically, plus Homey system sensors",
+    "no": "Nattmodus for hele huset: slukker lyset når dere legger dere, går av og på automatisk, og gir sensorer for Homey-systemet"
+  },
+  "category": ["tools"],
+  "permissions": ["homey:manager:api", "homey:app:no.kristo.alarm"],
+  "brandColor": "#2B3A67",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": { "name": "Sebastian Kristo Jemtland", "email": "sebastian@kristo.no" },
+  "tags": {
+    "en": ["night", "night mode", "sleep", "bedtime", "lights", "system"],
+    "no": ["natt", "nattmodus", "søvn", "leggetid", "lys", "system"]
+  },
+  "api": {
+    "getStatus": { "method": "GET", "path": "/status" },
+    "setNight": { "method": "POST", "path": "/night" },
+    "setConfig": { "method": "POST", "path": "/config" },
+    "getZones": { "method": "GET", "path": "/zones" },
+    "getSystem": { "method": "GET", "path": "/system" }
+  },
+  "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",
+  "bugs": { "url": "https://github.com/SebastianKristo/homey-apps/issues" },
+  "support": "https://github.com/SebastianKristo/homey-apps/issues"
+}

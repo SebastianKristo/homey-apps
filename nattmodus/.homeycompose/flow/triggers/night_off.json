@@ -1,0 +1,20 @@
+{
+  "title": {
+    "en": "Night mode turned off",
+    "no": "Nattmodus slo seg av"
+  },
+  "tokens": [
+    {
+      "name": "source",
+      "type": "string",
+      "title": {
+        "en": "Source",
+        "no": "Kilde"
+      },
+      "example": {
+        "en": "wake time",
+        "no": "vekketid"
+      }
+    }
+  ]
+}
