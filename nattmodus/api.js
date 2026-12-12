@@ -33,5 +33,7 @@ module.exports = {
   // Romscener (1.3.0): Homey-stemninger per rom med lys → scenefliser i KI MSH
   async lagScener({ homey, body }) { return homey.app.scener.lag({ overskriv: !!(body && body.overskriv) }); },
   async getZones({ homey }) { return homey.app.listZones(); },
+  // Dieselprisen fra SSB på nytt (innstillingene)
+  async oppdaterDiesel({ homey }) { await homey.app.lading.diesel.oppdater(true); return homey.app.lading.status().sammenligning; },
   async getSystem({ homey }) { return homey.app.system.data; },
 };

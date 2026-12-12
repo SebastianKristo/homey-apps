@@ -122,6 +122,10 @@
     "testIcal": {
       "method": "POST",
       "path": "/ical/test"
+    },
+    "oppdaterDiesel": {
+      "method": "POST",
+      "path": "/diesel/oppdater"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",

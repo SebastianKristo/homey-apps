@@ -7,6 +7,8 @@
 //
 // Lagres i innstillingen «lading»: { okt, forrige, maaned, aar, sist: { t, okt_kwh } }.
 
+const Diesel = require('./Diesel');
+
 const KEY = 'lading';
 const MIN = 60000;
 const TESLA = /^com\.tesla\.car$|tesla/i;
@@ -54,6 +56,13 @@ class Lading {
     this.d = { okt: s.okt || null, forrige: s.forrige || null, maaned: s.maaned || null, aar: s.aar || null, sist: s.sist || null };
     this.live = { lader: false, kw: 0, ladere: [], bil: null, soc: null, grense: null };
     this.pris = { t: 0, total: null, spot: null, timer: [] };
+    this.diesel = new Diesel(app);
+  }
+
+  // Dieselbilen og prisen det sammenlignes med (1.4.0)
+  ref() {
+    const c = this.c, b = Diesel.bil(c), p = this.diesel.pris(c);
+    return { ...c, liter_per_mil: b.liter_per_mil, dieselpris: p.pris, bil: b, dpris: p };
   }
 
   get c() { return (this.app.config && this.app.config.lading) || {}; }
@@ -61,6 +70,8 @@ class Lading {
   start() {
     this.homey.setTimeout(() => this.tick().catch(this.app.error), 20000);
     this.homey.setInterval(() => this.tick().catch(this.app.error), MIN);
+    this.homey.setTimeout(() => this.diesel.oppdater().catch(() => {}), 30000);
+    this.homey.setInterval(() => this.diesel.oppdater().catch(() => {}), 6 * 3600000);
   }
 
   // Strømpris fra KI Energi (totalpris med nettleie og avgifter); framover: spot × (1 + mva) + det samme påslaget
@@ -85,12 +96,13 @@ class Lading {
     const now = Date.now();
     const devs = Object.values(await this.app.api.devices.getDevices());
     const ladere = devs.filter(erLader), biler = devs.filter(erBil);
-    let kw = 0, okt = null, lader = false;
+    let kw = 0, okt = null, lader = false, hjemme = false;
     for (const d of ladere) {
       const p = cap(d, 'measure_power'); if (p != null) kw += Number(p) / 1000;
       const s = cap(d, 'meter_power.current_session'); if (s != null) okt = (okt || 0) + Number(s);
       if (cap(d, 'evcharger_charging') === true || cap(d, 'evcharger_charging_state') === 'plugged_in_charging') lader = true;
     }
+    if (lader || kw > 0.3) hjemme = true; // egen lader på denne Homeyen
     const bil = biler.find((d) => cap(d, 'measure_soc_level') != null) || biler[0] || null;
     if (!ladere.length && bil) {
       const p = cap(bil, 'measure_charge_power'); if (p != null) kw = Number(p);
@@ -113,8 +125,13 @@ class Lading {
     if (!(de >= 0) || de > 50) de = 0;
     this.d.sist = { t: now, okt_kwh: okt };
 
+    // Ladested (1.4.0): egen lader = hjemme (strømprisen fra KI Energi), ellers bilens effekt: over 22 kW = hurtiglader
+    // (fast pris per kWh fra innstillingene), ellers annen lader (strømprisen).
+    const sted = hjemme ? 'hjemme' : kw > 22 ? 'hurtig' : 'annet';
+    this.live.sted = lader ? sted : null;
     const P = await this.hentPris();
-    const kr = P.total != null ? de * P.total : null;
+    const enhet = sted === 'hurtig' ? Number(this.c.hurtigpris) || 4.5 : P.total;
+    const kr = enhet != null ? de * enhet : null;
     if (de > 0.0005) {
       if (!this.d.okt) this.d.okt = { start: new Date(now).toISOString(), kwh: 0, kr: 0, uten_pris: 0, sist: now };
       const o = this.d.okt;
@@ -122,12 +139,17 @@ class Lading {
       const { aar, mnd } = osloDel(now);
       if (!this.d.maaned || this.d.maaned.id !== mnd) this.d.maaned = { id: mnd, kwh: 0, kr: 0 };
       if (!this.d.aar || this.d.aar.id !== aar) this.d.aar = { id: aar, kwh: 0, kr: 0 };
-      for (const x of [this.d.maaned, this.d.aar]) { x.kwh += de; if (kr != null) x.kr += kr; }
+      for (const x of [this.d.maaned, this.d.aar]) {
+        x.kwh += de; if (kr != null) x.kr += kr;
+        const st = (x.steder = x.steder || {})[sted] = (x.steder || {})[sted] || { kwh: 0, kr: 0 };
+        st.kwh += de; if (kr != null) st.kr += kr;
+      }
+      o.sted = o.sted || sted;
     }
     // Økta er ferdig etter 15 min uten lading
     if (this.d.okt && !lader && now - this.d.okt.sist > 15 * MIN) {
       const o = this.d.okt;
-      if (o.kwh > 0.05) this.d.forrige = { start: o.start, slutt: new Date(o.sist).toISOString(), kwh: rund(o.kwh, 2), kr: rund(o.kr, 2), snitt: o.kwh ? rund(o.kr / o.kwh, 2) : null };
+      if (o.kwh > 0.05) this.d.forrige = { start: o.start, slutt: new Date(o.sist).toISOString(), kwh: rund(o.kwh, 2), kr: rund(o.kr, 2), snitt: o.kwh ? rund(o.kr / o.kwh, 2) : null, sted: o.sted || null };
       this.d.okt = null;
     }
     this.homey.settings.set(KEY, this.d);
@@ -140,19 +162,33 @@ class Lading {
     const framover = (P.timer || []).filter((t) => t.start + 3600000 > now && t.start < now + 24 * 3600000);
     const est = trengs == null ? null : estimat(trengs, kw, framover);
     const M = this.d.maaned, A = this.d.aar, o = this.d.okt;
-    const sum = (x) => (x ? { id: x.id, kwh: rund(x.kwh, 1), kr: rund(x.kr, 0), ...sparing(x.kwh, x.kr, c) } : null);
+    const R = this.ref();
+    const steder = (x) => Object.fromEntries(Object.entries((x && x.steder) || {}).map(([k, v]) => [k, { kwh: rund(v.kwh, 1), kr: rund(v.kr, 0), andel: x.kwh ? rund(v.kwh / x.kwh * 100, 0) : null }]));
+    const sum = (x) => (x ? { id: x.id, kwh: rund(x.kwh, 1), kr: rund(x.kr, 0), ...sparing(x.kwh, x.kr, R), steder: steder(x) } : null);
     const kwhMil = Number(c.kwh_per_mil) || 1.8;
     const snitt = M && M.kwh > 1 ? M.kr / M.kwh : P.total;
+    const hurtig = Number(c.hurtigpris) || 4.5, b = R.bil, dp = R.dpris.pris;
+    // Elbil mot dieselbil: rekkevidde på full tank/fullt batteri, hva det koster å fylle/lade fullt, og per mil
+    const sammenligning = {
+      bil: b.navn, bil_id: b.id, liter_per_mil: b.liter_per_mil, tank: b.tank,
+      dieselpris: dp, dieselpris_kilde: R.dpris.kilde, dieselpris_periode: R.dpris.periode, dieselpris_feil: R.dpris.feil || '',
+      hurtigpris: hurtig, hjemmepris: rund(P.total, 2),
+      rekkevidde: { elbil_mil: rund(kap / kwhMil, 0), diesel_mil: rund(b.tank / b.liter_per_mil, 0) },
+      full: { elbil_hjemme_kr: P.total == null ? null : rund(kap * P.total, 0), elbil_hurtig_kr: rund(kap * hurtig, 0), diesel_kr: rund(b.tank * dp, 0) },
+      per_mil: { hjemme: P.total == null ? null : rund(P.total * kwhMil, 2), hurtig: rund(hurtig * kwhMil, 2), snitt: snitt == null ? null : rund(snitt * kwhMil, 2), diesel: rund(b.liter_per_mil * dp, 2) },
+      steder: steder(M),
+    };
     return {
-      lader: L.lader, kw: L.kw, ladere: L.ladere, bil: L.bil, soc: L.soc, grense: L.grense,
+      lader: L.lader, kw: L.kw, sted: L.sted || null, ladere: L.ladere, bil: L.bil, soc: L.soc, grense: L.grense,
       pris_na: rund(P.total, 2),
       okt: o ? { start: o.start, kwh: rund(o.kwh, 2), kr: rund(o.kr, 2) } : null,
       forrige: this.d.forrige,
       estimat: est,
       maaned: sum(M), aar: sum(A),
       kost_per_mil_el: snitt == null ? null : rund(snitt * kwhMil, 2),
-      kost_per_mil_diesel: rund((Number(c.liter_per_mil) || 0.6) * (Number(c.dieselpris) || 21), 2),
-      dieselpris: Number(c.dieselpris) || 21,
+      kost_per_mil_diesel: rund(b.liter_per_mil * dp, 2),
+      dieselpris: dp,
+      sammenligning,
       ladepris: snitt == null ? null : rund(snitt, 2),
     };
   }
