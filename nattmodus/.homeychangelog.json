@@ -12,7 +12,7 @@
     "no": "Ny Opphold-enhet (hvem er her, netter og opphold i år, neste planlagte opphold, neste episode eller film). Flow: noen sover her i natt, et planlagt opphold starter i dag, en ny episode eller film er ute, noen/en person er her, planlegg et opphold."
   },
   "1.3.0": {
-    "en": "Privacy mode: indoor UniFi Protect cameras stop recording and the previous mode is restored. Shared by everyone (device, flow, settings and the KI MSH app). Choose cameras in the settings.",
-    "no": "Privatmodus: innendørs UniFi Protect-kameraer slutter å ta opp, og forrige modus settes tilbake. Felles for alle (enhet, flow, innstillinger og KI MSH-appen). Velg kameraer i innstillingene."
+    "en": "Privacy mode: indoor UniFi Protect cameras stop recording and the previous mode is restored. Shared by everyone (device, flow, settings and the KI MSH app). Choose cameras in the settings. Room scenes: creates the moods Maks lys, Komfort, Middag and TV-kveld in every room with lights.",
+    "no": "Privatmodus: innendørs UniFi Protect-kameraer slutter å ta opp, og forrige modus settes tilbake. Felles for alle (enhet, flow, innstillinger og KI MSH-appen). Velg kameraer i innstillingene. Romscener: lager stemningene Maks lys, Komfort, Middag og TV-kveld i hvert rom med lys."
   }
 }

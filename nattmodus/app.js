@@ -8,6 +8,7 @@ const System = require('./lib/System');
 const Opphold = require('./lib/Opphold');
 const Arr = require('./lib/Arr');
 const Privat = require('./lib/Privat');
+const Scener = require('./lib/Scener');
 
 class NattmodusApp extends Homey.App {
 
@@ -28,6 +29,7 @@ class NattmodusApp extends Homey.App {
     this.opphold = new Opphold(this);
     this.arr = new Arr(this);
     this.privat = new Privat(this);
+    this.scener = new Scener(this);
     this.registerFlowCards();
 
     this.homey.settings.on('set', (key) => {

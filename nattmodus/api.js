@@ -24,6 +24,8 @@ module.exports = {
     return homey.app.privat.set(b.toggle || b.on === 'toggle' ? !homey.app.privat.state.on : !!b.on, b.source || 'app');
   },
   async getKameraer({ homey }) { return { kameraer: await homey.app.privat.cameras(), valgt: (await homey.app.privat.valgte()).map((c) => c.id) }; },
+  // Romscener (1.3.0): Homey-stemninger per rom med lys → scenefliser i KI MSH
+  async lagScener({ homey, body }) { return homey.app.scener.lag({ overskriv: !!(body && body.overskriv) }); },
   async getZones({ homey }) { return homey.app.listZones(); },
   async getSystem({ homey }) { return homey.app.system.data; },
 };

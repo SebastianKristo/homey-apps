@@ -113,6 +113,10 @@
     "getKameraer": {
       "method": "GET",
       "path": "/kameraer"
+    },
+    "lagScener": {
+      "method": "POST",
+      "path": "/scener"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/nattmodus",

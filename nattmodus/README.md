@@ -57,3 +57,7 @@ Innendørs UniFi Protect-kameraer slutter å ta opp (opptaksmodus «never»), og
 Kameraene velges på innstillingssiden (ingen valgt = alle som ikke står ute). Enheten **Privatmodus** (av/på), flow
 (*Privatmodus slo seg på/av*, *Privatmodus er på/av*, *Slå privatmodus på/av/veksle*) og `POST /privat { on }`,
 `GET /kameraer`. `GET /status` har `privat: { on, siden }`. KI MSH-appen bruker den som Privatmodus i Innstillinger.
+
+## Romscener
+
+Innstillinger → «Lag romscener» lager Homey-stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys (stemninger som finnes fra før beholdes). KI MSH viser dem som scenefliser i Rom-popupen.

@@ -122,6 +122,12 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Romscener|Room scenes"></div>
+    <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
+    <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -225,6 +231,11 @@
       if (el.dataset.act === 'toggle') { S = { ...S, ...(await api('POST', '/night', { on: !S.on, source: 'app' })) }; return paint(); }
       if (el.dataset.act === 'privat') {
         try { const r = await api('POST', '/privat', { on: !(S.privat && S.privat.on), source: 'app' }); S.privat = { ...S.privat, ...r }; paint(); if (r.feil) H.alert(t('Noen kameraer svarte ikke|Some cameras did not respond')); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
+      if (el.dataset.act === 'scener') {
+        const out = $('#tscener'); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/scener', {}); out.className = 'ok'; out.textContent = '✓ ' + t('Laget|Created') + ' ' + r.laget + (r.hoppet ? ' · ' + r.hoppet + ' ' + t('fantes fra før|already existed') : ''); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
         return;
       }
       if (el.dataset.act === 'plan') {
