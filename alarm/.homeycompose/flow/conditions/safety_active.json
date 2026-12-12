@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "Fire or water alarm is !{{active|not active}}",
+    "no": "Brann- eller vannalarm er !{{aktiv|ikke aktiv}}"
+  },
+  "titleFormatted": {
+    "en": "[[type]] alarm !{{is|is not}} active",
+    "no": "[[type]]-alarm !{{er|er ikke}} aktiv"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "values": [
+        {
+          "id": "any",
+          "label": {
+            "en": "Fire or water",
+            "no": "Brann eller vann"
+          }
+        },
+        {
+          "id": "fire",
+          "label": {
+            "en": "Fire",
+            "no": "Brann"
+          }
+        },
+        {
+          "id": "water",
+          "label": {
+            "en": "Water",
+            "no": "Vann"
+          }
+        }
+      ]
+    }
+  ]
+}

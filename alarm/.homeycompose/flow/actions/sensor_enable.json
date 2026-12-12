@@ -1,0 +1,59 @@
+{
+  "title": {
+    "en": "Enable a sensor for an alarm mode",
+    "no": "Aktiver en sensor for en alarmmodus"
+  },
+  "titleFormatted": {
+    "en": "Enable [[sensor]] for [[mode]]",
+    "no": "Aktiver [[sensor]] for [[mode]]"
+  },
+  "hint": {
+    "en": "If the alarm is armed and the sensor is open, it is watched again once it has closed.",
+    "no": "Er alarmen på og sensoren står åpen, overvåkes den igjen først når den er lukket."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "sensor",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "placeholder": {
+        "en": "Search for a sensor",
+        "no": "Søk etter sensor"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Alarm mode",
+        "no": "Alarmmodus"
+      },
+      "values": [
+        {
+          "id": "home",
+          "label": {
+            "en": "Home",
+            "no": "Hjemme"
+          }
+        },
+        {
+          "id": "away",
+          "label": {
+            "en": "Away",
+            "no": "Borte"
+          }
+        },
+        {
+          "id": "both",
+          "label": {
+            "en": "Home and Away",
+            "no": "Hjemme og Borte"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "title": {
+    "en": "Acknowledge fire or water alert",
+    "no": "Kvitter brann- eller vannvarsel"
+  },
+  "titleFormatted": {
+    "en": "Acknowledge the [[type]] alert",
+    "no": "Kvitter [[type]]-varselet"
+  },
+  "hint": {
+    "en": "Stops repeated notifications and the sirens this app controls. The sensors and physical smoke alarms are not silenced.",
+    "no": "Stopper gjentatte varsler og sirenene appen styrer. Sensorene og fysiske røykvarslere avstilles ikke."
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "values": [
+        {
+          "id": "any",
+          "label": {
+            "en": "Fire or water",
+            "no": "Brann eller vann"
+          }
+        },
+        {
+          "id": "fire",
+          "label": {
+            "en": "Fire",
+            "no": "Brann"
+          }
+        },
+        {
+          "id": "water",
+          "label": {
+            "en": "Water",
+            "no": "Vann"
+          }
+        }
+      ]
+    }
+  ]
+}

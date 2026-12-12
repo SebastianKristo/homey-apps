@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "no.kristo.alarm",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -12,8 +12,8 @@
     "no": "Hjemmealarm"
   },
   "description": {
-    "en": "Burglar alarm for Homey with Ring Keypad, smart dropout protection and notifications",
-    "no": "Innbruddsalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
+    "en": "Burglar, fire and water alarm for Homey with Ring Keypad, smart dropout protection and notifications",
+    "no": "Innbrudds-, brann- og vannalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
   },
   "category": [
     "security"
@@ -39,7 +39,11 @@
       "ring",
       "keypad",
       "aqara",
-      "unifi"
+      "unifi",
+      "fire",
+      "smoke",
+      "water",
+      "leak"
     ],
     "no": [
       "alarm",
@@ -48,7 +52,11 @@
       "ring",
       "tastatur",
       "aqara",
-      "unifi"
+      "unifi",
+      "brann",
+      "røyk",
+      "vann",
+      "lekkasje"
     ]
   },
   "api": {
@@ -75,6 +83,14 @@
     "testPrivacy": {
       "method": "POST",
       "path": "/privacy"
+    },
+    "ackSafety": {
+      "method": "POST",
+      "path": "/safety/ack"
+    },
+    "sensorDisabled": {
+      "method": "POST",
+      "path": "/sensor-disabled"
     }
   },
   "source": "https://github.com/SebastianKristo/homey-apps/tree/main/alarm",
@@ -523,6 +539,192 @@
       },
       {
         "title": {
+          "en": "Sensors no longer report fire or water",
+          "no": "Sensorene melder ikke lenger brann eller vann"
+        },
+        "titleFormatted": {
+          "en": "Sensors no longer report [[type]]",
+          "no": "Sensorene melder ikke lenger [[type]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "values": [
+              {
+                "id": "any",
+                "label": {
+                  "en": "Fire or water",
+                  "no": "Brann eller vann"
+                }
+              },
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire",
+                  "no": "Brann"
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water",
+                  "no": "Vann"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "type",
+            "type": "string",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "example": "Brann"
+          },
+          {
+            "name": "type_id",
+            "type": "string",
+            "title": {
+              "en": "Type ID",
+              "no": "Type-ID"
+            },
+            "example": "fire"
+          },
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Røykvarsler kjøkken"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Kjøkken"
+          },
+          {
+            "name": "sensors",
+            "type": "string",
+            "title": {
+              "en": "All sensors",
+              "no": "Alle sensorer"
+            },
+            "example": "Røykvarsler kjøkken, Røykvarsler gang"
+          }
+        ],
+        "id": "safety_cleared"
+      },
+      {
+        "title": {
+          "en": "Fire or water alarm starts",
+          "no": "Brann- eller vannalarm starter"
+        },
+        "titleFormatted": {
+          "en": "[[type]] alarm starts",
+          "no": "[[type]]-alarm starter"
+        },
+        "hint": {
+          "en": "Once per incident. More sensors are added to the same incident. Monitored in every alarm mode.",
+          "no": "Én gang per hendelse. Flere sensorer legges til den samme hendelsen. Overvåkes i alle alarmmoduser."
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "values": [
+              {
+                "id": "any",
+                "label": {
+                  "en": "Fire or water",
+                  "no": "Brann eller vann"
+                }
+              },
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire",
+                  "no": "Brann"
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water",
+                  "no": "Vann"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "type",
+            "type": "string",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "example": "Brann"
+          },
+          {
+            "name": "type_id",
+            "type": "string",
+            "title": {
+              "en": "Type ID",
+              "no": "Type-ID"
+            },
+            "example": "fire"
+          },
+          {
+            "name": "sensor",
+            "type": "string",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "example": "Røykvarsler kjøkken"
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "title": {
+              "en": "Room",
+              "no": "Rom"
+            },
+            "example": "Kjøkken"
+          },
+          {
+            "name": "sensors",
+            "type": "string",
+            "title": {
+              "en": "All sensors",
+              "no": "Alle sensorer"
+            },
+            "example": "Røykvarsler kjøkken, Røykvarsler gang"
+          }
+        ],
+        "id": "safety_started"
+      },
+      {
+        "title": {
           "en": "Sensor has been offline for a while",
           "no": "Sensor har vært offline en stund"
         },
@@ -723,6 +925,50 @@
           }
         ],
         "id": "mode_is"
+      },
+      {
+        "title": {
+          "en": "Fire or water alarm is !{{active|not active}}",
+          "no": "Brann- eller vannalarm er !{{aktiv|ikke aktiv}}"
+        },
+        "titleFormatted": {
+          "en": "[[type]] alarm !{{is|is not}} active",
+          "no": "[[type]]-alarm !{{er|er ikke}} aktiv"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "values": [
+              {
+                "id": "any",
+                "label": {
+                  "en": "Fire or water",
+                  "no": "Brann eller vann"
+                }
+              },
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire",
+                  "no": "Brann"
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water",
+                  "no": "Vann"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "safety_active"
       }
     ],
     "actions": [
@@ -960,6 +1206,174 @@
       },
       {
         "title": {
+          "en": "Acknowledge fire or water alert",
+          "no": "Kvitter brann- eller vannvarsel"
+        },
+        "titleFormatted": {
+          "en": "Acknowledge the [[type]] alert",
+          "no": "Kvitter [[type]]-varselet"
+        },
+        "hint": {
+          "en": "Stops repeated notifications and the sirens this app controls. The sensors and physical smoke alarms are not silenced.",
+          "no": "Stopper gjentatte varsler og sirenene appen styrer. Sensorene og fysiske røykvarslere avstilles ikke."
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Type",
+              "no": "Type"
+            },
+            "values": [
+              {
+                "id": "any",
+                "label": {
+                  "en": "Fire or water",
+                  "no": "Brann eller vann"
+                }
+              },
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire",
+                  "no": "Brann"
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water",
+                  "no": "Vann"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "safety_acknowledge"
+      },
+      {
+        "title": {
+          "en": "Disable a sensor for an alarm mode",
+          "no": "Deaktiver en sensor for en alarmmodus"
+        },
+        "titleFormatted": {
+          "en": "Disable [[sensor]] for [[mode]]",
+          "no": "Deaktiver [[sensor]] for [[mode]]"
+        },
+        "hint": {
+          "en": "The sensor is left out of the chosen mode until it is enabled again, also after a restart. Does not stop an alarm or an entry delay that has started.",
+          "no": "Sensoren holdes utenfor valgt modus til den aktiveres igjen, også etter omstart. Stopper ikke en alarm eller en inngangsforsinkelse som er i gang."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "sensor",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "placeholder": {
+              "en": "Search for a sensor",
+              "no": "Søk etter sensor"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Alarm mode",
+              "no": "Alarmmodus"
+            },
+            "values": [
+              {
+                "id": "home",
+                "label": {
+                  "en": "Home",
+                  "no": "Hjemme"
+                }
+              },
+              {
+                "id": "away",
+                "label": {
+                  "en": "Away",
+                  "no": "Borte"
+                }
+              },
+              {
+                "id": "both",
+                "label": {
+                  "en": "Home and Away",
+                  "no": "Hjemme og Borte"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "sensor_disable"
+      },
+      {
+        "title": {
+          "en": "Enable a sensor for an alarm mode",
+          "no": "Aktiver en sensor for en alarmmodus"
+        },
+        "titleFormatted": {
+          "en": "Enable [[sensor]] for [[mode]]",
+          "no": "Aktiver [[sensor]] for [[mode]]"
+        },
+        "hint": {
+          "en": "If the alarm is armed and the sensor is open, it is watched again once it has closed.",
+          "no": "Er alarmen på og sensoren står åpen, overvåkes den igjen først når den er lukket."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "sensor",
+            "title": {
+              "en": "Sensor",
+              "no": "Sensor"
+            },
+            "placeholder": {
+              "en": "Search for a sensor",
+              "no": "Søk etter sensor"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Alarm mode",
+              "no": "Alarmmodus"
+            },
+            "values": [
+              {
+                "id": "home",
+                "label": {
+                  "en": "Home",
+                  "no": "Hjemme"
+                }
+              },
+              {
+                "id": "away",
+                "label": {
+                  "en": "Away",
+                  "no": "Borte"
+                }
+              },
+              {
+                "id": "both",
+                "label": {
+                  "en": "Home and Away",
+                  "no": "Hjemme og Borte"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "sensor_enable"
+      },
+      {
+        "title": {
           "en": "Set alarm mode",
           "no": "Sett alarmmodus"
         },
@@ -1041,6 +1455,63 @@
     ]
   },
   "drivers": [
+    {
+      "name": {
+        "en": "Fire alarm",
+        "no": "Brannalarm"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "alarm_generic",
+        "alarm_status_text",
+        "button"
+      ],
+      "capabilitiesOptions": {
+        "alarm_generic": {
+          "title": {
+            "en": "Fire alarm",
+            "no": "Brannalarm"
+          },
+          "insightsTitleTrue": {
+            "en": "Fire detected",
+            "no": "Brann oppdaget"
+          },
+          "insightsTitleFalse": {
+            "en": "All clear",
+            "no": "Over"
+          }
+        },
+        "button": {
+          "title": {
+            "en": "Acknowledge",
+            "no": "Kvitter"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/fire-alarm/assets/images/small.png",
+        "large": "/drivers/fire-alarm/assets/images/large.png",
+        "xlarge": "/drivers/fire-alarm/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "fire-alarm"
+    },
     {
       "name": {
         "en": "Alarm panel",
@@ -1726,6 +2197,63 @@
           ]
         }
       ]
+    },
+    {
+      "name": {
+        "en": "Water alarm",
+        "no": "Vannalarm"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "alarm_generic",
+        "alarm_status_text",
+        "button"
+      ],
+      "capabilitiesOptions": {
+        "alarm_generic": {
+          "title": {
+            "en": "Water alarm",
+            "no": "Vannalarm"
+          },
+          "insightsTitleTrue": {
+            "en": "Leak detected",
+            "no": "Lekkasje oppdaget"
+          },
+          "insightsTitleFalse": {
+            "en": "All clear",
+            "no": "Over"
+          }
+        },
+        "button": {
+          "title": {
+            "en": "Acknowledge",
+            "no": "Kvitter"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "images": {
+        "small": "/drivers/water-alarm/assets/images/small.png",
+        "large": "/drivers/water-alarm/assets/images/large.png",
+        "xlarge": "/drivers/water-alarm/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "water-alarm"
     }
   ],
   "capabilities": {

@@ -22,5 +22,9 @@
   "1.0.6": {
     "en": "Camera privacy: Homey does not let apps run other apps' cards, so privacy now uses a Homey API key with Flow access, or the new card \"[camera] should show [black/normal image]\" in your own Flows.",
     "no": "Personvern på kamera: Homey lar ikke apper kjøre andre apper sine kort, så personvern bruker nå en API-nøkkel med Flow-tilgang, eller det nye kortet «[kamera] skal vise [svart/vanlig bilde]» i egne Flows."
+  },
+  "1.1.0": {
+    "en": "Fire and water alarm: smoke, heat, CO and leak sensors are monitored in every alarm mode, with repeated alerts until acknowledged, sirens, and automatic water shut-off. New Fire alarm and Water alarm devices. Sensors can be disabled per alarm mode from a Flow.",
+    "no": "Brann- og vannalarm: røyk-, varme-, CO- og lekkasjesensorer overvåkes i alle alarmmoduser, med gjentatte varsler til noen kvitterer, sirener og automatisk vannstopp. Nye enheter Brannalarm og Vannalarm. Sensorer kan deaktiveres per alarmmodus fra en Flow."
   }
 }

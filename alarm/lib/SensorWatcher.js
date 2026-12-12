@@ -50,6 +50,7 @@ class SensorWatcher extends EventEmitter {
     // $cache: false gir ferske verdier fra Homey, så vi kan fange opp hendelser som gikk tapt
     const [devices, zones] = await Promise.all([this.api.devices.getDevices({ $cache: false }), this.api.zones.getZones()]);
     this.zones = zones;
+    if (this.app.safety) this.app.safety.sync(devices, zones);
     const wanted = new Set(Object.keys(this.config.sensors));
     for (const id of [...this.watched.keys()]) {
       if (!wanted.has(id) || !devices[id]) this.unwatch(id);

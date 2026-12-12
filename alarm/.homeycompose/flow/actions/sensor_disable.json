@@ -1,0 +1,59 @@
+{
+  "title": {
+    "en": "Disable a sensor for an alarm mode",
+    "no": "Deaktiver en sensor for en alarmmodus"
+  },
+  "titleFormatted": {
+    "en": "Disable [[sensor]] for [[mode]]",
+    "no": "Deaktiver [[sensor]] for [[mode]]"
+  },
+  "hint": {
+    "en": "The sensor is left out of the chosen mode until it is enabled again, also after a restart. Does not stop an alarm or an entry delay that has started.",
+    "no": "Sensoren holdes utenfor valgt modus til den aktiveres igjen, også etter omstart. Stopper ikke en alarm eller en inngangsforsinkelse som er i gang."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "sensor",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "placeholder": {
+        "en": "Search for a sensor",
+        "no": "Søk etter sensor"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Alarm mode",
+        "no": "Alarmmodus"
+      },
+      "values": [
+        {
+          "id": "home",
+          "label": {
+            "en": "Home",
+            "no": "Hjemme"
+          }
+        },
+        {
+          "id": "away",
+          "label": {
+            "en": "Away",
+            "no": "Borte"
+          }
+        },
+        {
+          "id": "both",
+          "label": {
+            "en": "Home and Away",
+            "no": "Hjemme og Borte"
+          }
+        }
+      ]
+    }
+  ]
+}

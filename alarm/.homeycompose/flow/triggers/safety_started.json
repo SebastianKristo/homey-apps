@@ -1,0 +1,94 @@
+{
+  "title": {
+    "en": "Fire or water alarm starts",
+    "no": "Brann- eller vannalarm starter"
+  },
+  "titleFormatted": {
+    "en": "[[type]] alarm starts",
+    "no": "[[type]]-alarm starter"
+  },
+  "hint": {
+    "en": "Once per incident. More sensors are added to the same incident. Monitored in every alarm mode.",
+    "no": "Én gang per hendelse. Flere sensorer legges til den samme hendelsen. Overvåkes i alle alarmmoduser."
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "values": [
+        {
+          "id": "any",
+          "label": {
+            "en": "Fire or water",
+            "no": "Brann eller vann"
+          }
+        },
+        {
+          "id": "fire",
+          "label": {
+            "en": "Fire",
+            "no": "Brann"
+          }
+        },
+        {
+          "id": "water",
+          "label": {
+            "en": "Water",
+            "no": "Vann"
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "type",
+      "type": "string",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "example": "Brann"
+    },
+    {
+      "name": "type_id",
+      "type": "string",
+      "title": {
+        "en": "Type ID",
+        "no": "Type-ID"
+      },
+      "example": "fire"
+    },
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Røykvarsler kjøkken"
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "title": {
+        "en": "Room",
+        "no": "Rom"
+      },
+      "example": "Kjøkken"
+    },
+    {
+      "name": "sensors",
+      "type": "string",
+      "title": {
+        "en": "All sensors",
+        "no": "Alle sensorer"
+      },
+      "example": "Røykvarsler kjøkken, Røykvarsler gang"
+    }
+  ]
+}

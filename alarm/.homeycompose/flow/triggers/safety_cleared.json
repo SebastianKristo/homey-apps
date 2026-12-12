@@ -1,0 +1,90 @@
+{
+  "title": {
+    "en": "Sensors no longer report fire or water",
+    "no": "Sensorene melder ikke lenger brann eller vann"
+  },
+  "titleFormatted": {
+    "en": "Sensors no longer report [[type]]",
+    "no": "Sensorene melder ikke lenger [[type]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "values": [
+        {
+          "id": "any",
+          "label": {
+            "en": "Fire or water",
+            "no": "Brann eller vann"
+          }
+        },
+        {
+          "id": "fire",
+          "label": {
+            "en": "Fire",
+            "no": "Brann"
+          }
+        },
+        {
+          "id": "water",
+          "label": {
+            "en": "Water",
+            "no": "Vann"
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "type",
+      "type": "string",
+      "title": {
+        "en": "Type",
+        "no": "Type"
+      },
+      "example": "Brann"
+    },
+    {
+      "name": "type_id",
+      "type": "string",
+      "title": {
+        "en": "Type ID",
+        "no": "Type-ID"
+      },
+      "example": "fire"
+    },
+    {
+      "name": "sensor",
+      "type": "string",
+      "title": {
+        "en": "Sensor",
+        "no": "Sensor"
+      },
+      "example": "Røykvarsler kjøkken"
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "title": {
+        "en": "Room",
+        "no": "Rom"
+      },
+      "example": "Kjøkken"
+    },
+    {
+      "name": "sensors",
+      "type": "string",
+      "title": {
+        "en": "All sensors",
+        "no": "Alle sensorer"
+      },
+      "example": "Røykvarsler kjøkken, Røykvarsler gang"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Hjemmealarm (no.kristo.alarm)
 
-Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og UniFi Protect-kameraer.
+Innbrudds-, brann- og vannalarm for Homey Pro med Ring Keypad, Aqara dør-/vindussensorer og UniFi Protect-kameraer.
 
 ## Oppsett
 
@@ -20,6 +20,27 @@ Innbruddsalarm for Homey Pro med Ring Keypad V2, Aqara dør-/vindussensorer og U
    - Trykk *Send testvarsel*. Resultatet vises under knappen (tidslinje OK / push sendt til … / feilmelding).
 
 **Push til mobilen:** Homey lar ikke apper sende push selv. Lag derfor én Flow: *Når* Hjemmealarm «Varsel sendt» → *Så* «Send push-varsel» med taggen **Tekst**. Bruk taggen «Er alarm» i et Og-kort hvis noen bare skal ha alarmer. Alternativ: Homey-appen → Innstillinger → Varsler → slå på push for Hjemmealarm.
+
+## Brann og vann (1.1.0)
+
+Alle sensorer i Homey med røyk, varme, CO eller vannlekkasje overvåkes hele døgnet, uansett alarmmodus. Under **Brann og vann** i innstillingene tar du ut sensorer som ikke skal være med, og velger sirener og vannstopp.
+
+| Hendelse | Det som skjer |
+|---|---|
+| Første sensor melder | Varsel (kategori Alarm), Flow-kortet «[type]-alarm starter», sirener hvis valgt, røyk/CO vises på Ring Keypad |
+| Flere sensorer melder | Legges til den samme hendelsen, med eget varsel |
+| Lekkasje | Valgte ventiler/brytere slås **av**. Appen slår dem aldri på igjen |
+| Ingen kvitterer | Varselet gjentas hvert 5. minutt (kan endres) |
+| Kvittering | Stopper gjentatte varsler og sirenene appen styrer. Sensorene og fysiske røykvarslere avstilles ikke |
+| Ingen sensor melder lenger | Varsel og Flow-kortet «Sensorene melder ikke lenger [type]» |
+
+Kvitter fra innstillingssiden, med riktig kode + Av på tastaturet, med knappen på enhetene **Brannalarm** / **Vannalarm**, eller med Flow-kortet «Kvitter [type]-varselet».
+
+Utfallsfilteret for innbrudd gjelder ikke her: én røykvarsler eller lekkasjesensor som melder, er nok.
+
+## Deaktivere en sensor for en modus (1.1.0)
+
+Flow-kortene «Deaktiver [sensor] for [Hjemme/Borte/begge]» og «Aktiver [sensor] for …» holder en sensor utenfor en modus til den aktiveres igjen, også etter omstart. Eksempel: bevegelsessensoren i stua er ute av Hjemme mens robotstøvsugeren går. Deaktiverte sensorer står i armeringsvarselet og øverst på innstillingssiden.
 
 ## Hvordan utfallsbeskyttelsen virker
 
@@ -75,6 +96,8 @@ Volum for tale, tastelyd og sirene stilles under enhetens innstillinger.
 
 **Når** (push): Varsel sendt (Tekst, Kategori, Er alarm).
 
-**Så**: Sett alarmmodus, Behandle kode fra tastatur, Utløs alarmen, Stopp sirenen, Spill ringelyd / Start sirene / Vis alarmstatus på tastatur.
+**Brann og vann**: *Når* [type]-alarm starter / Sensorene melder ikke lenger [type], *Og* [type]-alarm er aktiv, *Så* Kvitter [type]-varselet.
+
+**Så**: Deaktiver / Aktiver [sensor] for [modus], Sett alarmmodus, Behandle kode fra tastatur, Utløs alarmen, Stopp sirenen, Spill ringelyd / Start sirene / Vis alarmstatus på tastatur.
 
 Eksempel på push med bilde: *Kamerabilde fra alarmen er klart* → *Send push-varsel med bilde* med `Stillbilde`-tokenet. Ta et ferskt bilde først med UniFi Protect-kortet hvis du vil.
