@@ -14,5 +14,9 @@
   "1.3.0": {
     "en": "Privacy mode: indoor UniFi Protect cameras stop recording and the previous mode is restored. Shared by everyone (device, flow, settings and the KI MSH app). Choose cameras in the settings. Room scenes: creates the moods Maks lys, Komfort, Middag and TV-kveld in every room with lights. Bin collection: waste types with interval, the next pickup is shown in KI MSH. Charging: what EV charging costs (the charger or the Tesla × the electricity price from KI Energi), per session, month and year, an estimate for the next charge in the cheapest hours, and savings compared with diesel – shown in the Tesla popup in KI MSH.",
     "no": "Privatmodus: innendørs UniFi Protect-kameraer slutter å ta opp, og forrige modus settes tilbake. Felles for alle (enhet, flow, innstillinger og KI MSH-appen). Velg kameraer i innstillingene. Romscener: lager stemningene Maks lys, Komfort, Middag og TV-kveld i hvert rom med lys. Søppeltømming: avfallstyper med intervall, neste henting vises i KI MSH. Lading: hva elbil-ladingen koster (laderen eller Teslaen × strømprisen fra KI Energi), per økt, måned og år, estimat for neste lading på de billigste timene, og sparing mot diesel – vises i Tesla-popupen i KI MSH."
+  },
+  "1.3.1": {
+    "en": "Night mode no longer does anything until you choose it: automatic on (time and everyone asleep), turning off lights and pausing music are now off by default. Settings that still had the old defaults are switched off.",
+    "no": "Nattmodus gjør ikke lenger noe før du velger det: automatisk på (klokkeslett og alle sover), slukking av lys og pause av musikk er nå av som standard. Innstillinger som fortsatt hadde de gamle standardene, skrus av."
   }
 }

@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { HomeyAPI } = require('homey-api');
-const { merge, minOf } = require('./lib/config');
+const { merge, migrate, minOf } = require('./lib/config');
 const Night = require('./lib/Night');
 const System = require('./lib/System');
 const Opphold = require('./lib/Opphold');
@@ -15,6 +15,8 @@ const Lading = require('./lib/Lading');
 class NattmodusApp extends Homey.App {
 
   async onInit() {
+    const raw = this.homey.settings.get('config');
+    if (raw && !(raw.v >= 2)) this.homey.settings.set('config', migrate(raw));
     this.config = merge(this.homey.settings.get('config'));
     this.triggers = {
       on: this.homey.flow.getTriggerCard('night_on'),
