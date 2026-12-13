@@ -26,5 +26,9 @@
   "1.1.0": {
     "en": "Fire and water alarm: smoke, heat, CO and leak sensors are monitored in every alarm mode, with repeated alerts until acknowledged, sirens, and automatic water shut-off. New Fire alarm and Water alarm devices. Sensors can be disabled per alarm mode from a Flow.",
     "no": "Brann- og vannalarm: røyk-, varme-, CO- og lekkasjesensorer overvåkes i alle alarmmoduser, med gjentatte varsler til noen kvitterer, sirener og automatisk vannstopp. Nye enheter Brannalarm og Vannalarm. Sensorer kan deaktiveres per alarmmodus fra en Flow."
+  },
+  "1.1.2": {
+    "en": "New App Store image.",
+    "no": "Nytt bilde i App Store."
   }
 }

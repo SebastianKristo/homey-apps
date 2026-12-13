@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
+<defs>
+<linearGradient id="vegg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A55"/><stop offset="1" stop-color="#3C4F72"/></linearGradient>
+<linearGradient id="gulv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98A5E"/><stop offset="1" stop-color="#8E6744"/></linearGradient>
+<radialGradient id="lys" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6FE3A5" stop-opacity=".55"/><stop offset="1" stop-color="#6FE3A5" stop-opacity="0"/></radialGradient>
+<linearGradient id="natt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1433"/><stop offset="1" stop-color="#27407A"/></linearGradient>
+</defs>
+<!-- Gangen en kveld: ytterdøren er låst og alarmpanelet på veggen lyser grønt -->
+<rect width="1000" height="700" fill="url(#vegg)"/>
+<rect y="560" width="1000" height="140" fill="url(#gulv)"/>
+<rect y="544" width="1000" height="18" fill="#E9E2D6"/>
+<g stroke="#7A5637" stroke-width="3" opacity=".5"><path d="M0 610H1000M0 656H1000M180 562V610M520 562V610M860 562V610M340 610V656M700 610V656"/></g>
+<!-- Ytterdør med vindu -->
+<rect x="96" y="150" width="270" height="412" rx="6" fill="#E9E2D6"/>
+<rect x="114" y="168" width="234" height="394" rx="4" fill="#1F7A6C"/>
+<rect x="150" y="204" width="162" height="150" rx="8" fill="url(#natt)"/>
+<g fill="#fff"><circle cx="186" cy="236" r="2.5"/><circle cx="244" cy="262" r="2"/><circle cx="286" cy="228" r="2.5"/><circle cx="210" cy="300" r="2"/></g>
+<circle cx="270" cy="296" r="20" fill="#FFF3C4"/><circle cx="280" cy="288" r="18" fill="#17275A"/>
+<path d="M231 204V354M150 279H312" stroke="#E9E2D6" stroke-width="8"/>
+<rect x="150" y="390" width="162" height="136" rx="8" fill="#19695D"/>
+<rect x="306" y="372" width="20" height="62" rx="10" fill="#F2C14E"/><circle cx="316" cy="452" r="9" fill="#F2C14E"/>
+<!-- Alarmpanelet -->
+<circle cx="520" cy="330" r="170" fill="url(#lys)"/>
+<rect x="446" y="226" width="148" height="208" rx="22" fill="#F4F5F7"/>
+<rect x="466" y="246" width="108" height="42" rx="10" fill="#1D2433"/>
+<circle cx="486" cy="267" r="8" fill="#35C98A"/><rect x="504" y="261" width="54" height="12" rx="6" fill="#5E6B85"/>
+<g fill="#C9CED8"><circle cx="486" cy="318" r="11"/><circle cx="520" cy="318" r="11"/><circle cx="554" cy="318" r="11"/><circle cx="486" cy="352" r="11"/><circle cx="520" cy="352" r="11"/><circle cx="554" cy="352" r="11"/><circle cx="486" cy="386" r="11"/><circle cx="520" cy="386" r="11"/><circle cx="554" cy="386" r="11"/></g>
+<rect x="476" y="412" width="88" height="8" rx="4" fill="#35C98A"/>
+<!-- Bevegelsessensor i hjørnet -->
+<path d="M930 92l48-22v74l-48-12Z" fill="#F4F5F7"/><circle cx="948" cy="110" r="6" fill="#E5533D"/>
+<!-- Knaggrekke med jakke og skjerf -->
+<rect x="660" y="206" width="270" height="16" rx="8" fill="#8E6744"/>
+<g fill="#E9E2D6"><circle cx="700" cy="222" r="9"/><circle cx="790" cy="222" r="9"/><circle cx="880" cy="222" r="9"/></g>
+<path d="M664 250c0-16 16-26 36-26s36 10 36 26v170c0 8-6 14-14 14h-44c-8 0-14-6-14-14Z" fill="#E5533D"/>
+<path d="M700 224V434" stroke="#B83C2A" stroke-width="5"/>
+<path d="M772 226h36v150c0 10-8 18-18 18s-18-8-18-18Z" fill="#F2C14E"/>
+<!-- Benk med sko og plante -->
+<rect x="650" y="486" width="290" height="20" rx="8" fill="#8E6744"/><path d="M672 506v54M918 506v54" stroke="#6E4E32" stroke-width="12" stroke-linecap="round"/>
+<path d="M700 548c0-12 10-18 24-18h20c16 0 30 10 30 22v6h-74Z" fill="#1D2433"/><path d="M790 548c0-12 10-18 24-18h20c16 0 30 10 30 22v6h-74Z" fill="#1D2433"/>
+<path d="M866 486l8-56h44l8 56Z" fill="#E9E2D6"/>
+<g fill="#35C98A"><path d="M896 432c-30-20-40-58-22-92 22 24 30 58 22 92Z"/><path d="M898 432c2-36 24-62 58-70-4 34-24 58-58 70Z"/><path d="M896 432c-8-30 0-66 20-92 14 32 6 66-20 92Z" fill="#1F7A6C"/></g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
+<defs>
+<linearGradient id="vegg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE6DC"/><stop offset="1" stop-color="#E4F4EE"/></linearGradient>
+<linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EC3F4"/><stop offset="1" stop-color="#D6F0FF"/></linearGradient>
+<linearGradient id="gulv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9B48A"/><stop offset="1" stop-color="#BE9468"/></linearGradient>
+</defs>
+<!-- Stue en varm sommerdag: tårnvifte på gulvet og bordvifte på skjenken -->
+<rect width="1000" height="700" fill="url(#vegg)"/>
+<rect y="560" width="1000" height="140" fill="url(#gulv)"/><rect y="546" width="1000" height="16" fill="#fff"/>
+<!-- Vindu med sol -->
+<rect x="90" y="96" width="330" height="330" rx="10" fill="#fff"/><rect x="108" y="114" width="294" height="294" rx="4" fill="url(#himmel)"/>
+<circle cx="322" cy="190" r="44" fill="#FFD766"/><circle cx="322" cy="190" r="66" fill="#FFD766" opacity=".3"/>
+<path d="M108 372c50-40 100-44 150-16s96 22 144-14v66H108Z" fill="#59B88A"/>
+<path d="M255 114V408M108 261H402" stroke="#fff" stroke-width="12"/>
+<rect x="76" y="424" width="358" height="18" rx="6" fill="#fff"/>
+<path d="M96 96c-6 110 4 210 30 300H82V96Z" fill="#2C9C8C" opacity=".85"/>
+<!-- Tårnvifte -->
+<ellipse cx="560" cy="588" rx="74" ry="14" fill="#1D5E55"/>
+<rect x="516" y="200" width="88" height="384" rx="30" fill="#F7F8FA"/>
+<rect x="534" y="262" width="52" height="270" rx="18" fill="#2C9C8C"/>
+<g stroke="#F7F8FA" stroke-width="5"><path d="M547 270V524M560 266V528M573 270V524"/></g>
+<g fill="#2C9C8C"><circle cx="544" cy="232" r="6"/><circle cx="560" cy="232" r="6"/></g><circle cx="578" cy="232" r="6" fill="#35C98A"/>
+<!-- Skjenk med bordvifte og plante -->
+<rect x="670" y="420" width="290" height="128" rx="10" fill="#A9774A"/><rect x="684" y="436" width="126" height="96" rx="6" fill="#BE9468"/><rect x="820" y="436" width="126" height="96" rx="6" fill="#BE9468"/>
+<circle cx="798" cy="484" r="5" fill="#7A5637"/><circle cx="832" cy="484" r="5" fill="#7A5637"/>
+<path d="M686 548v22M944 548v22" stroke="#7A5637" stroke-width="12" stroke-linecap="round"/>
+<ellipse cx="760" cy="416" rx="50" ry="9" fill="#1D5E55"/><path d="M752 414l4-52h8l4 52Z" fill="#F7F8FA"/>
+<circle cx="760" cy="296" r="76" fill="#F7F8FA"/><circle cx="760" cy="296" r="62" fill="#DDF1EC"/>
+<g fill="#2C9C8C"><path d="M760 296c-10-34 4-58 28-58 16 20 6 46-28 58Z"/><path d="M760 296c34-8 58 6 58 30-20 16-46 4-58-30Z" transform="rotate(60 760 296)"/><path d="M760 296c-10-34 4-58 28-58 16 20 6 46-28 58Z" transform="rotate(240 760 296)"/></g>
+<circle cx="760" cy="296" r="13" fill="#F7F8FA"/>
+<path d="M876 420l8-58h44l8 58Z" fill="#fff"/>
+<g fill="#35C98A"><path d="M906 364c-30-20-40-58-22-92 22 24 30 58 22 92Z"/><path d="M908 364c2-36 24-62 58-70-4 34-24 58-58 70Z"/></g><path d="M906 364c-8-30 0-66 20-92 14 32 6 66-20 92Z" fill="#1F7A6C"/>
+<!-- Luftstrøm -->
+<g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"><path d="M470 300c-40 0-56-24-36-40"/><path d="M480 360c-70 0-100-10-130 10"/><path d="M470 420c-36 0-50 22-34 38"/><path d="M660 250c-30-4-42-22-30-36"/><path d="M664 320c-24 0-36 6-48 16"/></g>
+</svg>
