@@ -1,6 +1,6 @@
 {
   "id": "no.kristo.alarm",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -11,8 +11,8 @@
     "no": "Hjemmealarm"
   },
   "description": {
-    "en": "Burglar, fire and water alarm for Homey with Ring Keypad, smart dropout protection and notifications",
-    "no": "Innbrudds-, brann- og vannalarm for Homey med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
+    "en": "Burglar, fire and water alarm with Ring Keypad, smart dropout protection and notifications",
+    "no": "Innbrudds-, brann- og vannalarm med Ring Keypad, smart beskyttelse mot sensorutfall og varsler"
   },
   "category": [
     "security"

@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "Homey system",
-    "no": "Homey-system"
+    "en": "System status",
+    "no": "Systemstatus"
   },
   "class": "sensor",
   "capabilities": [

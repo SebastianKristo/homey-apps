@@ -1,18 +1,18 @@
 {
   "id": "no.kristo.nattmodus",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "Homey Add-ons",
-    "no": "Homey-tillegg"
+    "en": "Home Add-ons",
+    "no": "Hustillegg"
   },
   "description": {
-    "en": "Night mode and privacy mode for the whole house, who stays where night by night, power consumption per device, calendars, and Homey system sensors",
-    "no": "Nattmodus og privatmodus for hele huset, hvem som sover hvor natt for natt, strømforbruk per enhet, kalendere, og sensorer for Homey-systemet"
+    "en": "Night mode and privacy mode for the whole house, who stays where night by night, power consumption per device, calendars, and system sensors",
+    "no": "Nattmodus og privatmodus for hele huset, hvem som sover hvor natt for natt, strømforbruk per enhet, kalendere, og sensorer for systemet"
   },
   "category": [
     "tools"
