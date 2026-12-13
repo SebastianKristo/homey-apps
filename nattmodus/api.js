@@ -36,4 +36,7 @@ module.exports = {
   // Dieselprisen fra SSB på nytt (innstillingene)
   async oppdaterDiesel({ homey }) { await homey.app.lading.diesel.oppdater(true); return homey.app.lading.status().sammenligning; },
   async getSystem({ homey }) { return homey.app.system.data; },
+  // Enhetsforbruk (1.5.0): kWh og kr per enhet, kategorier, kurser og huset; eldre måneder fra arkivet
+  async getForbruk({ homey }) { return homey.app.forbruk.status(); },
+  async getForbrukHistorikk({ homey, query }) { return homey.app.forbruk.historikk((query || {}).maned); },
 };

@@ -156,6 +156,14 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Enhetsforbruk|Device consumption"></div>
+    <div class="hint" data-t="Alle enheter som måler strøm finnes automatisk. kWh og kroner (spotpris og Norgespris) per enhet i dag, denne måneden og i år, sortert i kategorier, rom og kurser. KI MSH viser det under Strøm → Kurser. Kurs leses fra navnet eller sonen («K3 Stue»), eller settes her.|Every device that meters power is found automatically. kWh and cost (spot price and Norgespris) per device today, this month and this year, sorted into categories, rooms and circuits. KI MSH shows it under Power → Circuits. The circuit is read from the name or zone («K3 Living room»), or set here."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Norgespris|Norgespris"></div><div class="d" data-t="energidelen, kr/kWh inkl. mva|energy part, NOK/kWh incl. VAT"></div></div><input type="number" inputmode="decimal" data-k="forbruk.norgespris" min="0" max="5" step="0.01"></div>
+    <div id="fsum" class="hint" style="margin-top:8px"></div>
+    <div id="flist"></div>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
@@ -189,7 +197,7 @@
   </div>
 </div>
 <script>
-  let H, S = null, Z = null, O = null, K = null, lang = 'no';
+  let H, S = null, Z = null, O = null, K = null, F = null, lang = 'no';
   const $ = (s) => document.querySelector(s);
   const t = (pair) => { const [no, en] = String(pair).split('|'); return lang === 'no' ? no : (en || no); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -266,6 +274,27 @@
   }
   async function loadO() { try { O = await api('GET', '/opphold'); paintO(); } catch (e) { /* */ } }
 
+  // Enhetsforbruk (1.5.0)
+  const FKAT = [['', 'Automatisk|Automatic'], ['panelovn', 'Panelovner|Panel heaters'], ['gulvvarme', 'Gulvvarme|Floor heating'], ['varmepumpe', 'Varmepumpe|Heat pump'], ['varmtvann', 'Varmtvann|Hot water'], ['belysning', 'Belysning|Lighting'], ['hvitvarer', 'Hvitvarer|Appliances'], ['elbil', 'Elbil|EV'], ['media', 'Media|Media'], ['data', 'Data og nettverk|Computers and network'], ['ovrig', 'Øvrig|Other']];
+  const kn = (x, n = 1) => (x == null ? '–' : Number(x).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { maximumFractionDigits: n, minimumFractionDigits: n }));
+  function paintF() {
+    if (!F || !S) return;
+    const ov = (S.config.forbruk && S.config.forbruk.overstyr) || [];
+    const o = (id) => ov.find((x) => x.id === id) || {};
+    const h = F.hus || {};
+    $('#fsum').textContent = `${t('Kilde|Source')}: ${F.hovedmaaler ? F.hovedmaaler.navn : t('summen av enhetene|sum of the devices')} · ${t('I dag|Today')} ${kn(h.dag && h.dag.kwh)} kWh · ${t('Måneden|Month')} ${kn(h.maaned && h.maaned.kwh, 0)} kWh · ${kn(h.maaned && h.maaned.spot, 0)} kr · ${F.enheter.length} ${t('enheter|devices')}`;
+    $('#flist').innerHTML = F.enheter.map((e) => `<div class="row"><div class="l"><div class="t">${esc(e.navn)}${e.skjul ? ' · ' + t('skjult|hidden') : ''}</div><div class="d">${esc(e.sone || '–')} · ${kn(e.maaned.kwh)} kWh ${t('denne måneden|this month')} · ${e.effekt_w != null ? kn(e.effekt_w, 0) + ' W' : ''} · ${esc(FKAT.find((k) => k[0] === e.kategori) ? t(FKAT.find((k) => k[0] === e.kategori)[1]) : e.kategori)}</div>
+      <div class="grid" style="grid-template-columns:2fr 1fr auto;margin-top:6px"><select data-fkat="${esc(e.id)}">${FKAT.map(([v, l]) => `<option value="${v}"${(o(e.id).kategori || '') === v ? ' selected' : ''}>${esc(t(l))}</option>`).join('')}</select><input type="text" data-fkurs="${esc(e.id)}" placeholder="${esc(e.kurs || 'K1')}" value="${esc(o(e.id).kurs || '')}"><span class="x" data-fskjul="${esc(e.id)}">${e.skjul ? '👁' : '×'}</span></div></div></div>`).join('') || `<div class="hint">${t('Ingen enheter som måler strøm ennå.|No devices that meter power yet.')}</div>`;
+  }
+  function setOv(id, patch) {
+    const ov = ((S.config.forbruk && S.config.forbruk.overstyr) || []).filter((x) => x.id !== id);
+    const cur = { ...(((S.config.forbruk && S.config.forbruk.overstyr) || []).find((x) => x.id === id) || {}), ...patch, id };
+    Object.keys(cur).forEach((k) => { if (cur[k] === '' || cur[k] === false || cur[k] == null) delete cur[k]; });
+    if (Object.keys(cur).length > 1) ov.push(cur);
+    return save({ 'forbruk.overstyr': ov }).then(loadF);
+  }
+  async function loadF() { try { F = await api('GET', '/forbruk'); paintF(); } catch (e) { /* */ } }
+
   async function save(patch) {
     const c = JSON.parse(JSON.stringify(S.config));
     for (const [k, v] of Object.entries(patch)) { const p = k.split('.'); let o = c; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; }
@@ -276,6 +305,7 @@
 
   async function load() {
     try { S = await api('GET', '/status'); } catch (e) { H.alert(String(e.message || e)); }
+    paintF();
     paint();
   }
 
@@ -297,6 +327,8 @@
         try { const r = await api('POST', '/ical/test', { id: ktest.dataset.ktest }); out.className = 'ok'; out.textContent = '✓ ' + r.hendelser + ' ' + t('hendelser|events'); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
         return;
       }
+      const fsk = ev.target.closest('[data-fskjul]');
+      if (fsk && S) { const id = fsk.dataset.fskjul, e = F && F.enheter.find((x) => x.id === id); return setOv(id, { skjul: !(e && e.skjul) }); }
       const cam = ev.target.closest('[data-cam]');
       if (cam && S && K) {
         const v = (S.config.privat && S.config.privat.kameraer) || [];
@@ -354,12 +386,15 @@
       save({ ['on_actions.' + k]: [...list] });
     });
     document.addEventListener('change', (ev) => {
+      const fk = ev.target.closest('[data-fkat]'); if (fk) return setOv(fk.dataset.fkat, { kategori: fk.value });
+      const fu = ev.target.closest('[data-fkurs]'); if (fu) return setOv(fu.dataset.fkurs, { kurs: fu.value.trim().toUpperCase() });
       const el = ev.target.closest('input[data-k],select[data-k]');
       if (el) save({ [el.dataset.k]: el.type === 'number' ? Number(el.value) : el.value });
     });
-    Promise.all([load(), loadO(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    Promise.all([load(), loadO(), loadF(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);
     setInterval(loadO, 60000);
+    setInterval(loadF, 60000);
   }
 </script>
 </body>
