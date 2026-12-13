@@ -85,7 +85,8 @@ class Lading {
       const mva = p && typeof p.mva === 'number' ? p.mva : 0.25;
       const paa = total != null && spot != null ? total - spot : 0;
       const timer = ((p && p.timer) || []).map((t) => ({ start: Date.parse(t.start), pris: Number(t.spot_eks_mva) * (1 + mva) + paa })).filter((t) => isFinite(t.start) && isFinite(t.pris));
-      this.pris = { t: Date.now(), total: total != null ? total : spot, spot, timer };
+      const strompris = s && s.pris && typeof s.pris.strompris === 'number' ? s.pris.strompris : null;
+      this.pris = { t: Date.now(), total: total != null ? total : spot, spot, strompris, norgespris_aktiv: !!(s && s.pris && s.pris.norgespris_aktiv), timer };
     } catch (e) {
       this.pris = { ...this.pris, t: Date.now() - 4 * MIN }; // prøv igjen om et minutt
     }

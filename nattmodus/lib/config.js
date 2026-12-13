@@ -51,6 +51,12 @@ const DEFAULTS = {
     dieselpris_auto: true,
     hurtigpris: 4.5,
   },
+  // Enhetsforbruk (1.5.0): Norgespris (energidelen, kr/kWh inkl. mva) og overstyringer per enhet
+  // overstyr: [{ id, kategori, kurs: 'K3', amp: 16, skjul }]
+  forbruk: {
+    norgespris: 0.5,
+    overstyr: [],
+  },
   // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
   kalendere: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.

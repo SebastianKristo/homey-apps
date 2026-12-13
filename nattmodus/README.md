@@ -32,6 +32,18 @@ Sammenhengende netter blir opphold. Planlagte opphold legges inn på innstilling
   `kommende`, `her_naa`, `netter_i_aar`, `besok_i_aar`, `personer`).
 - `POST /opphold/plan` `{ person, start, slutt }`, `DELETE /opphold/plan/:id`, `POST /opphold/natt/slett` `{ dato, person }`.
 
+## Enhetsforbruk (1.5.0)
+
+KI Enhetsforbruk for Homey. Alle enheter som måler strøm finnes automatisk – med energimåler (`meter_power`) brukes
+økningen, ellers effekten (`measure_power`, eller Homeys eget anslag) × tid. Per enhet føres kWh og kroner med spotpris
+og med Norgespris for i dag, denne måneden og i år (prisen fra KI Energi, med nettleie og avgifter). Hele huset kommer
+fra hovedmåleren (HAN/Tibber Pulse – Homeys «kumulative» måler), og døgn og måneder arkiveres (400 døgn, 120 måneder).
+
+Enhetene sorteres i kategorier (Oppvarming → Panelovner, Gulvvarme, Varmepumpe, Varmtvann · Belysning · Hvitvarer ·
+Elbil · Media · Data og nettverk · Øvrig), rom (sonen) og kurser. Kursen leses fra navnet eller sonen («K3 Stue»),
+eller settes per enhet i innstillingene, der kategorien også kan endres og enheter skjules. Enhetsgrupper, bilen og
+solceller telles ikke. KI MSH viser det under Strøm. API: `GET /forbruk`, `GET /forbruk/historikk?maned=YYYY-MM`.
+
 ## Elbil mot dieselbil (1.4.0)
 
 `lading.sammenligning` i `/status`: dieselbilen (Audi A6 2.0 TDI / 3.0 TDI quattro 2011 med reelt forbruk fra eiere, eller

@@ -22,5 +22,9 @@
   "1.4.0": {
     "en": "Calendars: add iCal links (iCloud, Google, Outlook, school, sports club …) in the settings. Homey fetches them, and the KI MSH app shows the events under Calendar. The links stay on Homey. EV vs diesel car: compare with an Audi A6 2011 (2.0 or 3.0 TDI) or your own car – range, cost of a full tank against a full charge at home and on a fast charger, cost per 10 km and where you charged. The diesel price is SSB's monthly average (or your own).",
     "no": "Kalendere: legg til iCal-lenker (iCloud, Google, Outlook, skole, idrettslag …) i innstillingene. Homey henter dem, og KI MSH-appen viser hendelsene under Kalender. Lenkene blir på Homey. Elbil mot dieselbil: sammenlign med en Audi A6 2011 (2.0 eller 3.0 TDI) eller egen bil – rekkevidde, hva full tank koster mot full lading hjemme og på hurtiglader, kostnad per mil og hvor du ladet. Dieselprisen er SSBs månedssnitt (eller din egen)."
+  },
+  "1.5.0": {
+    "en": "Device consumption (KI Enhetsforbruk for Homey): every device that meters power is found automatically, with kWh and cost at spot price and Norgespris per device for today, this month and this year, sorted into categories, rooms and circuits. The whole house comes from the main meter. KI MSH shows it under Power.",
+    "no": "Enhetsforbruk (KI Enhetsforbruk for Homey): alle enheter som måler strøm finnes automatisk, med kWh og kroner med spotpris og Norgespris per enhet for i dag, denne måneden og i år, sortert i kategorier, rom og kurser. Hele huset kommer fra hovedmåleren. KI MSH viser det under Strøm."
   }
 }
