@@ -26,5 +26,9 @@
   "1.5.0": {
     "en": "Device consumption (KI Enhetsforbruk for Homey): every device that meters power is found automatically, with kWh and cost at spot price and Norgespris per device for today, this month and this year, sorted into categories, rooms and circuits. The whole house comes from the main meter. KI MSH shows it under Power.",
     "no": "Enhetsforbruk (KI Enhetsforbruk for Homey): alle enheter som måler strøm finnes automatisk, med kWh og kroner med spotpris og Norgespris per enhet for i dag, denne måneden og i år, sortert i kategorier, rom og kurser. Hele huset kommer fra hovedmåleren. KI MSH viser det under Strøm."
+  },
+  "1.5.2": {
+    "en": "New App Store image.",
+    "no": "Nytt bilde i App Store."
   }
 }
