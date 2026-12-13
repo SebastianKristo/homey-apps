@@ -30,5 +30,9 @@
   "1.5.2": {
     "en": "New App Store image.",
     "no": "Nytt bilde i App Store."
+  },
+  "1.5.4": {
+    "en": "New device images that follow the Homey guidelines: the device drawn on a white background.",
+    "no": "Nye enhetsbilder etter Homeys krav: enheten tegnet på hvit bakgrunn."
   }
 }
