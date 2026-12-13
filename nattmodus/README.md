@@ -1,4 +1,4 @@
-# Homey-tillegg (no.kristo.nattmodus)
+# Hustillegg (no.kristo.nattmodus)
 
 Nattmodus for hele huset, opphold (hvem som sover hvor, natt for natt), Sonarr/Radarr-kalender og Homey-systemet som sensorer. Het «Nattmodus» før 1.1.0 (samme app-ID). Brukes av KI MSH-appen (Innstillinger-toppkortet «God natt»).
 
@@ -9,7 +9,7 @@ Nattmodus for hele huset, opphold (hvem som sover hvor, natt for natt), Sonarr/R
 - **Om morgenen:** kan slå Hjemmealarm av.
 - Klokkeslett-reglene slår til én gang per dag, så et manuelt valg etter tiden blir stående.
 
-Enheter: **Nattmodus** (av/på, status, neste vekking) og **Homey-system** (CPU-last, minne, lagring, oppetid, enheter, enheter offline, versjon).
+Enheter: **Nattmodus** (av/på, status, neste vekking) og **Systemstatus** (CPU-last, minne, lagring, oppetid, enheter, enheter offline, versjon).
 
 Flow: *Nattmodus slo seg på/av* (med kilde), *Nattmodus er på/av*, *Slå nattmodus på/av/veksle*, *Sett vekketid for hverdager/helg/alle dager*.
 

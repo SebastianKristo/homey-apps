@@ -34,5 +34,9 @@
   "1.5.4": {
     "en": "New device images that follow the Homey guidelines: the device drawn on a white background.",
     "no": "Nye enhetsbilder etter Homeys krav: enheten tegnet på hvit bakgrunn."
+  },
+  "1.5.5": {
+    "en": "The app is now called Home Add-ons. The device “Homey system” is now called “System status”.",
+    "no": "Appen heter nå Hustillegg. Enheten «Homey-system» heter nå «Systemstatus»."
   }
 }

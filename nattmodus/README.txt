@@ -1,1 +1,1 @@
-Night mode for the whole house: turns off the lights at bedtime, turns on and off automatically (time, everyone asleep, wake-up time, someone wakes up, everyone left), can set Home Alarm, and exposes the Homey system (CPU, memory, storage, uptime, devices offline) as sensors.
+Night mode for the whole house: turns off the lights at bedtime, turns on and off automatically (time, everyone asleep, wake-up time, someone wakes up, everyone left), can set Home Alarm, and exposes the system (CPU, memory, storage, uptime, devices offline) as sensors.

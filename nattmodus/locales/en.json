@@ -1,7 +1,7 @@
 {
   "device": {
     "nattmodus": "Night mode",
-    "system": "Homey system",
+    "system": "System status",
     "opphold": "Stays",
     "privatmodus": "Privacy mode"
   },

@@ -53,7 +53,7 @@ class NattmodusApp extends Homey.App {
     // Sonarr/Radarr: ny episode/film → flow, og «neste» på Opphold-enheten (hvert 30. min)
     this.homey.setTimeout(() => this.checkArr(), 60000);
     this.homey.setInterval(() => this.checkArr(), 30 * 60000);
-    this.log('Homey-tillegg startet');
+    this.log('Hustillegg startet');
   }
 
   registerFlowCards() {
