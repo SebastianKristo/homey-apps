@@ -137,14 +137,36 @@
     <div class="row first"><div class="l"><div class="t" data-t="Batteri|Battery"></div><div class="d">kWh</div></div><input type="number" inputmode="decimal" data-k="lading.kapasitet" min="10" max="200" step="1"></div>
     <div class="row"><div class="l"><div class="t" data-t="Laderens effekt|Charger power"></div><div class="d">kW</div></div><input type="number" inputmode="decimal" data-k="lading.effekt" min="1" max="22" step="0.1"></div>
     <div class="row"><div class="l"><div class="t" data-t="Strømforbruk|Consumption"></div><div class="d" data-t="kWh per mil|kWh per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.kwh_per_mil" min="0.5" max="5" step="0.1"></div>
-    <div class="row"><div class="l"><div class="t" data-t="Diesel­forbruk|Diesel consumption"></div><div class="d" data-t="liter per mil|litres per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.liter_per_mil" min="0.2" max="2" step="0.05"></div>
-    <div class="row"><div class="l"><div class="t" data-t="Dieselpris|Diesel price"></div><div class="d" data-t="kr per liter|NOK per litre"></div></div><input type="number" inputmode="decimal" data-k="lading.dieselpris" min="5" max="50" step="0.1"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Hurtiglader|Fast charger"></div><div class="d" data-t="kr per kWh (over 22 kW borte)|NOK per kWh (over 22 kW away)"></div></div><input type="number" inputmode="decimal" data-k="lading.hurtigpris" min="1" max="15" step="0.05"></div>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Elbil mot dieselbil|EV vs diesel car"></div>
+    <div class="hint" data-t="Hva du sparer: rekkevidde, hva det koster å fylle tanken mot å lade fullt (hjemme og på hurtiglader) og per mil. Forbruket er reelt snitt fra eiere, ikke EU-tallet.|What you save: range, what filling the tank costs against a full charge (at home and on a fast charger) and per 10 km. Consumption is the owners' real average, not the EU figure."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Dieselbil|Diesel car"></div></div><select data-k="lading.diesel_bil"><option value="a6_2011_20tdi">Audi A6 2.0 TDI (2011) · 0,64 l/mil</option><option value="a6_2011_30tdi">Audi A6 3.0 TDI quattro (2011) · 0,69 l/mil</option><option value="egen" data-t="Egen bil|My own car"></option></select></div>
+    <div id="degen">
+      <div class="row"><div class="l"><div class="t" data-t="Navn|Name"></div></div><input type="text" data-k="lading.diesel_navn" placeholder="VW Passat 2.0 TDI"></div>
+      <div class="row"><div class="l"><div class="t" data-t="Diesel­forbruk|Diesel consumption"></div><div class="d" data-t="liter per mil|litres per 10 km"></div></div><input type="number" inputmode="decimal" data-k="lading.liter_per_mil" min="0.2" max="2" step="0.01"></div>
+      <div class="row"><div class="l"><div class="t" data-t="Tank|Tank"></div><div class="d" data-t="liter|litres"></div></div><input type="number" inputmode="decimal" data-k="lading.tank" min="20" max="150" step="1"></div>
+    </div>
+    <div class="row"><div class="l"><div class="t" data-t="Dieselpris fra SSB|Diesel price from SSB"></div><div class="d" id="dsub"></div></div><div class="tg" data-k="lading.dieselpris_auto"></div></div>
+    <div class="row" id="degenpris"><div class="l"><div class="t" data-t="Egen dieselpris|Own diesel price"></div><div class="d" data-t="kr per liter|NOK per litre"></div></div><input type="number" inputmode="decimal" data-k="lading.dieselpris" min="5" max="50" step="0.1"></div>
+    <div class="btn" data-act="diesel" data-t="Hent dieselpris på nytt|Fetch diesel price again"></div>
+    <div id="cmp" style="margin-top:10px"></div>
   </div>
 
   <div class="card">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
+  </div>
+
+  <div class="card">
+    <div class="ttl" data-t="Kalendere|Calendars"></div>
+    <div class="hint" data-t="Lim inn en iCal-lenke (iCloud: Del kalender → Offentlig kalender, Google: Innstillinger → Hemmelig adresse i iCal-format, Outlook: Publiser kalender → ICS). KI MSH viser hendelsene under Kalender. Lenken blir på Homey.|Paste an iCal link (iCloud: Share calendar → Public calendar, Google: Settings → Secret address in iCal format, Outlook: Publish calendar → ICS). KI MSH shows the events under Calendar. The link stays on Homey."></div>
+    <div id="klist"></div>
+    <div class="grid" style="margin-top:6px;grid-template-columns:1fr 2fr auto"><input type="text" id="kn" placeholder="Familie"><input type="url" id="ku" placeholder="webcal://…"><input type="color" id="kf" value="#73b9f2" style="width:44px;padding:0"></div>
+    <div class="btn" data-act="kal" data-t="Legg til kalender|Add calendar"></div><span id="tkal"></span>
   </div>
 
   <div class="card">
@@ -205,10 +227,30 @@
     }
     const SO = (S.soppel && S.soppel.typer) || [], SL = c.soppel || [];
     $('#slist').innerHTML = SL.map((x, i) => { const n = SO.find((y) => y.navn === x.navn); return `<div class="usr"><span>${esc(x.navn)}</span><span class="s">${n ? (n.dager === 0 ? t('i dag|today') : n.dager === 1 ? t('i morgen|tomorrow') : dato(n.dato.slice(0, 10))) : '–'} · ${x.hver === 7 ? t('ukentlig|weekly') : t('hver|every') + ' ' + x.hver + ' ' + t('dager|days')} <span class="x" data-sdel="${i}">×</span></span></div>`; }).join('') || `<div class="hint">–</div>`;
+    $('#klist').innerHTML = (c.kalendere || []).map((k) => `<div class="usr"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${esc(k.farge || '#73b9f2')}"></span>${esc(k.navn || '–')}</span><span class="s">${esc(k.vert || '')} <span class="x" data-ktest="${esc(k.id)}">↻</span> <span class="x" data-kdel="${esc(k.id)}">×</span></span></div>`).join('') || `<div class="hint">–</div>`;
     const LD = S.lading || {}, kr = (v) => (v == null ? '–' : Math.round(v).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB') + ' kr');
     const lst = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${t(k)}</div></div>`;
     $('#lstat').innerHTML = lst(LD.lader ? (LD.kw || 0).toFixed(1) + ' kW' : t('Lader ikke|Not charging'), (LD.ladere && LD.ladere.length ? LD.ladere.map((x) => x.navn).join(', ') : LD.bil || 'Lader|Charger'))
       + lst(LD.forrige ? kr(LD.forrige.kr) : '–', 'Sist lading|Last charge') + lst(LD.maaned ? kr(LD.maaned.spart) : '–', 'Spart denne måneden|Saved this month');
+    const SM = LD.sammenligning;
+    const L0 = c.lading || {};
+    $('#degen').style.display = L0.diesel_bil === 'egen' ? '' : 'none';
+    $('#degenpris').style.display = L0.dieselpris_auto === false ? '' : 'none';
+    if (SM) {
+      const n2 = (v, d = 2) => (v == null ? '–' : Number(v).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }));
+      $('#dsub').textContent = SM.dieselpris_kilde === 'ssb' ? n2(SM.dieselpris) + ' kr/l · ' + t('SSB, snitt|SSB, average') + (SM.dieselpris_periode ? ' ' + SM.dieselpris_periode : '') : (SM.dieselpris_feil ? t('SSB svarte ikke – bruker egen pris|SSB did not respond – using own price') : t('Egen pris|Own price') + ' · ' + n2(SM.dieselpris) + ' kr/l');
+      const row = (l, el, di) => `<tr><td>${t(l)}</td><td>${el}</td><td>${di}</td></tr>`;
+      const ST = SM.steder || {}, stn = { hjemme: 'Hjemme|Home', hurtig: 'Hurtiglader|Fast charger', annet: 'Annen lader|Other charger' };
+      $('#cmp').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th></th><th style="text-align:left">${t('Elbil|EV')}</th><th style="text-align:left">${esc(SM.bil)}</th></tr></thead><tbody>
+        ${row('Rekkevidde|Range', n2(SM.rekkevidde.elbil_mil, 0) + ' mil', n2(SM.rekkevidde.diesel_mil, 0) + ' mil')}
+        ${row('Fullt / full tank|Full / full tank', (SM.full.elbil_hjemme_kr != null ? n2(SM.full.elbil_hjemme_kr, 0) + ' kr ' + t('hjemme|home') + ' · ' : '') + n2(SM.full.elbil_hurtig_kr, 0) + ' kr ' + t('hurtig|fast'), n2(SM.full.diesel_kr, 0) + ' kr')}
+        ${row('Per mil hjemme|Per 10 km at home', n2(SM.per_mil.hjemme) + ' kr', n2(SM.per_mil.diesel) + ' kr')}
+        ${row('Per mil hurtiglader|Per 10 km fast charger', n2(SM.per_mil.hurtig) + ' kr', n2(SM.per_mil.diesel) + ' kr')}
+        ${row('Per mil, din lading|Per 10 km, your charging', n2(SM.per_mil.snitt) + ' kr', n2(SM.per_mil.diesel) + ' kr')}
+      </tbody></table>
+      <div class="hint" style="margin-top:6px">${Object.keys(ST).length ? t('Ladet denne måneden|Charged this month') + ': ' + Object.entries(ST).map(([k, v]) => `${t(stn[k] || k)} ${n2(v.kwh, 0)} kWh (${v.andel} %)`).join(' · ') : ''}</div>`;
+      $('#cmp').querySelectorAll('td,th').forEach((x) => { x.style.padding = '5px 4px'; x.style.borderBottom = '1px solid rgba(127,127,127,.2)'; });
+    }
     $('#log').innerHTML = (S.log || []).map((l) => `<div class="log"><span class="tm">${new Date(l.t).toLocaleString(lang === 'no' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(l.msg)}</span></div>`).join('') || `<div class="hint">–</div>`;
   }
 
@@ -247,6 +289,14 @@
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
       const sdel = ev.target.closest('[data-sdel]');
       if (sdel && S) { const L = (S.config.soppel || []).slice(); L.splice(Number(sdel.dataset.sdel), 1); await save({ soppel: L }); return load(); }
+      const kdel = ev.target.closest('[data-kdel]');
+      if (kdel && S) { await save({ kalendere: (S.config.kalendere || []).filter((k) => k.id !== kdel.dataset.kdel) }); return load(); }
+      const ktest = ev.target.closest('[data-ktest]');
+      if (ktest) {
+        const out = $('#tkal'); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/ical/test', { id: ktest.dataset.ktest }); out.className = 'ok'; out.textContent = '✓ ' + r.hendelser + ' ' + t('hendelser|events'); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return;
+      }
       const cam = ev.target.closest('[data-cam]');
       if (cam && S && K) {
         const v = (S.config.privat && S.config.privat.kameraer) || [];
@@ -261,6 +311,10 @@
         try { const r = await api('POST', '/privat', { on: !(S.privat && S.privat.on), source: 'app' }); S.privat = { ...S.privat, ...r }; paint(); if (r.feil) H.alert(t('Noen kameraer svarte ikke|Some cameras did not respond')); } catch (e) { H.alert(String(e.message || e)); }
         return;
       }
+      if (el.dataset.act === 'diesel') {
+        try { const r = await api('POST', '/diesel/oppdater', {}); if (S.lading) S.lading.sammenligning = r; paint(); if (r && r.dieselpris_feil) H.alert(r.dieselpris_feil); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
       if (el.dataset.act === 'scener') {
         const out = $('#tscener'); out.className = ''; out.textContent = '…';
         try { const r = await api('POST', '/scener', {}); out.className = 'ok'; out.textContent = '✓ ' + t('Laget|Created') + ' ' + r.laget + (r.hoppet ? ' · ' + r.hoppet + ' ' + t('fantes fra før|already existed') : ''); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
@@ -270,6 +324,18 @@
         const navn = $('#sn').value.trim(), d = $('#sd').value, hver = Number($('#sh').value) || 7;
         if (!navn || !d) return H.alert(t('Skriv navn og velg en hentedag|Enter a name and pick a collection day'));
         $('#sn').value = ''; await save({ soppel: [...(S.config.soppel || []), { navn, dato: d, hver }] }); return load();
+      }
+      if (el.dataset.act === 'kal') {
+        const url = $('#ku').value.trim(), out = $('#tkal');
+        if (!url) return H.alert(t('Lim inn en iCal-lenke|Paste an iCal link'));
+        out.className = ''; out.textContent = '…';
+        try {
+          const r = await api('POST', '/ical/test', { url });
+          const navn = $('#kn').value.trim() || r.navn || t('Kalender|Calendar');
+          await save({ kalendere: [...(S.config.kalendere || []), { id: 'k' + Date.now().toString(36), navn, url, farge: $('#kf').value }] });
+          $('#kn').value = ''; $('#ku').value = ''; out.className = 'ok'; out.textContent = '✓ ' + navn + ' · ' + r.hendelser + ' ' + t('hendelser|events');
+        } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
+        return load();
       }
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };

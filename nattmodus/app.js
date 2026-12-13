@@ -11,6 +11,7 @@ const Privat = require('./lib/Privat');
 const Scener = require('./lib/Scener');
 const soppel = require('./lib/soppel');
 const Lading = require('./lib/Lading');
+const Ical = require('./lib/Ical');
 
 class NattmodusApp extends Homey.App {
 
@@ -32,6 +33,7 @@ class NattmodusApp extends Homey.App {
     this.system = new System(this);
     this.opphold = new Opphold(this);
     this.arr = new Arr(this);
+    this.ical = new Ical(this);
     this.privat = new Privat(this);
     this.scener = new Scener(this);
     this.lading = new Lading(this);
@@ -127,13 +129,18 @@ class NattmodusApp extends Homey.App {
   // Nøklene til Sonarr/Radarr går aldri ut av Homey: bare om de er satt
   publicConfig(c = this.config) {
     const a = c.arr || {};
-    return { ...c, arr: { sonarr_url: a.sonarr_url, radarr_url: a.radarr_url, sonarr_key: a.sonarr_key ? '••••' : '', radarr_key: a.radarr_key ? '••••' : '' } };
+    const vert = (u) => { try { return new URL(String(u).replace(/^webcals?:/i, 'https:')).hostname; } catch (e) { return ''; } };
+    return { ...c, arr: { sonarr_url: a.sonarr_url, radarr_url: a.radarr_url, sonarr_key: a.sonarr_key ? '••••' : '', radarr_key: a.radarr_key ? '••••' : '' },
+      // iCal-lenkene er hemmelige: bare vertsnavnet går ut
+      kalendere: (c.kalendere || []).map((k) => ({ id: k.id, navn: k.navn, farge: k.farge, url: k.url ? '••••' : '', vert: vert(k.url) })) };
   }
 
   // '••••' fra innstillingssiden betyr «behold nøkkelen»
   saveConfigPatch(patch) {
     const c = merge({ ...this.config, ...(patch || {}) });
     for (const k of ['sonarr_key', 'radarr_key']) if (c.arr[k] === '••••') c.arr[k] = this.config.arr[k];
+    const old = Object.fromEntries((this.config.kalendere || []).map((k) => [k.id, k.url]));
+    c.kalendere = (c.kalendere || []).filter((k) => k && k.id).map((k) => ({ id: String(k.id), navn: String(k.navn || '').slice(0, 60), farge: String(k.farge || ''), url: k.url === '••••' ? old[k.id] || '' : String(k.url || '').trim() })).filter((k) => k.url);
     return this.publicConfig(this.saveConfig(c));
   }
 

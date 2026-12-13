@@ -42,8 +42,17 @@ const DEFAULTS = {
     grense: 80,
     kwh_per_mil: 1.8,
     liter_per_mil: 0.6,
-    dieselpris: 21,
+    dieselpris: 21, // egen pris (brukes når dieselpris_auto er av, eller til SSB har svart)
+    // 1.4.0: dieselbilen det sammenlignes med ('a6_2011_20tdi' | 'a6_2011_30tdi' | 'egen' → diesel_navn, liter_per_mil, tank),
+    // dieselpris fra SSB (månedssnitt) og pris per kWh på hurtiglader
+    diesel_bil: 'a6_2011_20tdi',
+    diesel_navn: '',
+    tank: 65,
+    dieselpris_auto: true,
+    hurtigpris: 4.5,
   },
+  // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
+  kalendere: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
   arr: {
     sonarr_url: '',

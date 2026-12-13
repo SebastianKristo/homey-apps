@@ -16,7 +16,13 @@ module.exports = {
   async removePlan({ homey, params }) { return homey.app.opphold.removePlan(params.id); },
   async removeNight({ homey, body }) { return homey.app.opphold.removeNight(String((body || {}).dato || ''), String((body || {}).person || '')); },
   // Sonarr/Radarr-kalenderen (KI MSH → Kalender → Framover)
-  async getKalender({ homey, query }) { return homey.app.arr.kalender((query || {}).start, (query || {}).end); },
+  // + iCal-kalenderne (1.4.0) under «ical»
+  async getKalender({ homey, query }) {
+    const q = query || {};
+    const [v, ical] = await Promise.all([homey.app.arr.kalender(q.start, q.end), homey.app.ical.kalender(q.start, q.end).catch(() => [])]);
+    return { ...v, ical };
+  },
+  async testIcal({ homey, body }) { return homey.app.ical.test(body || {}); },
   async testArr({ homey, body }) { return homey.app.arr.test((body || {}).kind === 'radarr' ? 'radarr' : 'sonarr'); },
   // Privatmodus (1.3.0): { on } | { toggle: true }
   async setPrivat({ homey, body }) {
@@ -27,5 +33,7 @@ module.exports = {
   // Romscener (1.3.0): Homey-stemninger per rom med lys → scenefliser i KI MSH
   async lagScener({ homey, body }) { return homey.app.scener.lag({ overskriv: !!(body && body.overskriv) }); },
   async getZones({ homey }) { return homey.app.listZones(); },
+  // Dieselprisen fra SSB på nytt (innstillingene)
+  async oppdaterDiesel({ homey }) { await homey.app.lading.diesel.oppdater(true); return homey.app.lading.status().sammenligning; },
   async getSystem({ homey }) { return homey.app.system.data; },
 };

@@ -32,6 +32,21 @@ Sammenhengende netter blir opphold. Planlagte opphold legges inn på innstilling
   `kommende`, `her_naa`, `netter_i_aar`, `besok_i_aar`, `personer`).
 - `POST /opphold/plan` `{ person, start, slutt }`, `DELETE /opphold/plan/:id`, `POST /opphold/natt/slett` `{ dato, person }`.
 
+## Elbil mot dieselbil (1.4.0)
+
+`lading.sammenligning` i `/status`: dieselbilen (Audi A6 2.0 TDI / 3.0 TDI quattro 2011 med reelt forbruk fra eiere, eller
+egen bil), rekkevidde, hva full tank koster mot full lading (hjemme med strømprisen fra KI Energi, hurtiglader med fast
+kr/kWh), kostnad per mil og hvor du ladet denne måneden (egen lader = hjemme, over 22 kW = hurtiglader, ellers annen lader).
+Dieselprisen er SSBs månedssnitt for autodiesel (tabell 09654) – crowd-baserte pumpepriser har ikke noe åpent API – eller
+egen pris.
+
+## Kalendere (1.4.0)
+
+iCal-lenker (iCloud, Google, Outlook, skole, idrettslag …) legges inn i innstillingene. Homey henter dem hvert 15. min og
+`GET /kalender` gir hendelsene under `ical: [{ id, navn, farge, events }]` (gjentakelser, unntak og tidssoner er regnet ut).
+Lenkene er hemmelige og går aldri ut av Homey – innstillingene viser bare vertsnavnet. KI MSH viser dem som
+`calendar.<navn>` under Kalender.
+
 ## Sonarr og Radarr (1.1.0)
 
 Adresse og API-nøkkel på innstillingssiden. Homey henter kalenderen på hjemmenettet; nøklene forlater ikke Homey.

@@ -39,7 +39,9 @@
   "error": {
     "time": "Ugyldig klokkeslett",
     "plan": "Ugyldig opphold: person, start og slutt (ÅÅÅÅ-MM-DD) må være med",
-    "arr_missing": "Adresse og API-nøkkel mangler"
+    "arr_missing": "Adresse og API-nøkkel mangler",
+    "ical_url": "Lenken må starte med https:// eller webcal://",
+    "ical_format": "Dette er ikke en iCal-kalender"
   },
   "arr": {
     "series": "serie",
