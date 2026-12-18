@@ -20,9 +20,16 @@ const MAKS_SEK = 45;
 // Protect-hendelse → flat form for appen
 function form(e, kam) {
   const smart = Array.isArray(e.smartDetectTypes) ? e.smartDetectTypes.filter(Boolean) : [];
+  // Bare eksplisitte ansiktstreff. Bilskilt har også group.matchedName.
+  const bilder = e.metadata?.detectedThumbnails;
+  const ansikter = (Array.isArray(bilder) ? bilder : []).filter((b) => b?.type === 'face');
+  const navn = [...new Set(ansikter.map((b) => b.group?.matchedName ?? b.name)
+    .filter((v) => typeof v === 'string').map((v) => v.trim().slice(0, 100))
+    .filter((v) => v && !/^(unknown|ukjent|face|ansikt|null)$/i.test(v)))];
   const type = e.type === 'ring' ? 'ring' : smart[0] || (e.type === 'smartAudioDetect' ? 'lyd' : 'motion');
   return {
     id: String(e.id), kamera: String(e.camera || ''), kamera_navn: (kam && kam.navn) || '',
+    ansikt: !!ansikter.length || smart.includes('face'), navn,
     type, typer: smart, start: Number(e.start) || 0, slutt: Number(e.end) || 0,
     score: e.score != null ? Math.round(Number(e.score)) : null,
     miniatyr: !!(e.thumbnail || e.id),

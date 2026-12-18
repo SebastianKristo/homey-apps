@@ -7,6 +7,17 @@ let n = 0; const t = async (navn, fn) => { await fn(); n += 1; console.log('  âœ
 const J = (o, h = {}) => ({ status: 200, headers: h, body: Buffer.from(JSON.stringify(o)) });
 
 (async () => {
+  await t('navn hentes bare fra ansikter og gjentas ikke', async () => {
+    const face = (matchedName) => ({ type: 'face', group: { matchedName } });
+    const data = Protect.form({ smartDetectTypes: ['person', 'face'], metadata: {
+      detectedThumbnails: [null, face(' Ada '), face('Ada'), face('Unknown'), { type: 'face', name: 'Kim' },
+        { type: 'licensePlate', group: { matchedName: 'AB12345' } }],
+    } });
+    assert.deepStrictEqual(data.navn, ['Ada', 'Kim']);
+    assert.strictEqual(data.ansikt, true);
+    assert.deepStrictEqual(Protect.form({ smartDetectTypes: ['face'] }).navn, []);
+    assert.strictEqual(Protect.form({ smartDetectTypes: ['person'] }).ansikt, false);
+  });
   const kall = []; let logins = 0, utlopt = false;
   const nvr = async (method, path, o) => {
     kall.push({ method, path, o });
