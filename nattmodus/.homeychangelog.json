@@ -54,5 +54,9 @@
   "1.7.0": {
     "en": "UniFi Protect: events, thumbnails and clips fetched straight from Protect with a local user (the password stays on Homey).",
     "no": "UniFi Protect: hendelser, miniatyrbilder og klipp hentet rett fra Protect med en lokal bruker (passordet blir på Homey)."
+  },
+  "1.7.1": {
+    "en": "Tidier settings: tabs for Night, Home, Energy and water, Services and System instead of one long page.",
+    "no": "Ryddigere innstillinger: faner for Natt, Hjemme, Energi og vann, Tjenester og System i stedet for én lang side."
   }
 }

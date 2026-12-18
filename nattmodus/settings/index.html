@@ -56,11 +56,39 @@
     #app .btn { display:inline-block; padding:8px 14px; border-radius:12px; background:var(--priSoft); color:var(--pri); font-weight:600; font-size:14px; cursor:pointer; user-select:none; margin:8px 8px 0 0; }
     #app .x { color:var(--mut); cursor:pointer; padding:0 4px; font-size:18px; }
     #app .ok { color:#1f9d55; font-size:13px; } #app .bad { color:#d64545; font-size:13px; }
+    /* 1.7.1: faner (som Strømstyrer) – ett område om gangen i stedet for én lang side */
+    #app .topp { display:flex; align-items:center; gap:12px; margin:2px 2px 12px; }
+    #app .logo { width:44px; height:44px; border-radius:13px; background:var(--night); color:#fff; display:grid; place-items:center; flex:none; }
+    #app .logo svg { width:26px; height:26px; fill:currentColor; }
+    #app .faner { display:flex; gap:6px; overflow-x:auto; padding:0 0 8px; margin:0 0 6px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    #app .faner::-webkit-scrollbar { display:none; }
+    #app .fb { flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--txt); font-size:13px; cursor:pointer; user-select:none; white-space:nowrap; }
+    #app .fb.on { background:var(--pri); border-color:var(--pri); color:#fff; font-weight:600; }
+    #app .intro { color:var(--mut); font-size:13px; margin:0 4px 12px; }
+    #app .card[data-fane], #app .intro[data-fane] { display:none; }
+    #app[data-fane=natt] [data-fane=natt], #app[data-fane=hjemme] [data-fane=hjemme], #app[data-fane=energi] [data-fane=energi], #app[data-fane=tjenester] [data-fane=tjenester], #app[data-fane=system] [data-fane=system] { display:block; }
+    #app .faner .fb { display:block; }
   </style>
 </head>
 <body>
-<div id="app">
-  <div class="card">
+<div id="app" data-fane="natt">
+  <div class="topp">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></div>
+    <div><div class="h1">Hustillegg</div><div class="sub" data-t="Nattmodus, hjemme og borte, energi, vann og tjenester|Night mode, home and away, energy, water and services"></div></div>
+  </div>
+  <div class="faner" id="faner">
+    <div class="fb" data-fane="natt" data-t="Natt|Night"></div>
+    <div class="fb" data-fane="hjemme" data-t="Hjemme|Home"></div>
+    <div class="fb" data-fane="energi" data-t="Energi og vann|Energy and water"></div>
+    <div class="fb" data-fane="tjenester" data-t="Tjenester|Services"></div>
+    <div class="fb" data-fane="system" data-t="System|System"></div>
+  </div>
+  <div class="intro" data-fane="natt" data-t="Når nattmodus slås på og av, og hva som skjer ved leggetid.|When night mode turns on and off, and what happens at bedtime."></div>
+  <div class="intro" data-fane="hjemme" data-t="Hvem som er hjemme, opphold, privatmodus for kameraene og scener per rom.|Who is home, stays, privacy mode for the cameras and scenes per room."></div>
+  <div class="intro" data-fane="energi" data-t="Lading, sammenligning med dieselbil, forbruk per enhet og vannforbruk.|Charging, comparison with a diesel car, consumption per device and water use."></div>
+  <div class="intro" data-fane="tjenester" data-t="Søppeltømming, kalendere, UniFi Protect og Sonarr/Radarr. Nøkler og passord blir på Homey.|Bin collection, calendars, UniFi Protect and Sonarr/Radarr. Keys and passwords stay on Homey."></div>
+  <div class="intro" data-fane="system" data-t="Homey-systemet og loggen.|The Homey system and the log."></div>
+  <div class="card" data-fane="natt">
     <div class="hero">
       <div class="moon" id="moon"><svg viewBox="0 0 24 24"><path d="M12.1 22c5.5 0 9.9-4.5 9.9-10 0-.5 0-1-.1-1.4-1.1 1.6-3 2.6-5.1 2.6-3.4 0-6.1-2.7-6.1-6.1 0-2.1 1.1-4 2.7-5.1-.4 0-.9-.1-1.3-.1C6.5 2 2 6.5 2 12s4.5 10 10.1 10z"/></svg></div>
       <div><div class="h1" id="h1">–</div><div class="sub" id="sub"></div></div>
@@ -68,13 +96,13 @@
     <div class="big" id="big" data-act="toggle">–</div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="natt">
     <div class="ttl" data-t="Automatisk på|Automatic on"></div>
     <div class="row first"><div class="l"><div class="t" data-t="Klokkeslett|Time"></div><div class="d" data-t="Tom = av|Empty = off"></div></div><input type="time" data-k="auto_on.time"></div>
     <div class="row"><div class="l"><div class="t" data-t="Når alle sover|When everyone is asleep"></div><div class="d" data-t="Alle som er hjemme står som «Sover» i Homey|Everyone at home is set to «Asleep» in Homey"></div></div><div class="tg" data-k="auto_on.sleep"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="natt">
     <div class="ttl" data-t="Automatisk av|Automatic off"></div>
     <div class="row first"><div class="l"><div class="t" data-t="Vekketid hverdager|Wake-up weekdays"></div></div><input type="time" data-k="auto_off.weekday"></div>
     <div class="row"><div class="l"><div class="t" data-t="Vekketid helg|Wake-up weekends"></div></div><input type="time" data-k="auto_off.weekend"></div>
@@ -82,7 +110,7 @@
     <div class="row"><div class="l"><div class="t" data-t="Når alle har dratt|When everyone has left"></div></div><div class="tg" data-k="auto_off.away"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="natt">
     <div class="ttl" data-t="Ved leggetid|At bedtime"></div>
     <div class="row first"><div class="l"><div class="t" data-t="Slukk lyset|Turn off the lights"></div><div class="d" data-t="Velg soner (ingen = hele huset)|Choose zones (none = the whole house)"></div></div><div class="tg" data-k="on_actions.lights"></div></div>
     <div class="chips" id="zones"></div>
@@ -95,12 +123,12 @@
       <select data-k="off_actions.alarm"><option value="" data-t="Ikke endre|Don't change"></option><option value="disarmed" data-t="Av|Off"></option></select></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="hjemme">
     <div class="ttl" data-t="Hvem er hjemme|Who is home"></div>
     <div id="users"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="hjemme">
     <div class="ttl" data-t="Opphold|Stays"></div>
     <div class="hint" data-t="Hvem som sover her, natt for natt, fra Homey-brukernes tilstedeværelse (22–05). Vises i KI MSH → Kalender → Hytta for alle Homeyene dine.|Who sleeps here, night by night, from the Homey users' presence (22–05). Shown in KI MSH → Calendar → Cabin for all your Homeys."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Logg opphold|Log stays"></div></div><div class="tg" data-k="opphold.enabled"></div></div>
@@ -115,14 +143,14 @@
     <div class="row"><div class="l"><div class="t" data-t="Siste opphold|Recent stays"></div></div></div><div id="olist"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="hjemme">
     <div class="ttl" data-t="Privatmodus|Privacy mode"></div>
     <div class="hint" data-t="Kameraene slutter å ta opp (UniFi Protect, opptaksmodus «aldri»), og forrige modus settes tilbake når den slås av. Ingen valgt = alle kameraer som ikke står ute.|The cameras stop recording (UniFi Protect, recording mode «never»), and the previous mode is restored when it is turned off. None selected = all cameras that are not outdoors."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Privatmodus|Privacy mode"></div><div class="d" id="psub"></div></div><div class="tg" id="ptg" data-act="privat"></div></div>
     <div class="chips" id="pcams"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="tjenester">
     <div class="ttl" data-t="Søppeltømming|Bin collection"></div>
     <div class="hint" data-t="Avfallstype, en hentedag du vet om og hvor ofte. Neste henting regnes ut, og KI MSH viser den på Hjem.|Waste type, a collection day you know of and how often. The next collection is worked out, and KI MSH shows it on Home."></div>
     <div id="slist"></div>
@@ -130,7 +158,7 @@
     <div class="btn" data-act="soppel" data-t="Legg til avfallstype|Add waste type"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="energi">
     <div class="ttl" data-t="Lading|Charging"></div>
     <div class="hint" data-t="Laderen (Zaptec, Easee …) eller Teslaen leses hvert minutt og ganges med strømprisen fra KI Energi. KI MSH viser prisen, estimatet for neste lading og sparingen i Tesla-popupen.|The charger (Zaptec, Easee …) or the Tesla is read every minute and multiplied by the electricity price from KI Energi. KI MSH shows the price, the estimate for the next charge and the savings in the Tesla popup."></div>
     <div class="stats" id="lstat" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0"></div>
@@ -140,7 +168,7 @@
     <div class="row"><div class="l"><div class="t" data-t="Hurtiglader|Fast charger"></div><div class="d" data-t="kr per kWh (over 22 kW borte)|NOK per kWh (over 22 kW away)"></div></div><input type="number" inputmode="decimal" data-k="lading.hurtigpris" min="1" max="15" step="0.05"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="energi">
     <div class="ttl" data-t="Elbil mot dieselbil|EV vs diesel car"></div>
     <div class="hint" data-t="Hva du sparer: rekkevidde, hva det koster å fylle tanken mot å lade fullt (hjemme og på hurtiglader) og per mil. Forbruket er reelt snitt fra eiere, ikke EU-tallet.|What you save: range, what filling the tank costs against a full charge (at home and on a fast charger) and per 10 km. Consumption is the owners' real average, not the EU figure."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Dieselbil|Diesel car"></div></div><select data-k="lading.diesel_bil"><option value="a6_2011_20tdi">Audi A6 2.0 TDI (2011) · 0,64 l/mil</option><option value="a6_2011_30tdi">Audi A6 3.0 TDI quattro (2011) · 0,69 l/mil</option><option value="egen" data-t="Egen bil|My own car"></option></select></div>
@@ -155,7 +183,7 @@
     <div id="cmp" style="margin-top:10px"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="energi">
     <div class="ttl" data-t="Enhetsforbruk|Device consumption"></div>
     <div class="hint" data-t="Alle enheter som måler strøm finnes automatisk. kWh og kroner (spotpris og Norgespris) per enhet i dag, denne måneden og i år, sortert i kategorier, rom og kurser. KI MSH viser det under Strøm → Kurser. Kurs leses fra navnet eller sonen («K3 Stue»), eller settes her.|Every device that meters power is found automatically. kWh and cost (spot price and Norgespris) per device today, this month and this year, sorted into categories, rooms and circuits. KI MSH shows it under Power → Circuits. The circuit is read from the name or zone («K3 Living room»), or set here."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Norgespris|Norgespris"></div><div class="d" data-t="energidelen, kr/kWh inkl. mva|energy part, NOK/kWh incl. VAT"></div></div><input type="number" inputmode="decimal" data-k="forbruk.norgespris" min="0" max="5" step="0.01"></div>
@@ -163,7 +191,7 @@
     <div id="flist"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="energi">
     <div class="ttl" data-t="Vannforbruk|Water use"></div>
     <div class="hint" data-t="Finner vannmåleren (f.eks. Quandify Water Grip) og regner ut hvor vannet gikk: dusj, toalett, håndvask, kjøkken, vaskemaskin, oppvaskmaskin og ute. Bruker bevegelsessensorer på bad, toalett og kjøkken, fuktigheten på badet, strømmen til maskinene, vanningsanlegget og hvem som er hjemme. Modellen lærer huset og blir bedre for hver avlesning. KI MSH viser det under Vann og sprinkler.|Finds the water meter (e.g. Quandify Water Grip) and works out where the water went: shower, toilet, hand wash, kitchen, washing machine, dishwasher and outdoors. Uses motion sensors in the bathroom, toilet and kitchen, bathroom humidity, appliance power, the irrigation system and who is home. The model learns your home and improves with every reading. KI MSH shows it under Water and sprinkler."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Pris per m³|Price per m³"></div><div class="d" data-t="vann og avløp, kr – 0 skjuler kroner|water and sewage, NOK – 0 hides cost"></div></div><input type="number" inputmode="decimal" data-k="vann.pris_m3" min="0" max="200" step="0.5"></div>
@@ -176,13 +204,13 @@
     <div class="btn" data-act="vannreset" data-t="Lær på nytt fra start|Learn again from scratch"></div><span id="tvann"></span>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="hjemme">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="tjenester">
     <div class="ttl" data-t="Kalendere|Calendars"></div>
     <div class="hint" data-t="Lim inn en iCal-lenke (iCloud: Del kalender → Offentlig kalender, Google: Innstillinger → Hemmelig adresse i iCal-format, Outlook: Publiser kalender → ICS). KI MSH viser hendelsene under Kalender. Lenken blir på Homey.|Paste an iCal link (iCloud: Share calendar → Public calendar, Google: Settings → Secret address in iCal format, Outlook: Publish calendar → ICS). KI MSH shows the events under Calendar. The link stays on Homey."></div>
     <div id="klist"></div>
@@ -190,14 +218,14 @@
     <div class="btn" data-act="kal" data-t="Legg til kalender|Add calendar"></div><span id="tkal"></span>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="tjenester">
     <div class="ttl" data-t="UniFi Protect|UniFi Protect"></div>
     <div class="hint" data-t="Hendelser, miniatyrbilder og klipp i kameravisningen. Lag en lokal bruker i UniFi OS (Admins & Users → «Restrict to local access only», rollen View Only holder). Homey henter alt på hjemmenettet, så passordet blir her.|Events, thumbnails and clips in the camera view. Create a local user in UniFi OS (Admins & Users → “Restrict to local access only”, the View Only role is enough). Homey fetches everything on the home network, so the password stays here."></div>
     <div class="row first"><div class="l"><div class="t" data-t="UniFi-boksen|UniFi console"></div><input type="text" data-k="protect.vert" placeholder="192.168.1.1" autocapitalize="off" autocorrect="off"><input type="text" data-k="protect.bruker" placeholder="Brukernavn / Username" autocapitalize="off" autocorrect="off"><input type="password" data-k="protect.passord" placeholder="Passord / Password"></div></div>
     <div class="btn" data-act="ptest" data-t="Test UniFi Protect|Test UniFi Protect"></div><span id="tprotect"></span>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="tjenester">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -206,12 +234,12 @@
     <div class="btn" data-act="test" data-kind="radarr" data-t="Test Radarr|Test Radarr"></div><span id="tradarr"></span>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="system">
     <div class="ttl" data-t="Homey-systemet|Homey system"></div>
     <div class="grid" id="sys"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-fane="system">
     <div class="ttl" data-t="Logg|Log"></div>
     <div id="log"></div>
   </div>
@@ -362,6 +390,18 @@
     lang = /^(no|nb|nn)/i.test(navigator.language || 'no') ? 'no' : 'en';
     if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) $('#app').classList.add('dark');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+    // 1.7.1: faner – husker sist valgte
+    const FANER = ['natt', 'hjemme', 'energi', 'tjenester', 'system'];
+    const visFane = (f) => {
+      if (!FANER.includes(f)) f = 'natt';
+      $('#app').dataset.fane = f;
+      document.querySelectorAll('#faner .fb').forEach((b) => b.classList.toggle('on', b.dataset.fane === f));
+      const on = document.querySelector('#faner .fb.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      try { localStorage.setItem('hustillegg_fane', f); } catch (e) { /* privat */ }
+    };
+    let f0 = 'natt'; try { f0 = localStorage.getItem('hustillegg_fane') || 'natt'; } catch (e) { /* privat */ }
+    visFane(f0);
+    $('#faner').addEventListener('click', (ev) => { const b = ev.target.closest('.fb'); if (b) { visFane(b.dataset.fane); window.scrollTo(0, 0); } });
     document.addEventListener('click', async (ev) => {
       const del = ev.target.closest('[data-del]');
       if (del) { O = await api('DELETE', '/opphold/plan/' + encodeURIComponent(del.dataset.del)); return paintO(); }
