@@ -1,6 +1,6 @@
 {
   "id": "no.kristo.nattmodus",
-  "version": "1.5.5",
+  "version": "1.6.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -98,6 +98,14 @@
     "removeNight": {
       "method": "POST",
       "path": "/opphold/natt/slett"
+    },
+    "getVann": {
+      "method": "GET",
+      "path": "/vann"
+    },
+    "nullstillVann": {
+      "method": "POST",
+      "path": "/vann/nullstill"
     },
     "getForbruk": {
       "method": "GET",
