@@ -317,7 +317,8 @@
     const m = V.maaler, d = V.i_dag || {}, mo = V.modell || {}, k = V.kilder || {};
     const til = { ny: 'venter på første avlesning|waiting for the first reading', 'lærer': 'lærer|learning', trent: 'trent|trained' }[mo.tilstand] || '';
     $('#vsum').textContent = m ? `${t('Måler|Meter')}: ${m.navn} · ${kn(m.verdi_m3, 3)} m³ · ${t('I dag|Today')} ${kn(d.total, 0)} L${d.forklart != null ? ' · ' + d.forklart + ' % ' + t('forklart|explained') : ''} · ${t('Modellen|The model')}: ${t(til)} (${mo.laert || 0} ${t('avlesninger|readings')})`
-      : t('Fant ingen vannmåler ennå. Legg til en enhet med vannmåler (m³) i Homey.|No water meter found yet. Add a device with a water meter (m³) in Homey.');
+      : t('Fant ingen vannmåler ennå. Legg til en enhet med vannmåler (m³) i Homey.|No water meter found yet. Add a device with a water meter (m³) in Homey.') + ((V.ukjente_maalere || []).length ? ' ' + t('Fant disse, men ingen målerverdi:|Found these, but no meter value:') + ' ' + V.ukjente_maalere.map((u) => `${u.navn} (${u.app}): ${u.kap.join(', ')}`).join(' · ') : '');
+    if (m && m.venter) $('#vsum').textContent = `${t('Måler|Meter')}: ${m.navn} (${m.kap}) · ${t('venter på første verdi fra måleren|waiting for the first value from the meter')}`;
     // Vannmåleren + sensorene per rolle (chips: valgt = fylt, automatisk funnet = stiplet)
     const K = V.kandidater || {}, valg = (S && S.config.vann && S.config.vann.sensorer) || {};
     const vm = $('#vmaaler'), cur = (S && S.config.vann && S.config.vann.maaler) || '';
