@@ -44,6 +44,20 @@ Elbil · Media · Data og nettverk · Øvrig), rom (sonen) og kurser. Kursen les
 eller settes per enhet i innstillingene, der kategorien også kan endres og enheter skjules. Enhetsgrupper, bilen og
 solceller telles ikke. KI MSH viser det under Strøm. API: `GET /forbruk`, `GET /forbruk/historikk?maned=YYYY-MM`.
 
+## Vannforbruk (1.6.0)
+
+KI Vann for Homey. Finner husets vannmåler (`meter_water`, f.eks. Quandify Water Grip) og anslår hvor vannet gikk:
+dusj, toalett, håndvask, oppvask/matlaging, vaskemaskin, oppvaskmaskin, utendørs og udefinert. Måleren melder gjerne
+bare én gang i timen, så mellom avlesningene samles spor hvert minutt: bevegelse på bad, toalett og kjøkken (sonen
+eller navnet), fuktigheten på badet, effekten til vaskemaskin og oppvaskmaskin, vanningsanlegget, hvem som er hjemme
+og tiden på døgnet. Når måleren øker, fordeles literne på sporene; resten fordeles etter døgnprofilen når noen er
+hjemme (merket som anslag), ellers er det udefinert.
+
+Modellen lærer selv: ratene (L per dusjminutt, L per toalettbesøk …) flyttes mot det måleren viste etter hver
+avlesning – raskest når bare ett spor var aktivt – og døgnprofilen (time × kategori) glattes inn. Ratene holdes innenfor
+faste grenser. Døgn arkiveres (400). KI MSH viser det i «Vann og sprinkler». API: `GET /vann`, `POST /vann/nullstill`.
+Test: `node test/vann.test.js`.
+
 ## Elbil mot dieselbil (1.4.0)
 
 `lading.sammenligning` i `/status`: dieselbilen (Audi A6 2.0 TDI / 3.0 TDI quattro 2011 med reelt forbruk fra eiere, eller

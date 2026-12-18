@@ -164,6 +164,16 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="Vannforbruk|Water use"></div>
+    <div class="hint" data-t="Finner vannmåleren (f.eks. Quandify Water Grip) og regner ut hvor vannet gikk: dusj, toalett, håndvask, kjøkken, vaskemaskin, oppvaskmaskin og ute. Bruker bevegelsessensorer på bad, toalett og kjøkken, fuktigheten på badet, strømmen til maskinene, vanningsanlegget og hvem som er hjemme. Modellen lærer huset og blir bedre for hver avlesning. KI MSH viser det under Vann og sprinkler.|Finds the water meter (e.g. Quandify Water Grip) and works out where the water went: shower, toilet, hand wash, kitchen, washing machine, dishwasher and outdoors. Uses motion sensors in the bathroom, toilet and kitchen, bathroom humidity, appliance power, the irrigation system and who is home. The model learns your home and improves with every reading. KI MSH shows it under Water and sprinkler."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="Pris per m³|Price per m³"></div><div class="d" data-t="vann og avløp, kr – 0 skjuler kroner|water and sewage, NOK – 0 hides cost"></div></div><input type="number" inputmode="decimal" data-k="vann.pris_m3" min="0" max="200" step="0.5"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Dagsmål|Daily goal"></div><div class="d" data-t="liter per døgn|litres per day"></div></div><input type="number" inputmode="numeric" data-k="vann.mal" min="50" max="3000" step="10"></div>
+    <div id="vsum" class="hint" style="margin-top:8px"></div>
+    <div id="vlist"></div>
+    <div class="btn" data-act="vannreset" data-t="Lær på nytt fra start|Learn again from scratch"></div><span id="tvann"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Romscener|Room scenes"></div>
     <div class="hint" data-t="Lager stemningene «Maks lys», «Komfort», «Middag» og «TV-kveld» i hvert rom med lys. KI MSH viser dem som scener i rommet. Stemninger som finnes fra før, beholdes.|Creates the moods «Maks lys», «Komfort», «Middag» and «TV-kveld» in every room with lights. KI MSH shows them as scenes in the room. Existing moods are kept."></div>
     <div class="btn" data-act="scener" data-t="Lag romscener|Create room scenes"></div><span id="tscener"></span>
@@ -295,6 +305,22 @@
   }
   async function loadF() { try { F = await api('GET', '/forbruk'); paintF(); } catch (e) { /* */ } }
 
+  // Vannforbruk (1.6.0)
+  const VSPOR = { dusj_min: 'Dusj|Shower', besok: 'Toalett|Toilet', vask: 'Håndvask|Hand wash', kjokken_min: 'Kjøkken|Kitchen', vaskemaskin_min: 'Vaskemaskin|Washing machine', oppvaskmaskin_min: 'Oppvaskmaskin|Dishwasher', vanning_min: 'Vanning|Irrigation' };
+  const VENH = { besok: 'L per besøk|L per visit', vask: 'L per besøk|L per visit' };
+  let V = null;
+  function paintV() {
+    if (!V) return;
+    const m = V.maaler, d = V.i_dag || {}, mo = V.modell || {}, k = V.kilder || {};
+    const til = { ny: 'venter på første avlesning|waiting for the first reading', 'lærer': 'lærer|learning', trent: 'trent|trained' }[mo.tilstand] || '';
+    $('#vsum').textContent = m ? `${t('Måler|Meter')}: ${m.navn} · ${kn(m.verdi_m3, 3)} m³ · ${t('I dag|Today')} ${kn(d.total, 0)} L${d.forklart != null ? ' · ' + d.forklart + ' % ' + t('forklart|explained') : ''} · ${t('Modellen|The model')}: ${t(til)} (${mo.laert || 0} ${t('avlesninger|readings')})`
+      : t('Fant ingen vannmåler ennå. Legg til en enhet med vannmåler (m³) i Homey.|No water meter found yet. Add a device with a water meter (m³) in Homey.');
+    const ant = (a) => (a && a.length ? a.join(', ') : t('ingen funnet|none found'));
+    $('#vlist').innerHTML = !m ? '' : `<div class="row"><div class="l"><div class="t">${t('Sporene|The clues')}</div><div class="d">${t('Bad|Bathroom')}: ${esc(ant(k.bad))} · ${t('Toalett|Toilet')}: ${esc(ant(k.wc))} · ${t('Kjøkken|Kitchen')}: ${esc(ant(k.kjokken))} · ${t('Fukt|Humidity')}: ${esc(ant(k.fukt))} · ${t('Vaskemaskin|Washing machine')}: ${esc(ant(k.vaskemaskin))} · ${t('Oppvaskmaskin|Dishwasher')}: ${esc(ant(k.oppvaskmaskin))} · ${t('Vanning|Irrigation')}: ${esc(ant(k.vanning))}</div></div></div>`
+      + Object.entries(mo.rater || {}).map(([id, r]) => `<div class="row"><div class="l"><div class="t">${t(VSPOR[id] || id)}</div><div class="d">${kn(r.verdi, 2)} ${t(VENH[id] || 'L per minutt|L per minute')} · ${t('start|start')} ${kn(r.start, 2)} · ${r.rene} ${t('rene avlesninger|clean readings')}</div></div></div>`).join('');
+  }
+  async function loadV() { try { V = await api('GET', '/vann'); paintV(); } catch (e) { /* */ } }
+
   async function save(patch) {
     const c = JSON.parse(JSON.stringify(S.config));
     for (const [k, v] of Object.entries(patch)) { const p = k.split('.'); let o = c; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; }
@@ -347,6 +373,11 @@
         try { const r = await api('POST', '/diesel/oppdater', {}); if (S.lading) S.lading.sammenligning = r; paint(); if (r && r.dieselpris_feil) H.alert(r.dieselpris_feil); } catch (e) { H.alert(String(e.message || e)); }
         return;
       }
+      if (el.dataset.act === 'vannreset') {
+        const out = $('#tvann'); out.className = ''; out.textContent = '…';
+        try { await api('POST', '/vann/nullstill', {}); out.textContent = ' ✓'; loadV(); } catch (e) { out.textContent = ' ' + (e.message || e); }
+        return;
+      }
       if (el.dataset.act === 'scener') {
         const out = $('#tscener'); out.className = ''; out.textContent = '…';
         try { const r = await api('POST', '/scener', {}); out.className = 'ok'; out.textContent = '✓ ' + t('Laget|Created') + ' ' + r.laget + (r.hoppet ? ' · ' + r.hoppet + ' ' + t('fantes fra før|already existed') : ''); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
@@ -391,7 +422,7 @@
       const el = ev.target.closest('input[data-k],select[data-k]');
       if (el) save({ [el.dataset.k]: el.type === 'number' ? Number(el.value) : el.value });
     });
-    Promise.all([load(), loadO(), loadF(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
+    Promise.all([load(), loadO(), loadF(), loadV(), api('GET', '/zones').then((z) => { Z = z; paint(); }).catch(() => {}), api('GET', '/kameraer').then((k) => { K = k; paint(); }).catch(() => {})]).then(() => Homey.ready());
     setInterval(load, 15000);
     setInterval(loadO, 60000);
     setInterval(loadF, 60000);
