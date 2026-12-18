@@ -46,5 +46,9 @@
   "1.6.1": {
     "en": "Water use: choose the water meter and which sensors belong to the bathroom, toilet, kitchen and laundry room, the humidity sensor, the washing machine, the dishwasher and the irrigation – or leave them empty to find them automatically.",
     "no": "Vannforbruk: velg vannmåler og hvilke sensorer som hører til bad, toalett, kjøkken og vaskerom, fuktmåleren, vaskemaskinen, oppvaskmaskinen og vanningen – eller la dem stå tomme, så finnes de automatisk."
+  },
+  "1.6.2": {
+    "en": "Water use: finds water meters that report under their own capability names (e.g. Quandify Water Grip), not only the standard water meter.",
+    "no": "Vannforbruk: finner vannmålere som melder verdien under egne navn (f.eks. Quandify Water Grip), ikke bare standard vannmåler."
   }
 }

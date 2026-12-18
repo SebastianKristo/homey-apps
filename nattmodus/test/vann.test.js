@@ -87,3 +87,16 @@ t('alle kategorier finnes i svaret', () => {
 });
 
 console.log(`\n${n} tester bestod`);
+
+// 1.6.2: vannmåleren finnes også under appens egne kapabilitetsnavn
+{
+  const { maalerKap } = require('../lib/Vann');
+  const d = (co) => ({ capabilitiesObj: co });
+  assert.deepStrictEqual(maalerKap(d({ meter_water: { value: 12.3, units: 'm³' } })).kap, 'meter_water');
+  assert.strictEqual(maalerKap(d({ measure_temperature: { value: 8, units: '°C' }, alarm_water: { value: false }, total_volume: { value: 412.3, units: 'm³', title: { en: 'Total volume' } } })).kap, 'total_volume');
+  assert.strictEqual(maalerKap(d({ 'meter_water.today': { value: 0.2, units: 'm³', title: 'Water today' }, 'meter_water.total': { value: 90, units: 'm³', title: 'Total' } })).kap, 'meter_water.total');
+  const l = maalerKap(d({ water_meter: { value: 51234, units: 'L', title: 'Water meter' }, water_flow: { value: 3, units: 'L/min', title: 'Water flow' } }));
+  assert.strictEqual(l.kap, 'water_meter'); assert.strictEqual(l.tilL, 1);
+  assert.strictEqual(maalerKap(d({ measure_temperature: { value: 8 }, alarm_water: { value: false }, measure_water: { value: 2, units: 'L/min' } })), null);
+  console.log('  ✓ vannmåler under egne kapabilitetsnavn');
+}

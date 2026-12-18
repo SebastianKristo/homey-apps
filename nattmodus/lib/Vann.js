@@ -67,6 +67,24 @@ const VANNING = /opensprinkler|sprinkl|vanning|irrig|gardena|drypp/i;
 // Vannmålere som ikke er husets: vanning, basseng, varmtvann-/energimålere
 const IKKE_HUS = /opensprinkler|sprinkl|vanning|irrig|basseng|pool|spa\b|hage/i;
 
+// Vannmåler-verdien på en enhet (1.6.2): meter_water, underkapabiliteter (meter_water.total …) eller appens egen
+// (f.eks. Quandify: navn/tittel med vann/water + total/volum, eller enhet m³/L). Ikke temperatur, flyt (L/min) eller alarmer.
+function maalerKap(d) {
+  const co = (d && d.capabilitiesObj) || {};
+  const K = Object.keys(co).map((c) => {
+    const o = co[c] || {}, u = String(o.units && typeof o.units === 'object' ? o.units.en || Object.values(o.units)[0] : o.units || '').trim();
+    const tt = `${c} ${typeof o.title === 'object' && o.title ? o.title.en || Object.values(o.title)[0] : o.title || ''}`.toLowerCase();
+    if (/^(measure_temperature|measure_battery|alarm_|measure_signal|measure_rssi)/.test(c) || /\/(min|h|s)\b|per (min|hour)/i.test(u) || /flow|flyt|rate|temp|pressure|trykk|leak|lekk/.test(tt)) return null;
+    const vol = /^(m3|m³|l|liter|litre|liters|litres)$/i.test(u), std = /^meter_water(\.|$)/.test(c), vann = /water|vann|volume|volum/.test(tt);
+    if (!std && !(vann && (vol || /total|meter|måler|maaler|consum|forbruk|usage/.test(tt))) && !(vol && /^meter_/.test(c))) return null;
+    if (o.value != null && typeof o.value !== 'number') return null;
+    // Rang: meter_water først, så «total», så resten; dag-/uke-/månedstellere sist (de nullstilles)
+    const rang = (c === 'meter_water' ? 0 : std ? 1 : 2) + (/total|sum|kumul|cumul/.test(tt) ? 0 : 0.5) + (/day|dag|today|week|uke|month|måned|hour|time|last|siste/.test(tt) ? 3 : 0) + (o.value == null ? 0.2 : 0);
+    return { kap: c, tilL: /^l/i.test(u) ? 1 : 1000, rang };
+  }).filter(Boolean).sort((a, b) => a.rang - b.rang);
+  return K[0] || null;
+}
+
 const tomSpor = (t) => ({ t0: t, min: 0, f: { dusj_min: 0, besok: 0, vask: 0, kjokken_min: 0, vaskemaskin_min: 0, oppvaskmaskin_min: 0, vanning_min: 0 }, hjemme: 0, rom: {}, fukt: {}, aktiv: {} });
 const nyModell = () => ({ rate: Object.fromEntries(Object.entries(SPOR).map(([k, v]) => [k, v[1]])), n: 0, rene: {}, profil: {}, vinduer: 0 });
 
@@ -167,8 +185,11 @@ class Vann {
 
   // Husets vannmåler: valgt i innstillingene, ellers Quandify, ellers første meter_water som ikke er vanning/basseng
   finnMaaler(alle, sone) {
-    const kand = alle.filter((d) => d && har(d, 'meter_water') && cap(d, 'meter_water') != null);
-    this.maalere = kand.map((d) => ({ id: d.id, navn: d.name, sone: sone(d.zone) }));
+    const kand = alle.filter((d) => d && maalerKap(d));
+    this.maalere = kand.map((d) => ({ id: d.id, navn: d.name, sone: sone(d.zone), kap: maalerKap(d).kap }));
+    // Feilsøking (1.6.2): vannmåler-apper uten en verdi vi kjenner igjen – vis hva enheten har
+    this.ukjente = alle.filter((d) => d && !maalerKap(d) && /quandify|water|vann/i.test(`${appOf(d)} ${d.driverId || ''}`) && !IKKE_HUS.test(`${appOf(d)} ${d.name}`))
+      .map((d) => ({ navn: d.name, app: appOf(d), kap: Object.keys(d.capabilitiesObj || {}).map((c) => { const o = d.capabilitiesObj[c] || {}; return `${c}${o.units ? ' [' + o.units + ']' : ''}=${o.value}`; }) }));
     if (this.c.maaler) { const v = kand.find((d) => d.id === this.c.maaler); if (v) return v; }
     const hus = kand.filter((d) => !IKKE_HUS.test(`${appOf(d)} ${d.name} ${sone(d.zone)}`));
     return hus.find((d) => /quandify/i.test(appOf(d))) || hus[0] || null;
@@ -298,9 +319,9 @@ class Vann {
     if (!m) { this.live = { t: nå, maaler: null }; return; }
     if (this.d.maaler !== m.id) { this.d.maaler = m.id; this.d.base = null; this.d.spor = null; }
     this.les(alle, sone, brukere, nå);
-    const enhet = String((m.capabilitiesObj.meter_water || {}).units || 'm³');
-    const tilL = /^l(iter)?$/i.test(enhet) ? 1 : 1000;
-    const v = Number(cap(m, 'meter_water')) * tilL;
+    const mk = maalerKap(m), tilL = mk.tilL;
+    const v = Number(cap(m, mk.kap)) * tilL;
+    if (!isFinite(v)) { this.live = { t: nå, maaler: { id: m.id, navn: m.name, app: appOf(m), kap: mk.kap, verdi_m3: null, venter: true } }; return; }
     const S = this.d.spor;
     if (this.d.base == null || v < this.d.base * 0.9) { this.d.base = v; this.d.spor = tomSpor(nå); }
     else {
@@ -311,7 +332,7 @@ class Vann {
       else if (lengde >= 90 * MIN && !(L > 0.05)) this.lukk(0, nå);
     }
     this.live = {
-      t: nå, maaler: { id: m.id, navn: m.name, app: appOf(m), verdi_m3: rund(v / 1000, 3), oppdatert: capT(m, 'meter_water') ? new Date(capT(m, 'meter_water')).toISOString() : null,
+      t: nå, maaler: { id: m.id, navn: m.name, app: appOf(m), kap: mk.kap, verdi_m3: rund(v / 1000, 3), oppdatert: capT(m, mk.kap) ? new Date(capT(m, mk.kap)).toISOString() : null,
         temperatur: har(m, 'measure_temperature') ? cap(m, 'measure_temperature') : null, lekkasje: har(m, 'alarm_water') ? !!cap(m, 'alarm_water') : null },
     };
     if (nå - this.lagret > 10 * MIN) this.lagre();
@@ -341,7 +362,7 @@ class Vann {
         rater: Object.fromEntries(Object.keys(SPOR).map((k) => [k, { kategori: SPOR[k][0], verdi: M.rate[k], start: SPOR[k][1], rene: (M.rene && M.rene[k]) || 0 }])),
         profil_timer: Object.keys(M.profil || {}).length,
       },
-      kilder: this.kilder || null, kandidater: this.kandidater ? { ...this.kandidater, maalere: this.maalere || [] } : null, siste_vindu: this.sisteVindu || null,
+      kilder: this.kilder || null, kandidater: this.kandidater ? { ...this.kandidater, maalere: this.maalere || [] } : { maalere: this.maalere || [] }, ukjente_maalere: this.ukjente || [], siste_vindu: this.sisteVindu || null,
       dager: this.d.dager.slice(-95),
     };
   }
@@ -354,6 +375,7 @@ Vann.fordel = fordel;
 Vann.laer = laer;
 Vann.nyModell = nyModell;
 Vann.romAv = romAv;
+Vann.maalerKap = maalerKap;
 Vann.KAT = KAT;
 Vann.SPOR = SPOR;
 module.exports = Vann;
