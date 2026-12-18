@@ -58,5 +58,9 @@
   "1.7.1": {
     "en": "Tidier settings: tabs for Night, Home, Energy and water, Services and System instead of one long page.",
     "no": "Ryddigere innstillinger: faner for Natt, Hjemme, Energi og vann, Tjenester og System i stedet for én lang side."
+  },
+  "1.7.2": {
+    "no": "Kamerahendelser viser navn når UniFi Protect gjenkjenner et ansikt.",
+    "en": "Camera events include names when UniFi Protect recognizes a face."
   }
 }
