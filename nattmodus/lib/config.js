@@ -62,6 +62,8 @@ const DEFAULTS = {
     maaler: '',
     pris_m3: 0,
     mal: 400,
+    // 1.6.1: enhetene per rolle (tom liste = finn selv fra navn/sone)
+    sensorer: { bad: [], wc: [], kjokken: [], vaskerom: [], fukt: [], vaskemaskin: [], oppvaskmaskin: [], vanning: [] },
   },
   // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
   kalendere: [],

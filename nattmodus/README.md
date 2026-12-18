@@ -56,7 +56,8 @@ hjemme (merket som anslag), ellers er det udefinert.
 Modellen lærer selv: ratene (L per dusjminutt, L per toalettbesøk …) flyttes mot det måleren viste etter hver
 avlesning – raskest når bare ett spor var aktivt – og døgnprofilen (time × kategori) glattes inn. Ratene holdes innenfor
 faste grenser. Døgn arkiveres (400). KI MSH viser det i «Vann og sprinkler». API: `GET /vann`, `POST /vann/nullstill`.
-Test: `node test/vann.test.js`.
+Vannmåleren og sensorene per rolle (bad, toalett, kjøkken, vaskerom, fukt, vaskemaskin, oppvaskmaskin, vanning) kan
+velges i innstillingene (1.6.1); en tom rolle finnes automatisk. Test: `node test/vann.test.js`.
 
 ## Elbil mot dieselbil (1.4.0)
 

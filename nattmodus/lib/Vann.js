@@ -1,6 +1,6 @@
 'use strict';
 
-// Vannforbruk (1.6.0) – KI Vann for Homey. Finner husets vannmåler (meter_water, f.eks. Quandify Water Grip) og anslår
+// Vannforbruk (1.6.0; 1.6.1: sensorene kan velges i innstillingene) – KI Vann for Homey. Finner husets vannmåler (meter_water, f.eks. Quandify Water Grip) og anslår
 // hvor vannet gikk: dusj, toalett, håndvask, oppvask/matlaging, vaskemaskin, oppvaskmaskin, utendørs og udefinert.
 //
 // Måleren melder gjerne bare én gang i timen. Derfor samles «spor» hvert minutt mellom to avlesninger:
@@ -168,6 +168,7 @@ class Vann {
   // Husets vannmåler: valgt i innstillingene, ellers Quandify, ellers første meter_water som ikke er vanning/basseng
   finnMaaler(alle, sone) {
     const kand = alle.filter((d) => d && har(d, 'meter_water') && cap(d, 'meter_water') != null);
+    this.maalere = kand.map((d) => ({ id: d.id, navn: d.name, sone: sone(d.zone) }));
     if (this.c.maaler) { const v = kand.find((d) => d.id === this.c.maaler); if (v) return v; }
     const hus = kand.filter((d) => !IKKE_HUS.test(`${appOf(d)} ${d.name} ${sone(d.zone)}`));
     return hus.find((d) => /quandify/i.test(appOf(d))) || hus[0] || null;
@@ -180,32 +181,48 @@ class Vann {
     const hjemme = Object.values(brukere || {}).filter((u) => u && u.enabled !== false && u.present).length;
     S.hjemme += hjemme;
     const kilder = { bad: [], wc: [], kjokken: [], vaskerom: [], vaskemaskin: [], oppvaskmaskin: [], vanning: [], fukt: [] };
+    const kand = { bevegelse: [], fukt: [], effekt: [], brytere: [] };
+    // Valgt i innstillingene (1.6.1): en rolle med valgte enheter bruker bare dem; en tom rolle finner selv (navn/sone)
+    const V = this.c.sensorer || {};
+    const valgt = (r) => (Array.isArray(V[r]) && V[r].length ? V[r] : null);
+    const iRolle = (r, d, auto) => (valgt(r) ? valgt(r).includes(d.id) : !!auto);
+    const kort = (d) => ({ id: d.id, navn: d.name, sone: sone(d.zone) });
     const romAktiv = {};
     for (const d of alle) {
-      if (!d || d.available === false) continue;
-      const tekst = `${d.name || ''} ${sone(d.zone)}`, rom = romAv(tekst);
+      if (!d) continue;
+      const tekst = `${d.name || ''} ${sone(d.zone)}`, autoRom = romAv(tekst);
+      const erBev = ['alarm_motion', 'alarm_presence', 'alarm_occupancy'].some((c) => har(d, c));
+      if (erBev) kand.bevegelse.push(kort(d));
+      if (har(d, 'measure_humidity')) kand.fukt.push(kort(d));
+      if (har(d, 'measure_power')) kand.effekt.push(kort(d));
+      if (har(d, 'onoff') && (VANNING.test(`${appOf(d)} ${d.name}`) || /sprinkler|valve|socket/.test(String(d.virtualClass || d.class || '')))) kand.brytere.push(kort(d));
+      if (d.available === false) continue;
+      // Rommet: valgt for et rom → det rommet; ellers navnet/sonen, så lenge det rommet ikke har egne valg
+      const rom = (erBev && Object.keys(ROM).find((r) => valgt(r) && valgt(r).includes(d.id))) || (autoRom && !(erBev && valgt(autoRom)) ? autoRom : null);
       // Bevegelse / tilstedeværelse
       const bev = ['alarm_motion', 'alarm_presence', 'alarm_occupancy'].find((c) => har(d, c));
       if (bev && rom) {
-        kilder[rom].push(d.name);
+        kilder[rom].push(kort(d));
         if (cap(d, bev) === true || nå - capT(d, bev) < MIN) romAktiv[rom] = true;
       }
       // Fuktighet på badet (stiger når noen dusjer)
-      if (rom === 'bad' && har(d, 'measure_humidity')) {
+      if (har(d, 'measure_humidity') && iRolle('fukt', d, autoRom === 'bad')) {
         const v = Number(cap(d, 'measure_humidity'));
-        if (isFinite(v)) { kilder.fukt.push(d.name); const x = S.fukt[d.id] || (S.fukt[d.id] = { forste: v, maks: v }); x.maks = Math.max(x.maks, v); x.na = v; }
+        if (isFinite(v)) { kilder.fukt.push(kort(d)); const x = S.fukt[d.id] || (S.fukt[d.id] = { forste: v, maks: v }); x.maks = Math.max(x.maks, v); x.na = v; }
       }
       // Hvitevarer: går maskinen? (effekt over 10 W; tørketrommel bruker ikke vann)
       const w = cap(d, 'measure_power');
       const kl = String(d.virtualClass || d.class || '');
-      if (w != null && !TORK.test(d.name || '')) {
-        if (OPPVASKM.test(d.name || '') || kl === 'dishwasher') { kilder.oppvaskmaskin.push(d.name); if (w > 10) S.f.oppvaskmaskin_min += 1; }
-        else if (VASKEM.test(d.name || '') || kl === 'washer') { kilder.vaskemaskin.push(d.name); if (w > 10) S.f.vaskemaskin_min += 1; }
+      if (w != null) {
+        const tork = TORK.test(d.name || ''), autoOpp = !tork && (OPPVASKM.test(d.name || '') || kl === 'dishwasher'), autoVask = !tork && !autoOpp && (VASKEM.test(d.name || '') || kl === 'washer');
+        if (iRolle('oppvaskmaskin', d, autoOpp)) { kilder.oppvaskmaskin.push(kort(d)); if (w > 10) S.f.oppvaskmaskin_min += 1; }
+        else if (iRolle('vaskemaskin', d, autoVask)) { kilder.vaskemaskin.push(kort(d)); if (w > 10) S.f.vaskemaskin_min += 1; }
       }
     }
     // Vanningsanlegget: minutter med minst én åpen sone
-    const vann = alle.filter((d) => d && d.available !== false && har(d, 'onoff') && (VANNING.test(appOf(d)) || /sprinkler/.test(String(d.class || ''))) && !/controller|kontroller/i.test(String(d.driverId || '')));
-    if (vann.length) { kilder.vanning = vann.map((d) => d.name); if (vann.some((d) => cap(d, 'onoff') === true)) S.f.vanning_min += 1; }
+    const vann = alle.filter((d) => d && d.available !== false && har(d, 'onoff') && iRolle('vanning', d, (VANNING.test(appOf(d)) || /sprinkler/.test(String(d.class || ''))) && !/controller|kontroller/i.test(String(d.driverId || ''))));
+    this.kandidater = kand;
+    if (vann.length) { kilder.vanning = vann.map(kort); if (vann.some((d) => cap(d, 'onoff') === true)) S.f.vanning_min += 1; }
 
     // Besøk og minutter per rom
     for (const rom of Object.keys(ROM)) {
@@ -324,7 +341,7 @@ class Vann {
         rater: Object.fromEntries(Object.keys(SPOR).map((k) => [k, { kategori: SPOR[k][0], verdi: M.rate[k], start: SPOR[k][1], rene: (M.rene && M.rene[k]) || 0 }])),
         profil_timer: Object.keys(M.profil || {}).length,
       },
-      kilder: this.kilder || null, siste_vindu: this.sisteVindu || null,
+      kilder: this.kilder || null, kandidater: this.kandidater ? { ...this.kandidater, maalere: this.maalere || [] } : null, siste_vindu: this.sisteVindu || null,
       dager: this.d.dager.slice(-95),
     };
   }

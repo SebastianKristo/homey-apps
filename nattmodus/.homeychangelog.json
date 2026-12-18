@@ -42,5 +42,9 @@
   "1.6.0": {
     "en": "Water use: finds your water meter and works out where the water went – shower, toilet, kitchen, washing machine, dishwasher and outdoors – from motion, humidity, appliance power and who is home. It learns your home and gets better over time.",
     "no": "Vannforbruk: finner vannmåleren og regner ut hvor vannet gikk – dusj, toalett, kjøkken, vaskemaskin, oppvaskmaskin og ute – fra bevegelse, fuktighet, strømmen til maskinene og hvem som er hjemme. Lærer huset ditt og blir bedre over tid."
+  },
+  "1.6.1": {
+    "en": "Water use: choose the water meter and which sensors belong to the bathroom, toilet, kitchen and laundry room, the humidity sensor, the washing machine, the dishwasher and the irrigation – or leave them empty to find them automatically.",
+    "no": "Vannforbruk: velg vannmåler og hvilke sensorer som hører til bad, toalett, kjøkken og vaskerom, fuktmåleren, vaskemaskinen, oppvaskmaskinen og vanningen – eller la dem stå tomme, så finnes de automatisk."
   }
 }
