@@ -50,5 +50,9 @@
   "1.6.2": {
     "en": "Water use: finds water meters that report under their own capability names (e.g. Quandify Water Grip), not only the standard water meter.",
     "no": "Vannforbruk: finner vannmålere som melder verdien under egne navn (f.eks. Quandify Water Grip), ikke bare standard vannmåler."
+  },
+  "1.7.0": {
+    "en": "UniFi Protect: events, thumbnails and clips fetched straight from Protect with a local user (the password stays on Homey).",
+    "no": "UniFi Protect: hendelser, miniatyrbilder og klipp hentet rett fra Protect med en lokal bruker (passordet blir på Homey)."
   }
 }

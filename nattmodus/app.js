@@ -14,6 +14,7 @@ const Lading = require('./lib/Lading');
 const Forbruk = require('./lib/Forbruk');
 const Vann = require('./lib/Vann');
 const Ical = require('./lib/Ical');
+const Protect = require('./lib/Protect');
 
 class NattmodusApp extends Homey.App {
 
@@ -35,6 +36,7 @@ class NattmodusApp extends Homey.App {
     this.system = new System(this);
     this.opphold = new Opphold(this);
     this.arr = new Arr(this);
+    this.protect = new Protect(this);
     this.ical = new Ical(this);
     this.privat = new Privat(this);
     this.scener = new Scener(this);
@@ -136,7 +138,8 @@ class NattmodusApp extends Homey.App {
   publicConfig(c = this.config) {
     const a = c.arr || {};
     const vert = (u) => { try { return new URL(String(u).replace(/^webcals?:/i, 'https:')).hostname; } catch (e) { return ''; } };
-    return { ...c, arr: { sonarr_url: a.sonarr_url, radarr_url: a.radarr_url, sonarr_key: a.sonarr_key ? '••••' : '', radarr_key: a.radarr_key ? '••••' : '' },
+    const pr = c.protect || {};
+    return { ...c, protect: { vert: pr.vert || '', bruker: pr.bruker || '', passord: pr.passord ? '••••' : '' }, arr: { sonarr_url: a.sonarr_url, radarr_url: a.radarr_url, sonarr_key: a.sonarr_key ? '••••' : '', radarr_key: a.radarr_key ? '••••' : '' },
       // iCal-lenkene er hemmelige: bare vertsnavnet går ut
       kalendere: (c.kalendere || []).map((k) => ({ id: k.id, navn: k.navn, farge: k.farge, url: k.url ? '••••' : '', vert: vert(k.url) })) };
   }
@@ -145,6 +148,8 @@ class NattmodusApp extends Homey.App {
   saveConfigPatch(patch) {
     const c = merge({ ...this.config, ...(patch || {}) });
     for (const k of ['sonarr_key', 'radarr_key']) if (c.arr[k] === '••••') c.arr[k] = this.config.arr[k];
+    if (c.protect.passord === '••••') c.protect.passord = (this.config.protect || {}).passord || '';
+    if (this.protect && JSON.stringify(c.protect) !== JSON.stringify(this.config.protect || {})) this.protect.clear();
     const old = Object.fromEntries((this.config.kalendere || []).map((k) => [k.id, k.url]));
     c.kalendere = (c.kalendere || []).filter((k) => k && k.id).map((k) => ({ id: String(k.id), navn: String(k.navn || '').slice(0, 60), farge: String(k.farge || ''), url: k.url === '••••' ? old[k.id] || '' : String(k.url || '').trim() })).filter((k) => k.url);
     return this.publicConfig(this.saveConfig(c));
@@ -152,7 +157,7 @@ class NattmodusApp extends Homey.App {
 
   getStatus() {
     const n = this.night.status();
-    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status(), soppel: soppel.oversikt(this.config.soppel), lading: this.lading.status() };
+    return { ...n, config: this.publicConfig(n.config || this.config), system: this.system.data, privat: this.privat.status(), soppel: soppel.oversikt(this.config.soppel), protect: { klar: !!(this.protect && this.protect.klar()) }, lading: this.lading.status() };
   }
 
   async listZones() {
