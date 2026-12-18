@@ -38,5 +38,9 @@
   "1.5.5": {
     "en": "The app is now called Home Add-ons. The device “Homey system” is now called “System status”.",
     "no": "Appen heter nå Hustillegg. Enheten «Homey-system» heter nå «Systemstatus»."
+  },
+  "1.6.0": {
+    "en": "Water use: finds your water meter and works out where the water went – shower, toilet, kitchen, washing machine, dishwasher and outdoors – from motion, humidity, appliance power and who is home. It learns your home and gets better over time.",
+    "no": "Vannforbruk: finner vannmåleren og regner ut hvor vannet gikk – dusj, toalett, kjøkken, vaskemaskin, oppvaskmaskin og ute – fra bevegelse, fuktighet, strømmen til maskinene og hvem som er hjemme. Lærer huset ditt og blir bedre over tid."
   }
 }

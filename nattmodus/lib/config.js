@@ -57,6 +57,12 @@ const DEFAULTS = {
     norgespris: 0.5,
     overstyr: [],
   },
+  // Vannforbruk (1.6.0): vannmåleren ('' = finn selv), pris per m³ (vann + avløp, 0 = ikke vis kroner) og dagsmål (liter)
+  vann: {
+    maaler: '',
+    pris_m3: 0,
+    mal: 400,
+  },
   // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
   kalendere: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.

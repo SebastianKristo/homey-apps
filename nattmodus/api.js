@@ -39,4 +39,7 @@ module.exports = {
   // Enhetsforbruk (1.5.0): kWh og kr per enhet, kategorier, kurser og huset; eldre måneder fra arkivet
   async getForbruk({ homey }) { return homey.app.forbruk.status(); },
   async getForbrukHistorikk({ homey, query }) { return homey.app.forbruk.historikk((query || {}).maned); },
+  // Vannforbruk (1.6.0): hvor vannet gikk (dusj, toalett, kjøkken, maskiner …), hendelser, modellen og døgnarkivet
+  async getVann({ homey }) { return homey.app.vann.status(); },
+  async nullstillVann({ homey }) { return homey.app.vann.nullstill(); },
 };
