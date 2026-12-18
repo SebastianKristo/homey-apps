@@ -42,4 +42,9 @@ module.exports = {
   // Vannforbruk (1.6.0): hvor vannet gikk (dusj, toalett, kjøkken, maskiner …), hendelser, modellen og døgnarkivet
   async getVann({ homey }) { return homey.app.vann.status(); },
   async nullstillVann({ homey }) { return homey.app.vann.nullstill(); },
+  // UniFi Protect (1.7.0): hendelser, miniatyrbilder og klipp rett fra Protect (lokal bruker; passordet blir på Homey)
+  async getProtectHendelser({ homey, query }) { const q = query || {}; return homey.app.protect.hendelser({ kamera: q.kamera, timer: q.timer, antall: q.antall }); },
+  async getProtectMiniatyr({ homey, query }) { return homey.app.protect.miniatyr((query || {}).id); },
+  async getProtectKlipp({ homey, query }) { return homey.app.protect.klipp((query || {}).id); },
+  async testProtect({ homey }) { return homey.app.protect.test(); },
 };

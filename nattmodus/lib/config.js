@@ -68,6 +68,12 @@ const DEFAULTS = {
   // iCal-kalendere (1.4.0): [{ id, navn, url, farge }]. Lenkene blir på Homey.
   kalendere: [],
   // Sonarr og Radarr (kalenderen i KI MSH). Adresse på hjemmenettet + API-nøkkel; tom = av.
+  // UniFi Protect (1.7.0): vert (IP/navn på UniFi-boksen) + lokal bruker. Passordet går aldri ut av Homey.
+  protect: {
+    vert: '',
+    bruker: '',
+    passord: '',
+  },
   arr: {
     sonarr_url: '',
     sonarr_key: '',

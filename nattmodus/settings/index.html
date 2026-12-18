@@ -191,6 +191,13 @@
   </div>
 
   <div class="card">
+    <div class="ttl" data-t="UniFi Protect|UniFi Protect"></div>
+    <div class="hint" data-t="Hendelser, miniatyrbilder og klipp i kameravisningen. Lag en lokal bruker i UniFi OS (Admins & Users → «Restrict to local access only», rollen View Only holder). Homey henter alt på hjemmenettet, så passordet blir her.|Events, thumbnails and clips in the camera view. Create a local user in UniFi OS (Admins & Users → “Restrict to local access only”, the View Only role is enough). Homey fetches everything on the home network, so the password stays here."></div>
+    <div class="row first"><div class="l"><div class="t" data-t="UniFi-boksen|UniFi console"></div><input type="text" data-k="protect.vert" placeholder="192.168.1.1" autocapitalize="off" autocorrect="off"><input type="text" data-k="protect.bruker" placeholder="Brukernavn / Username" autocapitalize="off" autocorrect="off"><input type="password" data-k="protect.passord" placeholder="Passord / Password"></div></div>
+    <div class="btn" data-act="ptest" data-t="Test UniFi Protect|Test UniFi Protect"></div><span id="tprotect"></span>
+  </div>
+
+  <div class="card">
     <div class="ttl" data-t="Sonarr og Radarr|Sonarr and Radarr"></div>
     <div class="hint" data-t="Kommende episoder og filmer i KI MSH → Kalender → Framover. Homey henter kalenderen på hjemmenettet, så nøklene blir her.|Upcoming episodes and films in KI MSH → Calendar → Upcoming. Homey fetches the calendar on the home network, so the keys stay here."></div>
     <div class="row first"><div class="l"><div class="t">Sonarr</div><input type="url" data-k="arr.sonarr_url" placeholder="http://192.168.1.20:8989"><input type="password" data-k="arr.sonarr_key" placeholder="API-nøkkel / API key"></div></div>
@@ -424,6 +431,11 @@
       if (el.dataset.act === 'plan') {
         const b = { person: $('#pp').value, start: $('#ps').value, slutt: $('#pe').value || $('#ps').value };
         try { O = await api('POST', '/opphold/plan', b); paintO(); } catch (e) { H.alert(String(e.message || e)); }
+        return;
+      }
+      if (el.dataset.act === 'ptest') {
+        const out = $('#tprotect'); out.className = ''; out.textContent = '…';
+        try { const r = await api('POST', '/protect/test', {}); out.className = 'ok'; out.textContent = '✓ ' + r.kameraer + ' ' + (r.navn || []).slice(0, 4).join(', '); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
         return;
       }
       if (el.dataset.act === 'test') {
