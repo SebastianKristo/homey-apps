@@ -168,7 +168,10 @@
     <div class="hint" data-t="Finner vannmåleren (f.eks. Quandify Water Grip) og regner ut hvor vannet gikk: dusj, toalett, håndvask, kjøkken, vaskemaskin, oppvaskmaskin og ute. Bruker bevegelsessensorer på bad, toalett og kjøkken, fuktigheten på badet, strømmen til maskinene, vanningsanlegget og hvem som er hjemme. Modellen lærer huset og blir bedre for hver avlesning. KI MSH viser det under Vann og sprinkler.|Finds the water meter (e.g. Quandify Water Grip) and works out where the water went: shower, toilet, hand wash, kitchen, washing machine, dishwasher and outdoors. Uses motion sensors in the bathroom, toilet and kitchen, bathroom humidity, appliance power, the irrigation system and who is home. The model learns your home and improves with every reading. KI MSH shows it under Water and sprinkler."></div>
     <div class="row first"><div class="l"><div class="t" data-t="Pris per m³|Price per m³"></div><div class="d" data-t="vann og avløp, kr – 0 skjuler kroner|water and sewage, NOK – 0 hides cost"></div></div><input type="number" inputmode="decimal" data-k="vann.pris_m3" min="0" max="200" step="0.5"></div>
     <div class="row"><div class="l"><div class="t" data-t="Dagsmål|Daily goal"></div><div class="d" data-t="liter per døgn|litres per day"></div></div><input type="number" inputmode="numeric" data-k="vann.mal" min="50" max="3000" step="10"></div>
+    <div class="row"><div class="l"><div class="t" data-t="Vannmåler|Water meter"></div><div class="d" data-t="husets hovedmåler|the main meter of the house"></div></div><select data-k="vann.maaler" id="vmaaler"><option value="" data-t="Automatisk|Automatic"></option></select></div>
     <div id="vsum" class="hint" style="margin-top:8px"></div>
+    <div class="hint" style="margin-top:10px" data-t="Velg sensorene for hvert sted. Ingen valgt = finnes automatisk fra navnet eller rommet (stiplet).|Choose the sensors for each place. None chosen = found automatically from the name or the room (dashed)."></div>
+    <div id="vroller"></div>
     <div id="vlist"></div>
     <div class="btn" data-act="vannreset" data-t="Lær på nytt fra start|Learn again from scratch"></div><span id="tvann"></span>
   </div>
@@ -315,8 +318,19 @@
     const til = { ny: 'venter på første avlesning|waiting for the first reading', 'lærer': 'lærer|learning', trent: 'trent|trained' }[mo.tilstand] || '';
     $('#vsum').textContent = m ? `${t('Måler|Meter')}: ${m.navn} · ${kn(m.verdi_m3, 3)} m³ · ${t('I dag|Today')} ${kn(d.total, 0)} L${d.forklart != null ? ' · ' + d.forklart + ' % ' + t('forklart|explained') : ''} · ${t('Modellen|The model')}: ${t(til)} (${mo.laert || 0} ${t('avlesninger|readings')})`
       : t('Fant ingen vannmåler ennå. Legg til en enhet med vannmåler (m³) i Homey.|No water meter found yet. Add a device with a water meter (m³) in Homey.');
-    const ant = (a) => (a && a.length ? a.join(', ') : t('ingen funnet|none found'));
-    $('#vlist').innerHTML = !m ? '' : `<div class="row"><div class="l"><div class="t">${t('Sporene|The clues')}</div><div class="d">${t('Bad|Bathroom')}: ${esc(ant(k.bad))} · ${t('Toalett|Toilet')}: ${esc(ant(k.wc))} · ${t('Kjøkken|Kitchen')}: ${esc(ant(k.kjokken))} · ${t('Fukt|Humidity')}: ${esc(ant(k.fukt))} · ${t('Vaskemaskin|Washing machine')}: ${esc(ant(k.vaskemaskin))} · ${t('Oppvaskmaskin|Dishwasher')}: ${esc(ant(k.oppvaskmaskin))} · ${t('Vanning|Irrigation')}: ${esc(ant(k.vanning))}</div></div></div>`
+    // Vannmåleren + sensorene per rolle (chips: valgt = fylt, automatisk funnet = stiplet)
+    const K = V.kandidater || {}, valg = (S && S.config.vann && S.config.vann.sensorer) || {};
+    const vm = $('#vmaaler'), cur = (S && S.config.vann && S.config.vann.maaler) || '';
+    if (vm) vm.innerHTML = `<option value="">${t('Automatisk|Automatic')}</option>` + (K.maalere || []).map((d) => `<option value="${esc(d.id)}"${d.id === cur ? ' selected' : ''}>${esc(d.navn)}${d.sone ? ' · ' + esc(d.sone) : ''}</option>`).join('');
+    const ROLLER = [['bad', 'Bad – bevegelse|Bathroom – motion', 'bevegelse'], ['wc', 'Toalett – bevegelse|Toilet – motion', 'bevegelse'], ['kjokken', 'Kjøkken – bevegelse|Kitchen – motion', 'bevegelse'], ['vaskerom', 'Vaskerom – bevegelse|Laundry room – motion', 'bevegelse'],
+      ['fukt', 'Fuktighet på badet|Bathroom humidity', 'fukt'], ['vaskemaskin', 'Vaskemaskin – strøm|Washing machine – power', 'effekt'], ['oppvaskmaskin', 'Oppvaskmaskin – strøm|Dishwasher – power', 'effekt'], ['vanning', 'Vanning – ventiler|Irrigation – valves', 'brytere']];
+    $('#vroller').innerHTML = ROLLER.map(([r, l, kt]) => {
+      const v = valg[r] || [], auto = v.length ? [] : (k[r] || []).map((x) => x.id);
+      const L = (K[kt] || []).slice().sort((a, b) => (a.sone + a.navn).localeCompare(b.sone + b.navn));
+      return `<div class="row"><div class="l"><div class="t">${t(l)}</div><div class="d">${v.length ? v.length + ' ' + t('valgt|chosen') : auto.length ? t('automatisk|automatic') + ': ' + auto.length : t('ingen funnet – velg under|none found – choose below')}</div>
+        <div class="chips">${L.map((d) => `<div class="chip ${v.includes(d.id) ? 'on' : ''}" ${auto.includes(d.id) ? 'style="border:1.5px dashed var(--pri)"' : ''} data-vrolle="${r}" data-vid="${esc(d.id)}">${esc(d.navn)}${d.sone ? ' · ' + esc(d.sone) : ''}</div>`).join('') || `<span class="hint">${t('Ingen slike enheter i Homey|No such devices in Homey')}</span>`}</div></div></div>`;
+    }).join('');
+    $('#vlist').innerHTML = !m ? '' : ''
       + Object.entries(mo.rater || {}).map(([id, r]) => `<div class="row"><div class="l"><div class="t">${t(VSPOR[id] || id)}</div><div class="d">${kn(r.verdi, 2)} ${t(VENH[id] || 'L per minutt|L per minute')} · ${t('start|start')} ${kn(r.start, 2)} · ${r.rene} ${t('rene avlesninger|clean readings')}</div></div></div>`).join('');
   }
   async function loadV() { try { V = await api('GET', '/vann'); paintV(); } catch (e) { /* */ } }
@@ -352,6 +366,12 @@
         const out = $('#tkal'); out.className = ''; out.textContent = '…';
         try { const r = await api('POST', '/ical/test', { id: ktest.dataset.ktest }); out.className = 'ok'; out.textContent = '✓ ' + r.hendelser + ' ' + t('hendelser|events'); } catch (e) { out.className = 'bad'; out.textContent = String(e.message || e); }
         return;
+      }
+      const vr = ev.target.closest('[data-vrolle]');
+      if (vr && S) {
+        const cur = { ...((S.config.vann && S.config.vann.sensorer) || {}) }, r = vr.dataset.vrolle, id = vr.dataset.vid, L = (cur[r] || []).slice();
+        cur[r] = L.includes(id) ? L.filter((x) => x !== id) : L.concat(id);
+        await save({ 'vann.sensorer': cur }); return loadV();
       }
       const fsk = ev.target.closest('[data-fskjul]');
       if (fsk && S) { const id = fsk.dataset.fskjul, e = F && F.enheter.find((x) => x.id === id); return setOv(id, { skjul: !(e && e.skjul) }); }
